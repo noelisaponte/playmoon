@@ -1,5 +1,6 @@
 import { type Server, type Socket } from "socket.io";
 import { type Request, type Response } from "express";
+import { z } from "zod";
 import {
   type ClientToServerEvents,
   type ServerToClientEvents,
@@ -24,7 +25,9 @@ export interface GameViewUpdates {
   players: { userId: string; view: TaggedGameView }[];
 }
 
-export interface UserWithId {
-  userId: string;
-  username: string;
-}
+export type UserWithId = z.infer<typeof zUserWithId>;
+
+export const zUserWithId = z.object({
+  userId: z.string(),
+  username: z.string(),
+});

@@ -12,6 +12,8 @@ import { type GameSocket } from "../util/types.ts";
 export interface AuthContext {
   user: SafeUserInfo;
   pass: string;
+  accessToken: string;
+  refreshToken: string;
   reset: () => void;
 }
 

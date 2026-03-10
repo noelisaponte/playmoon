@@ -1,15 +1,21 @@
 import type { APIResponse } from "../util/types.ts";
 import { api, exceptionToErrorMsg } from "./api.ts";
-import type { ErrorMsg, SafeUserInfo, UserAuth, UserUpdateRequest } from "@gamenite/shared";
+import type {
+  ErrorMsg,
+  SafeUserAuth,
+  SafeUserInfo,
+  UserAuth,
+  UserUpdateRequest,
+} from "@gamenite/shared";
 
 const USER_API_URL = `/api/user`;
 
 /**
  * Sends a POST request to authenticate a user.
  */
-export const loginUser = async (auth: UserAuth): APIResponse<SafeUserInfo> => {
+export const loginUser = async (auth: UserAuth): APIResponse<SafeUserAuth> => {
   try {
-    const res = await api.post<SafeUserInfo | ErrorMsg>(`${USER_API_URL}/login`, auth);
+    const res = await api.post<SafeUserAuth | ErrorMsg>(`${USER_API_URL}/login`, auth);
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);
@@ -40,9 +46,9 @@ export const updateUser = async (
  * @param user - The user credentials (username and password) for login.
  * @returns The authenticated user object, or an error message.
  */
-export const signupUser = async (user: UserAuth): APIResponse<SafeUserInfo> => {
+export const signupUser = async (user: UserAuth): APIResponse<SafeUserAuth> => {
   try {
-    const res = await api.post<SafeUserInfo | ErrorMsg>(`${USER_API_URL}/signup`, user);
+    const res = await api.post<SafeUserAuth | ErrorMsg>(`${USER_API_URL}/signup`, user);
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);

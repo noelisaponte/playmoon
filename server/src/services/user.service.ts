@@ -1,6 +1,11 @@
 import { type SafeUserInfo, type UserUpdateRequest } from "@gamenite/shared";
 import { getUserByUsername, updateAuth } from "./auth.service.ts";
 import { UserRepo } from "../repository.ts";
+import type { UserWithId } from "../types.ts";
+import type { SafeUserAuth, TokenPair } from "@gamenite/shared";
+import { SignJWT } from "jose";
+import dotenv from "dotenv";
+dotenv.config();
 
 const disallowedUsernames = new Set(["login", "signup", "list"]);
 
@@ -29,7 +34,7 @@ export async function createUser(
   username: string,
   password: string,
   createdAt: Date,
-): Promise<SafeUserInfo | { error: string }> {
+): Promise<SafeUserAuth | { error: string }> {
   if ((await getUserByUsername(username)) !== null) {
     return { error: "User already exists" };
   }
@@ -42,10 +47,12 @@ export async function createUser(
     display: username,
   });
   await updateAuth(username, password, id);
+  const tokens = await createAndStoreSession({ userId: id, username });
   return Promise.resolve({
     username,
     createdAt,
     display: username,
+    ...tokens,
   });
 }
 
@@ -88,3 +95,31 @@ export async function updateUser(
   await UserRepo.set(user.userId, newUser);
   return populateSafeUserInfo(user.userId);
 }
+
+/**
+ * Handles user login by validating credentials and creating a session.
+ * @param user - The username and id of the user attempting to log in.
+ * @returns A promise that resolves to the user's safe information or an error message.
+ */
+
+export const createAndStoreSession = async (user: UserWithId): Promise<TokenPair> => {
+  const jwtSecret = new TextEncoder().encode(process.env.JWT_SERVER_SECRET);
+  const accessToken = await new SignJWT({ user })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("15m")
+    .sign(jwtSecret);
+  const refreshToken = await new SignJWT({ user })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(jwtSecret);
+
+  await UserRepo.set(user.userId, {
+    ...(await UserRepo.get(user.userId)),
+    accessToken: accessToken,
+    refreshToken: refreshToken,
+  });
+
+  return { accessToken, refreshToken };
+};

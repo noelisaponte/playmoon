@@ -1,8 +1,15 @@
-import { type SafeUserInfo, withAuth, zUserAuth, zUserUpdateRequest } from "@gamenite/shared";
+import {
+  type SafeUserAuth,
+  type SafeUserInfo,
+  withAuth,
+  zUserAuth,
+  zUserUpdateRequest,
+} from "@gamenite/shared";
 import {
   createUser,
   getUsersByUsername,
   populateSafeUserInfo,
+  createAndStoreSession,
   updateUser,
 } from "../services/user.service.ts";
 import { type RestAPI } from "../types.ts";
@@ -14,7 +21,7 @@ import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
  * @param req The request containing username and password in the body.
  * @param res The response, either returning the user or an error.
  */
-export const postLogin: RestAPI<SafeUserInfo> = async (req, res) => {
+export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
   const userAuth = zUserAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });
@@ -27,7 +34,8 @@ export const postLogin: RestAPI<SafeUserInfo> = async (req, res) => {
     return;
   }
 
-  res.send(await populateSafeUserInfo(user.userId));
+  const tokens = await createAndStoreSession(user);
+  res.send({ ...(await populateSafeUserInfo(user.userId)), ...tokens });
 };
 
 /**
@@ -57,7 +65,7 @@ export const postByUsername: RestAPI<SafeUserInfo, { username: string }> = async
  * @param res The response, either returning the created user or an error.
  * @returns A promise resolving to void.
  */
-export const postSignup: RestAPI<SafeUserInfo> = async (req, res) => {
+export const postSignup: RestAPI<SafeUserAuth> = async (req, res) => {
   const userAuth = zUserAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });
