@@ -52,7 +52,6 @@ export const getGameById = async (auth: UserAuth, gameId: string): APIResponse<G
  */
 export const gameList = async (auth: UserAuth): APIResponse<GameInfo[]> => {
   try {
-    console.log("Fetching game list with auth:", auth);
     const res = await api.get<GameInfo[] | ErrorMsg>(`${GAME_API_URL}/list`, {
       headers: {
         // this is given by axios, so we cannot enforce the eslint rules for that package

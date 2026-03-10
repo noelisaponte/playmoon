@@ -24,7 +24,7 @@ app.use(
       "/game",
       express
         .Router()
-        .use(authenticateJWT) //
+        .use(authenticateJWT)
         .post("/create", game.postCreate)
         .get("/list", game.getList)
         .get("/:id", game.getById),
@@ -33,7 +33,7 @@ app.use(
       "/thread",
       express
         .Router()
-        .use(authenticateJWT) //
+        .use(authenticateJWT)
         .post("/create", thread.postCreate)
         .get("/list", thread.getList)
         .get("/:id", thread.getById)
@@ -45,6 +45,7 @@ app.use(
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
         .use(authenticateJWT) // login and signup don't require auth, but everything else does
+        .post("/logout", user.postLogout)
         .post("/list", user.postList)
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),

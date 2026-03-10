@@ -11,6 +11,7 @@ import {
   populateSafeUserInfo,
   createAndStoreSession,
   updateUser,
+  invalidateSession,
 } from "../services/user.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
@@ -36,6 +37,28 @@ export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
 
   const tokens = await createAndStoreSession(user);
   res.send({ ...(await populateSafeUserInfo(user.userId)), ...tokens });
+};
+
+/**
+ * Handles user logout by invalidating the user's session.
+ * @param req The request containing username and password in the body.
+ * @param res The response, either confirming logout or returning an error.
+ */
+export const postLogout: RestAPI<{ success: boolean }> = async (req, res) => {
+  const userAuth = zUserAuth.safeParse(req.body);
+  if (!userAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const user = await checkAuth(userAuth.data);
+  if (!user) {
+    res.send({ error: "Invalid username or password" });
+    return;
+  }
+
+  await invalidateSession(user.userId);
+  res.send({ success: true });
 };
 
 /**

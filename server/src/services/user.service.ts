@@ -123,3 +123,18 @@ export const createAndStoreSession = async (user: UserWithId): Promise<TokenPair
 
   return { accessToken, refreshToken };
 };
+
+/**
+ * Invalidates a session for a user by clearing their access and refresh tokens.
+ * @param userId the user's id to clear the session for
+ */
+export const invalidateSession = async (userId: string): Promise<void> => {
+  const user = await UserRepo.get(userId);
+  if (!user) throw new Error(`No user with id ${userId}`);
+  await UserRepo.set(userId, {
+    ...user,
+    accessToken: undefined,
+    refreshToken: undefined,
+  });
+  console.log(`Session invalidated for user ${user.username}`);
+};

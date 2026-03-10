@@ -1,5 +1,5 @@
 import { type ChangeEvent, type SubmitEvent, useState } from "react";
-import { loginUser, signupUser } from "../services/userService.ts";
+import { loginUser, signupUser, logoutUser } from "../services/userService.ts";
 import { type AuthContext } from "../contexts/LoginContext.ts";
 import { useNavigate } from "react-router-dom";
 import type { ErrorMsg, SafeUserAuth } from "@gamenite/shared";
@@ -93,7 +93,15 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
         pass: password,
         accessToken: user.accessToken,
         refreshToken: user.refreshToken,
-        reset: () => setAuth(null),
+        reset: () => {
+          logoutUser({
+            username,
+            password,
+            accessToken: user.accessToken,
+            refreshToken: user.refreshToken,
+          });
+          setAuth(null);
+        },
       });
       console.log("Logged in user:", user);
       navigate("/");
