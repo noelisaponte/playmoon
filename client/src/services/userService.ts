@@ -30,10 +30,20 @@ export const updateUser = async (
   updates: UserUpdateRequest,
 ): APIResponse<SafeUserInfo> => {
   try {
-    const res = await api.post<SafeUserInfo | ErrorMsg>(`${USER_API_URL}/${auth.username}`, {
-      auth,
-      payload: updates,
-    });
+    const res = await api.post<SafeUserInfo | ErrorMsg>(
+      `${USER_API_URL}/${auth.username}`,
+      {
+        auth,
+        payload: updates,
+      },
+      {
+        headers: {
+          // this is given by axios, so we cannot enforce the eslint rules for that package
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);
@@ -61,9 +71,15 @@ export const signupUser = async (user: UserAuth): APIResponse<SafeUserAuth> => {
  * @param username - The username
  * @returns The user's information, or an error message.
  */
-export const getUserById = async (username: string): APIResponse<SafeUserInfo> => {
+export const getUserById = async (auth: UserAuth, username: string): APIResponse<SafeUserInfo> => {
   try {
-    const res = await api.get<SafeUserInfo | ErrorMsg>(`${USER_API_URL}/${username}`);
+    const res = await api.get<SafeUserInfo | ErrorMsg>(`${USER_API_URL}/${username}`, {
+      headers: {
+        // this is given by axios, so we cannot enforce the eslint rules for that package
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        Authorization: "Bearer " + auth.accessToken,
+      },
+    });
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);

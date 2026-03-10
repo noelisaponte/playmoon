@@ -1,6 +1,7 @@
 import type { ErrorMsg, ThreadInfo } from "@gamenite/shared";
 import { threadInfo } from "../services/threadService.ts";
 import { useEffect, useState } from "react";
+import useAuth from "./useAuth.ts";
 
 /**
  * Custom hook to get the information for a single thread and decide on an
@@ -12,9 +13,10 @@ import { useEffect, useState } from "react";
  */
 export default function useThreadInfo(threadId: string) {
   const [thread, setThread] = useState<ThreadInfo | ErrorMsg | null>(null);
+  const auth = useAuth();
 
   useEffect(() => {
-    threadInfo(threadId).then(setThread);
+    threadInfo(auth, threadId).then(setThread);
   }, [threadId]);
 
   if (!thread) return { threadInfo: { message: "Loading..." }, setThread };

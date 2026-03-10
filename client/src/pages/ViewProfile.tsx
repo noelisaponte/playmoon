@@ -2,6 +2,7 @@ import type { SafeUserInfo } from "@gamenite/shared";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
 import { getUserById } from "../services/userService";
+import useAuth from "../hooks/useAuth";
 
 interface ViewProfileProps {
   username: string;
@@ -11,11 +12,12 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     { type: "waiting" } | { type: "error"; msg: string } | { type: "profile"; user: SafeUserInfo }
   >({ type: "waiting" });
   const timeSince = useTimeSince();
+  const auth = useAuth();
 
   useEffect(() => {
     let cancel = false;
 
-    getUserById(username)
+    getUserById(auth, username)
       .then((response) => {
         if (cancel) return;
         if ("error" in response) {

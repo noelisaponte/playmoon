@@ -1,6 +1,7 @@
 import type { ErrorMsg, ThreadSummary } from "@gamenite/shared";
 import { useEffect, useState } from "react";
 import { threadList } from "../services/threadService.ts";
+import useAuth from "./useAuth.ts";
 
 /**
  * Custom hook to get the list of all thread summaries
@@ -11,9 +12,10 @@ export default function useThreadList(
   maxSummaries?: number,
 ): { message: string } | ThreadSummary[] {
   const [threads, setThreads] = useState<ThreadSummary[] | ErrorMsg | null>(null);
+  const auth = useAuth();
 
   useEffect(() => {
-    threadList().then(setThreads);
+    threadList(auth).then(setThreads);
   }, [setThreads]);
 
   if (!threads) return { message: "Loading..." };

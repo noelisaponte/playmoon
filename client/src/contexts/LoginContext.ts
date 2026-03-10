@@ -1,4 +1,4 @@
-import { type SafeUserInfo } from "@gamenite/shared";
+import { type SafeUserAuth } from "@gamenite/shared";
 import { createContext } from "react";
 import { type GameSocket } from "../util/types.ts";
 
@@ -10,7 +10,7 @@ import { type GameSocket } from "../util/types.ts";
  * - reset - a callback that logs out the user
  */
 export interface AuthContext {
-  user: SafeUserInfo;
+  user: SafeUserAuth;
   pass: string;
   accessToken: string;
   refreshToken: string;

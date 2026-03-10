@@ -95,6 +95,7 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
         refreshToken: user.refreshToken,
         reset: () => setAuth(null),
       });
+      console.log("Logged in user:", user);
       navigate("/");
     }
   };

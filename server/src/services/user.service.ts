@@ -107,7 +107,7 @@ export const createAndStoreSession = async (user: UserWithId): Promise<TokenPair
   const accessToken = await new SignJWT({ user })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("15m")
+    .setExpirationTime("120m")
     .sign(jwtSecret);
   const refreshToken = await new SignJWT({ user })
     .setProtectedHeader({ alg: "HS256" })
