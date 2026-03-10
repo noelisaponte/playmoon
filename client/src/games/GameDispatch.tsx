@@ -28,10 +28,10 @@ export default function GameDispatch({
 
   const childProps = { userPlayerIndex, players, makeMove };
   switch (view.type) {
-    case "nim":
+    case "uno":
       return <UnoGame />;
-    // case "uno":
-    //   return <NimGame {...{ ...childProps, view: view.view }} />;
+    case "nim":
+      return <NimGame {...{ ...childProps, view: view.view }} />;
     case "guess":
       return <GuessGame {...{ ...childProps, view: view.view }} />;
   }
