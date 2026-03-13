@@ -1,5 +1,6 @@
 import type { SafeUserInfo, TaggedGameView } from "@gamenite/shared";
 import NimGame from "./NimGame.tsx";
+import UnoGame from "./UnoGame.tsx";
 import GuessGame from "./GuessGame.tsx";
 import { type JSX } from "react";
 import useLoginContext from "../hooks/useLoginContext.ts";
@@ -27,6 +28,8 @@ export default function GameDispatch({
 
   const childProps = { userPlayerIndex, players, makeMove };
   switch (view.type) {
+    case "uno":
+      return <UnoGame />;
     case "nim":
       return <NimGame {...{ ...childProps, view: view.view }} />;
     case "guess":
