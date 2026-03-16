@@ -122,11 +122,13 @@ export interface UserRecord {
 }
 
 /**
- * Represents a user's following in the database.
- * - `username`: the username of the user
- * - `followers`: a map of user and date followed key pairs
+ * Represents a user's following history
+ * -`followers`:users who follow this user
+ * -`following`:users this user follows
+ * -`blocked`:users blocked by this user
  */
 export interface FollowingRecord {
-  username: string;
-  followers: Map<UserRecord,DateISO>; 
+  followers: RecordId[];
+  following: RecordId[];
+  blocked: RecordId[];
 }

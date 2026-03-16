@@ -13,6 +13,32 @@ export interface SafeUserInfo {
   createdAt: Date;
 }
 
+/**
+ * a public user entry shown in follower/following/friend lists
+ */
+export interface FollowerInfo extends SafeUserInfo {}
+
+/**
+ * Relationship between the viewer and a profile owner
+ */
+export interface FollowState {
+  isSelf: boolean;
+  isFollowing: boolean;
+  followsYou: boolean;
+  isBlocked: boolean;
+}
+
+/**
+ * Following details shown on a user's profile page
+ */
+export interface UserFollowingInfo {
+  user: SafeUserInfo;
+  followers: FollowerInfo[];
+  following: FollowerInfo[];
+  relationship: FollowState;
+  isFriend: FollowerInfo[];
+}
+
 /*** TYPES USED IN THE USER API ***/
 
 /**
@@ -23,3 +49,9 @@ export const zUserUpdateRequest = z.object({
   password: z.string().optional(),
   display: z.string().optional(),
 });
+
+/**
+ * Used to get following/profile information for a data
+ */
+export type FollowingLookupRequest = z.infer<typeof zFollowingLookupRequest>;
+export const zFollowingLookupRequest = z.object({});

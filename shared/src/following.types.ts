@@ -18,7 +18,6 @@ export interface FollowRequestInfo {
   username: string;
 }
 
-
 /*** TYPES USED IN THE FOLLOWER API ***/
 
 /**

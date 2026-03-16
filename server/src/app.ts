@@ -42,6 +42,10 @@ app.use(
         .post("/list", user.postList)
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
+        .post("/:username/follow", user.postFollowByUsername)
+        .post("/:username/follow", user.postUnFollowByUsername)
+        .post("/:username/followers/:followerUsername/remove", user.postRemoveFollower)
+        .post("/:username/followers/:followerUsername/block", user.postRemoveFollower)
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),
     ),

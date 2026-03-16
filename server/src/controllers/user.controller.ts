@@ -1,10 +1,22 @@
-import { type SafeUserInfo, withAuth, zUserAuth, zUserUpdateRequest } from "@gamenite/shared";
+import {
+  type UserFollowingInfo,
+  SafeUserInfo,
+  withAuth,
+  zUserAuth,
+  zUserUpdateRequest,
+} from "@gamenite/shared";
 import {
   createUser,
   getUsersByUsername,
   populateSafeUserInfo,
   updateUser,
 } from "../services/user.service.ts";
+import {
+  followUser,
+  unFollowUser,
+  blockFollower,
+  removeFollower,
+} from "../services/following.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
 import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
@@ -101,3 +113,96 @@ export const postList: RestAPI<SafeUserInfo[]> = async (req, res) => {
 
   res.send(users);
 };
+
+/**
+ * Follows or unfollows a user.
+ */
+async function handleFollowerChange(
+  req: Parameters<RestAPI<UserFollowingInfo, { username: string }>>[0],
+  res: Parameters<RestAPI<UserFollowingInfo, { username: string }>>[1],
+  action: (viewerUsername: string, targetUsername: string) => Promise<UserFollowingInfo>,
+) {
+  const body = zUserAuth.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await checkAuth(body.data);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+  try {
+    res.send(await action(user.username, req.params.username));
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.message === "User not found" || err.message.startsWith("You cannot"))
+    ) {
+      res.status(err.message === "User not found" ? 404 : 400).send({ error: err.message });
+      return;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Follows a user using their username
+ */
+export const postFollowByUsername: RestAPI<UserFollowingInfo, { username: string }> = async (
+  req,
+  res,
+) => handleFollowerChange(req, res, followUser);
+
+/**
+ * Unfollows a user using their username
+ */
+export const postUnFollowByUsername: RestAPI<UserFollowingInfo, { username: string }> = async (
+  req,
+  res,
+) => handleFollowerChange(req, res, unFollowUser);
+
+/**
+ * Removes or blocks a follower
+ */
+async function handleRemoveFollowerChange(
+  req: Parameters<RestAPI<UserFollowingInfo, { username: string; followerUsername: string }>>[0],
+  res: Parameters<RestAPI<UserFollowingInfo, { username: string; followerUsername: string }>>[1],
+  action: (acctOwnerUsername: string, followerUsername: string) => Promise<UserFollowingInfo>,
+) {
+  const body = zUserAuth.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await checkAuth(body.data);
+  if (!user || user.username !== req.params.username) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+  try {
+    res.send(await action(req.params.username, req.params.followerUsername));
+  } catch (err) {
+    if (err instanceof Error && err.message === "User not Found") {
+      res.status(err.message === "User not Found" ? 404 : 400).send({ error: err.message });
+      return;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Removes a follower from a user's account
+ */
+export const postRemoveFollower: RestAPI<
+  UserFollowingInfo,
+  { username: string; followerUsername: string }
+> = async (req, res) => handleRemoveFollowerChange(req, res, removeFollower);
+
+/**
+ * Blocks a follower from a user's account
+ */
+export const postBlockFollower: RestAPI<
+  UserFollowingInfo,
+  { username: string; followerUsername: string }
+> = async (req, res) => handleRemoveFollowerChange(req, res, blockFollower);

@@ -11,7 +11,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     { type: "waiting" } | { type: "error"; msg: string } | { type: "profile"; user: SafeUserInfo }
   >({ type: "waiting" });
   const timeSince = useTimeSince();
-  const [isFollowing,setIsFollowing] = useState<boolean>(false);
+  const [isFollowing, setIsFollowing] = useState<boolean>(false);
 
   useEffect(() => {
     let cancel = false;
@@ -53,9 +53,10 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           <button
             className="secondary narrow"
             onClick={(e) => {
-              e.preventDefault(); 
-            }}>
-           Follow
+              e.preventDefault();
+            }}
+          >
+            Follow
           </button>
         </>
       );
