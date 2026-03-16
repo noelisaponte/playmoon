@@ -113,6 +113,18 @@ hr {
   gap: 0;
 }
 
+.horizontalSection {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.verticalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 /** Functional classes **/
 .centered {
   text-align: center;
@@ -147,4 +159,14 @@ hr {
 .smallAndGray {
   font-size: 0.75rem;
   color: var(--gray-foreground);
+}
+
+.flexCenter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.scrollableX {
+  overflow-x: scroll;
 }

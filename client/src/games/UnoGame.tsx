@@ -1,28 +1,35 @@
-import type { UnoMove, UnoView } from "@gamenite/shared";
-import type { GameProps } from "../util/types.ts";
+import UnoCard from "../components/UnoCard";
 
-export default function UnoGame({
-  view,
-  players,
-  userPlayerIndex,
-  makeMove,
-}: GameProps<UnoView, UnoMove>) {
+export default function UnoGame() {
   return (
     <div className="content spacedSection">
-      <div>
-        The game of Nim is played as follows:
-        <ol>
-          <li>The game starts with a pile of objects. </li>
-          <li>Players take turns removing objects from the pile. </li>
-          <li>On their turn, a player must remove 1, 2, or 3 objects from the pile. </li>
-          <li>The player who removes the last object loses the game. </li>
-        </ol>
-        Think strategically and try to force your opponent into a losing position!
+      <div className="horizontalSection flexCenter scrollableX">
+        <UnoCard color="red" value="5" />
+        <UnoCard color="green" value="2" />
+        <UnoCard color="blue" value="0" />
+        <UnoCard color="yellow" value="9" />
       </div>
-      <hr />
-      <h2>Current game</h2>
-      <div>
-        There are 121343542456432234563456787654 object 121343542456432234563456787654 the pile.
+      <div className="horizontalSection flexCenter scrollableX" style={{ gap: "12rem" }}>
+        <div className="verticalSection flexCenter scrollableX">
+          <UnoCard color="red" value="5" />
+          <UnoCard color="green" value="2" />
+          <UnoCard color="blue" value="0" />
+          <UnoCard color="yellow" value="9" />
+        </div>
+        <UnoCard color="red" value="5" />
+        <UnoCard color="red" value="5" />
+        <div className="verticalSection flexCenter scrollableX">
+          <UnoCard color="red" value="5" />
+          <UnoCard color="green" value="2" />
+          <UnoCard color="blue" value="0" />
+          <UnoCard color="yellow" value="9" />
+        </div>
+      </div>
+      <div className="horizontalSection flexCenter scrollableX">
+        <UnoCard color="red" value="5" />
+        <UnoCard color="green" value="2" />
+        <UnoCard color="blue" value="0" />
+        <UnoCard color="yellow" value="9" />
       </div>
     </div>
   );

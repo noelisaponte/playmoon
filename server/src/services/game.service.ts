@@ -7,6 +7,7 @@ import { guessGameService } from "../games/guess.ts";
 import { unoGameService } from "../games/uno.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
+import { unoGameService } from "../games/uno.ts";
 
 /**
  * The service interface for individual games
