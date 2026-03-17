@@ -1,0 +1,13 @@
+.unoCard {
+  width: 100px;
+  height: 140px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 5.5rem;
+  color: white;
+  text-shadow: 0 0 12px black;
+  margin: 0.2rem;
+  border: 2px solid white;
+}

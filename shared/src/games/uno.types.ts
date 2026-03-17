@@ -53,13 +53,17 @@ export interface UnoCard {
  * color by default is based on the top discard pile card but can be changed by a player playing a wild
  * or wild +4 card.
  */
+export type PlayerHands = { [key: number]: UnoCard[] };
+export type UnoColor = "blue" | "red" | "green" | "yellow";
+
 export interface UnoState {
   drawPile: UnoCard[];
   discardPile: UnoCard[];
-  playerHands: { [playerIndex: number]: UnoCard[] };
+  playerHands: PlayerHands;
   nextPlayer: number;
   direction: "cw" | "ccw"; // cw = clockwise, ccw = counter-clockwise
-  color: "blue" | "red" | "green" | "yellow";
+  color: UnoColor;
+  number: number | null;
 }
 
 /**
@@ -88,7 +92,8 @@ export interface UnoView extends UnoState {
  *   - +2: The player whose turn comes after the current player must draw 2 cards from the deck and
  *         skips their turn.
  *   - Wild +4: Matches any card in the discard pile and allows the current player to change the color
- *              required starting on the next player's turn. Only allowed to play this card if no other
+ *              required starting on the next player's turn.
+ * EXTENSION: Only allowed to play this card if no other
  *              card in hand matches the current color. The player whose turn comes after the current
  *              player must draw 4 cards from the deck and skip their turn, or they can challenge the
  *              play by playing a card. If the player of the +4 card truly doesn't have a card that
@@ -102,7 +107,10 @@ export interface UnoView extends UnoState {
  *           required starting on the next player's turn.
  */
 export type UnoMove = z.infer<typeof zUnoMove>;
-export const zUnoMove = z.int().gte(0);
+const handCardNum = z.int().gte(0);
+const handCardColor = z.enum(["blue", "red", "green", "yellow"]); // 4 Uno colors
+// Not all cards require a color given
+export const zUnoMove = z.tuple([handCardNum, handCardColor.optional()]);
 
 /**
  * List of every kind of unique card in the deck and the full 108-deck unshuffled
