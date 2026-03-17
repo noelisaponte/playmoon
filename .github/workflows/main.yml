@@ -42,7 +42,7 @@ jobs:
 
       - name: Test that the backend server starts
         run: |
-          npm start -w=server & sleep 5
+          JWT_SERVER_SECRET=test npm start -w=server & sleep 5
           echo "Checking if home page is served"
           curl --fail 'http://localhost:8000/' > /dev/null 2>&1
 
