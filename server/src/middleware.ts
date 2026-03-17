@@ -14,9 +14,7 @@ export const authenticateJWT = async (req: Request, res: Response, next: NextFun
   }
 
   try {
-    const jwtSecret = new TextEncoder().encode(
-      process.env.JWT_SERVER_SECRET ?? "defaultSecretDontUseInProduction",
-    );
+    const jwtSecret = new TextEncoder().encode(process.env.JWT_SERVER_SECRET);
     const { payload } = await jwtVerify<{ user: UserWithId }>(token, jwtSecret);
 
     const tokens = await getTokensByUserId(payload.user.userId);
