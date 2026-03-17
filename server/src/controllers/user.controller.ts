@@ -53,7 +53,7 @@ export const postLogout: RestAPI<{ success: boolean }> = async (req, res) => {
 
   const user = await checkAuth(userAuth.data);
   if (!user) {
-    res.send({ error: "Invalid username or password" });
+    res.status(400).send({ error: "Invalid username or password" });
     return;
   }
 

@@ -22,9 +22,17 @@ describe("Header component", () => {
     render(
       <LoginContext
         value={{
-          user: { username: "username", display: "displayname", createdAt: new Date("01-02-2025") },
+          user: {
+            username: "username",
+            display: "displayname",
+            createdAt: new Date("01-02-2025"),
+            accessToken: "",
+            refreshToken: "",
+          },
           pass: "pwd",
           socket: {} as GameSocket,
+          accessToken: "",
+          refreshToken: "",
           reset: mockedReset,
         }}
       >
@@ -43,9 +51,13 @@ describe("Header component", () => {
             username: "username123",
             display: "displayname",
             createdAt: new Date("01-02-2025"),
+            accessToken: "",
+            refreshToken: "",
           },
           pass: "pwd",
           socket: {} as GameSocket,
+          accessToken: "",
+          refreshToken: "",
           reset: mockedReset,
         }}
       >
@@ -66,9 +78,13 @@ describe("Header component", () => {
             username: "username123",
             display: "displayname",
             createdAt: new Date("01-02-2025"),
+            accessToken: "",
+            refreshToken: "",
           },
           pass: "pwd",
           socket: {} as GameSocket,
+          accessToken: "",
+          refreshToken: "",
           reset: mockedReset,
         }}
       >

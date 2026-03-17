@@ -80,47 +80,76 @@ describe("POST /api/user/login", () => {
   });
 });
 
-describe("POST /api/logout", () => {
+describe("POST /api/user/logout", () => {
   it("should return 403 if not given a valid token", async () => {
     response = await supertest(app)
-      .post("/api/logout")
-      .set("Authorization", "Bearer invalid_token");
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer invalid_token")
+      .send(auth1);
     expect(response.status).toBe(403);
+  });
+
+  it("should return 400 if no body is provided", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+    expect(response.status).toBe(400);
+  });
+
+  it("should return 400 if the body is ill-formed", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ rahh: "something" });
+    expect(response.status).toBe(400);
   });
 
   it("should succeed with a valid token", async () => {
     response = await supertest(app)
-      .post("/api/logout")
-      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
     expect(response.status).toBe(200);
   });
 
   it("should return 403 if the token has already been used to log out", async () => {
     await supertest(app)
-      .post("/api/logout")
-      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
 
     response = await supertest(app)
-      .post("/api/logout")
-      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
     expect(response.status).toBe(403);
   });
 
-  it("should return 400 if Authorization header is missing", async () => {
-    response = await supertest(app).post("/api/logout");
-    expect(response.status).toBe(400);
+  it("should return 401 if Authorization header is missing", async () => {
+    response = await supertest(app).post("/api/user/logout").send(auth1);
+    expect(response.status).toBe(401);
   });
 
   it("should allow other users to log out independently", async () => {
     response = await supertest(app)
-      .post("/api/logout")
-      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
     expect(response.status).toBe(200);
 
     response = await supertest(app)
-      .post("/api/logout")
-      .set("Authorization", "Bearer " + auth2Tokens.accessToken);
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth2Tokens.accessToken)
+      .send(auth2);
     expect(response.status).toBe(200);
+  });
+
+  it("should return 400 if the user doesn't exist", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ ...auth1, username: randomUUID().toString() });
+    expect(response.status).toBe(400);
   });
 });
 
