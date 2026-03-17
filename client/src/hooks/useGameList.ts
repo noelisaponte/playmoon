@@ -15,7 +15,7 @@ export default function useGameList(maxGames?: number): { message: string } | Ga
 
   useEffect(() => {
     gameList(userAuth).then(setGames);
-  }, []);
+  }, [userAuth]);
 
   if (!games) return { message: "Loading..." };
   if ("error" in games) return { message: `Error: ${games.error}` };

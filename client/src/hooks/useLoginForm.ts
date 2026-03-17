@@ -103,7 +103,6 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
           setAuth(null);
         },
       });
-      console.log("Logged in user:", user);
       navigate("/");
     }
   };

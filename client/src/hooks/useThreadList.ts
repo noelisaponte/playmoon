@@ -16,7 +16,7 @@ export default function useThreadList(
 
   useEffect(() => {
     threadList(auth).then(setThreads);
-  }, [setThreads]);
+  }, [setThreads, auth]);
 
   if (!threads) return { message: "Loading..." };
   if ("error" in threads) return { message: `Error: ${threads.error}` };

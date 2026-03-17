@@ -34,7 +34,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     return () => {
       cancel = true;
     };
-  }, [username]);
+  }, [username, auth]);
 
   switch (componentState.type) {
     case "error":

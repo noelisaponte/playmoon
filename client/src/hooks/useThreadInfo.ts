@@ -17,7 +17,7 @@ export default function useThreadInfo(threadId: string) {
 
   useEffect(() => {
     threadInfo(auth, threadId).then(setThread);
-  }, [threadId]);
+  }, [threadId, auth]);
 
   if (!thread) return { threadInfo: { message: "Loading..." }, setThread };
   if ("error" in thread) return { threadInfo: { message: `Error: ${thread.error}` }, setThread };

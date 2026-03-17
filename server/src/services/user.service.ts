@@ -1,8 +1,7 @@
-import { type SafeUserInfo, type UserUpdateRequest } from "@gamenite/shared";
+import type { SafeUserInfo, UserUpdateRequest, SafeUserAuth, TokenPair } from "@gamenite/shared";
 import { getUserByUsername, updateAuth } from "./auth.service.ts";
 import { UserRepo } from "../repository.ts";
 import type { UserWithId } from "../types.ts";
-import type { SafeUserAuth, TokenPair } from "@gamenite/shared";
 import { SignJWT } from "jose";
 import dotenv from "dotenv";
 dotenv.config();
@@ -136,5 +135,4 @@ export const invalidateSession = async (userId: string): Promise<void> => {
     accessToken: undefined,
     refreshToken: undefined,
   });
-  console.log(`Session invalidated for user ${user.username}`);
 };
