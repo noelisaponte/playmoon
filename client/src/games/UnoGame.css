@@ -1,0 +1,11 @@
+.card {
+    z-index: 1;
+    bottom: 0;
+    translate: 0 -50px;
+}
+
+.card:hover {
+    z-index: 100;
+    bottom: 50;
+    translate: 0 -70px;
+}
