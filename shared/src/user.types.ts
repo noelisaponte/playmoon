@@ -13,6 +13,11 @@ export interface SafeUserInfo {
   createdAt: Date;
 }
 
+export interface SafeUserAuth extends SafeUserInfo {
+  accessToken: string;
+  refreshToken: string;
+}
+
 /*** TYPES USED IN THE USER API ***/
 
 /**
@@ -22,4 +27,10 @@ export type UserUpdateRequest = z.infer<typeof zUserUpdateRequest>;
 export const zUserUpdateRequest = z.object({
   password: z.string().optional(),
   display: z.string().optional(),
+});
+
+export type TokenPair = z.infer<typeof zTokenPair>;
+export const zTokenPair = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
 });

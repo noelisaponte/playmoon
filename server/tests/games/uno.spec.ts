@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unoLogic } from "../../src/games/uno.ts";
 import {
   UNO_DECK,
+  red0,
   red1,
   redReverse,
   green4,
@@ -13,6 +14,10 @@ import {
   wildPlus4,
   type UnoState,
   type UnoView,
+  greenReverse,
+  redPlus2,
+  greenSkip,
+  yellowReverse,
 } from "@gamenite/shared";
 
 const ex1: UnoState = {
@@ -25,6 +30,20 @@ const ex1: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "red",
+  number: 0,
+};
+
+const drawEx1: UnoState = {
+  drawPile: UNO_DECK.slice(1),
+  discardPile: UNO_DECK,
+  playerHands: {
+    0: [red1],
+    1: [red0, red1],
+  },
+  nextPlayer: 1,
+  direction: "cw",
+  color: "red",
+  number: 0,
 };
 
 const view1: UnoView = {
@@ -37,6 +56,7 @@ const view1: UnoView = {
   nextPlayer: 1,
   direction: "cw",
   color: "red",
+  number: 0,
   winner: null,
 };
 
@@ -50,6 +70,7 @@ const ex2: UnoState = {
   nextPlayer: 0,
   direction: "cw",
   color: "red",
+  number: 1,
 };
 
 const ex3: UnoState = {
@@ -62,6 +83,7 @@ const ex3: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "red",
+  number: 0,
 };
 
 const ex4: UnoState = {
@@ -71,9 +93,10 @@ const ex4: UnoState = {
     0: [red1],
     1: [],
   },
-  nextPlayer: 1,
+  nextPlayer: 0,
   direction: "ccw",
   color: "red",
+  number: null,
 };
 
 const ex5: UnoState = {
@@ -86,6 +109,7 @@ const ex5: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "green",
+  number: 4,
 };
 
 const ex6: UnoState = {
@@ -98,6 +122,7 @@ const ex6: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "yellow",
+  number: 8,
 };
 
 const ex7: UnoState = {
@@ -110,6 +135,7 @@ const ex7: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "yellow",
+  number: null,
 };
 
 const ex8: UnoState = {
@@ -122,6 +148,7 @@ const ex8: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "blue",
+  number: 2,
 };
 
 const ex9: UnoState = {
@@ -134,6 +161,7 @@ const ex9: UnoState = {
   nextPlayer: 0,
   direction: "cw",
   color: "blue",
+  number: null,
 };
 
 const ex10: UnoState = {
@@ -145,7 +173,8 @@ const ex10: UnoState = {
   },
   nextPlayer: 0,
   direction: "cw",
-  color: "blue",
+  color: "red",
+  number: 0,
 };
 
 const ex11: UnoState = {
@@ -158,6 +187,7 @@ const ex11: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "yellow",
+  number: null,
 };
 
 const ex12: UnoState = {
@@ -170,6 +200,7 @@ const ex12: UnoState = {
   nextPlayer: 0,
   direction: "cw",
   color: "red",
+  number: 0,
 };
 
 const ex13: UnoState = {
@@ -179,9 +210,114 @@ const ex13: UnoState = {
     0: [],
     1: [...UNO_DECK.slice(0, 4), green4],
   },
-  nextPlayer: 0,
+  nextPlayer: 1,
   direction: "cw",
   color: "blue",
+  number: null,
+};
+
+const ex14: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: UNO_DECK,
+  playerHands: {
+    0: [wildPlus4, red1],
+    1: [green4],
+  },
+  nextPlayer: 0,
+  direction: "ccw",
+  color: "red",
+  number: 0,
+};
+
+const ex15: UnoState = {
+  drawPile: UNO_DECK.slice(4),
+  discardPile: [wildPlus4, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [...UNO_DECK.slice(0, 4), green4],
+  },
+  nextPlayer: 1,
+  direction: "ccw",
+  color: "blue",
+  number: null,
+};
+
+const ex16: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: [green4, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [greenReverse],
+  },
+  nextPlayer: 1,
+  direction: "ccw",
+  color: "green",
+  number: 4,
+};
+
+const ex17: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: [blue2, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [redPlus2],
+  },
+  nextPlayer: 1,
+  direction: "cw",
+  color: "blue",
+  number: 2,
+};
+
+const ex18: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: [yellow8, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [yellowSkip],
+  },
+  nextPlayer: 1,
+  direction: "ccw",
+  color: "yellow",
+  number: 8,
+};
+
+const ex19: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: [yellowSkip, yellow8, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [],
+  },
+  nextPlayer: 1,
+  direction: "ccw",
+  color: "yellow",
+  number: null,
+};
+
+const ex20: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: [yellow8, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [greenSkip],
+  },
+  nextPlayer: 1,
+  direction: "ccw",
+  color: "yellow",
+  number: 8,
+};
+
+const ex21: UnoState = {
+  drawPile: UNO_DECK,
+  discardPile: [green4, ...UNO_DECK],
+  playerHands: {
+    0: [red1],
+    1: [yellowReverse],
+  },
+  nextPlayer: 1,
+  direction: "ccw",
+  color: "green",
+  number: 4,
 };
 
 const winEx: UnoState = {
@@ -194,6 +330,7 @@ const winEx: UnoState = {
   nextPlayer: 1,
   direction: "cw",
   color: "red",
+  number: 0,
 };
 
 const winView: UnoView = {
@@ -206,7 +343,8 @@ const winView: UnoView = {
   nextPlayer: 1,
   direction: "cw",
   color: "red",
-  winner: null,
+  number: 0,
+  winner: 0,
 };
 
 describe(`Uno's start() logic`, () => {
@@ -229,29 +367,37 @@ describe(`Uno's start() logic`, () => {
 
 describe(`Uno's update() logic`, () => {
   it("Should reject moves if a player tries to make a move out of turn", () => {
-    expect(unoLogic.update(ex1, 2, 0)).toBeNull();
+    expect(unoLogic.update(ex1, [0], 0)).toBeNull();
   });
   it("Should reject moves after the game is won", () => {
-    expect(unoLogic.update(winEx, 3, 0)).toBeNull();
+    expect(unoLogic.update(winEx, [0], 0)).toBeNull();
   });
   it("Should reject moves out of bounds for the number of cards in hand", () => {
-    expect(unoLogic.update(ex1, 1, 1)).toBeNull();
-    expect(unoLogic.update(ex1, -1, 1)).toBeNull();
+    expect(unoLogic.update(ex1, [1], 1)).toBeNull();
+    expect(unoLogic.update(ex1, [-2], 1)).toBeNull();
   });
   it("Should reject moves if there is an invalid player index given", () => {
-    expect(unoLogic.update(ex1, 0, -1)).toBeNull();
-    expect(unoLogic.update(ex1, 0, 2)).toBeNull();
+    expect(unoLogic.update(ex1, [0], -1)).toBeNull();
+    expect(unoLogic.update(ex1, [0], 2)).toBeNull();
   });
   it("Should reject moves if the played card does not match the current color or number", () => {
-    expect(unoLogic.update(ex5, 0, 1)).toBeNull();
+    expect(unoLogic.update(ex5, [0], 1)).toBeNull(); //normal
+    expect(unoLogic.update(ex17, [0], 1)).toBeNull(); //+2
+    expect(unoLogic.update(ex20, [0], 1)).toBeNull(); //skip
+    expect(unoLogic.update(ex21, [0], 1)).toBeNull(); //reverse
   });
-  it("Should allow moves during gameplay and switch players based on card type", () => {
-    expect(unoLogic.update(ex1, 0, 1)).toStrictEqual(ex2); // normal
-    expect(unoLogic.update(ex3, 0, 1)).toStrictEqual(ex4); // reverse
-    expect(unoLogic.update(ex6, 0, 1)).toStrictEqual(ex7); // skip
-    expect(unoLogic.update(ex8, 0, 1)).toStrictEqual(ex9); // +2
-    expect(unoLogic.update(ex10, 0, 1)).toStrictEqual(ex11); // wild
-    expect(unoLogic.update(ex12, 0, 1)).toStrictEqual(ex13); // wild +4
+  it("Should allow card moves during gameplay and switch players based on card type", () => {
+    expect(unoLogic.update(ex1, [0], 1)).toStrictEqual(ex2); // normal
+    expect(unoLogic.update(ex3, [0], 1)).toStrictEqual(ex4); // reverse
+    expect(unoLogic.update(ex6, [0], 1)).toStrictEqual(ex7); // skip
+    expect(unoLogic.update(ex8, [0], 1)).toStrictEqual(ex9); // +2
+    expect(unoLogic.update(ex10, [0, "yellow"], 0)).toStrictEqual(ex11); // wild
+    expect(unoLogic.update(ex12, [0, "blue"], 0)).toStrictEqual(ex13); // wild +4
+    expect(unoLogic.update(ex16, [0], 1)?.direction).toStrictEqual("cw"); // ccw -> cw reverse
+    expect(unoLogic.update(ex18, [0], 1)).toStrictEqual(ex19);
+  });
+  it("Should allow the current player to draw a card if they cannot make a play", () => {
+    expect(unoLogic.update(ex1, [-1], 1)).toStrictEqual(drawEx1);
   });
 });
 
@@ -275,6 +421,27 @@ describe(`TicTacToe's viewAs() logic`, () => {
 
 describe(`Uno's tagView() logic`, () => {
   it("Should appropriately tag the view", () => {
-    expect(unoLogic.tagView(winView)).toStrictEqual({ type: "uno", winView });
+    expect(unoLogic.tagView(winView)).toEqual({ type: "uno", view: winView });
+  });
+});
+
+describe(`Uno's describeMove() logic`, () => {
+  it("Should describe a normal card correctly", () => {
+    expect(unoLogic.describeMove(ex1, ex2, [0], 1)).toEqual(
+      ` Player 2 played a red 1 card and won the game `,
+    );
+  });
+  it("Should describe a wild/wild +4 card correctly", () => {
+    expect(unoLogic.describeMove(ex12, ex13, [0], 0)).toEqual(
+      ` Player 1 played a wild +4 card and won the game `,
+    );
+  });
+  it("Should describe a skip/reverse/+2 card correctly", () => {
+    expect(unoLogic.describeMove(ex6, ex7, [0], 1)).toEqual(
+      ` Player 2 played a yellow skip card and won the game `,
+    );
+  });
+  it("Should describe a card correctly while the game hasn't been won", () => {
+    expect(unoLogic.describeMove(ex14, ex15, [0], 0)).toEqual(` Player 1 played a wild +4 card `);
   });
 });

@@ -13,9 +13,15 @@ const THREAD_API_URL = `/api/thread`;
 /**
  * Sends a GET request to get all threads
  */
-export const threadList = async (): APIResponse<ThreadSummary[]> => {
+export const threadList = async (auth: UserAuth): APIResponse<ThreadSummary[]> => {
   try {
-    const res = await api.get<ThreadSummary[] | ErrorMsg>(`${THREAD_API_URL}/list`);
+    const res = await api.get<ThreadSummary[] | ErrorMsg>(`${THREAD_API_URL}/list`, {
+      headers: {
+        // this is given by axios, so we cannot enforce the eslint rules for that package
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        Authorization: "Bearer " + auth.accessToken,
+      },
+    });
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);
@@ -25,9 +31,15 @@ export const threadList = async (): APIResponse<ThreadSummary[]> => {
 /**
  * Sends a GET request to get an individual thread
  */
-export const threadInfo = async (id: string): APIResponse<ThreadInfo> => {
+export const threadInfo = async (auth: UserAuth, id: string): APIResponse<ThreadInfo> => {
   try {
-    const res = await api.get<ThreadInfo | ErrorMsg>(`${THREAD_API_URL}/${id}`);
+    const res = await api.get<ThreadInfo | ErrorMsg>(`${THREAD_API_URL}/${id}`, {
+      headers: {
+        // this is given by axios, so we cannot enforce the eslint rules for that package
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        Authorization: "Bearer " + auth.accessToken,
+      },
+    });
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);
@@ -43,10 +55,20 @@ export const addCommentToThread = async (
   payload: string,
 ): APIResponse<ThreadInfo> => {
   try {
-    const res = await api.post<ThreadInfo | ErrorMsg>(`${THREAD_API_URL}/${id}/comment`, {
-      auth,
-      payload,
-    });
+    const res = await api.post<ThreadInfo | ErrorMsg>(
+      `${THREAD_API_URL}/${id}/comment`,
+      {
+        auth,
+        payload,
+      },
+      {
+        headers: {
+          // this is given by axios, so we cannot enforce the eslint rules for that package
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);
@@ -61,10 +83,20 @@ export const createThread = async (
   payload: CreateThreadMessage,
 ): APIResponse<ThreadInfo> => {
   try {
-    const res = await api.post<ThreadInfo | ErrorMsg>(`${THREAD_API_URL}/create`, {
-      auth,
-      payload,
-    });
+    const res = await api.post<ThreadInfo | ErrorMsg>(
+      `${THREAD_API_URL}/create`,
+      {
+        auth,
+        payload,
+      },
+      {
+        headers: {
+          // this is given by axios, so we cannot enforce the eslint rules for that package
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);

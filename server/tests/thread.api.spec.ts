@@ -1,22 +1,35 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
 import supertest, { type Response } from "supertest";
 import { app } from "../src/app.ts";
 import { randomUUID } from "node:crypto";
+import { getAuthTokens } from "./testUtil.ts";
 
 let response: Response;
 
 const auth1 = { username: "user1", password: "pwd1111" };
 const auth2 = { username: "user2", password: "pwd2222" };
 
+let auth1Tokens: { accessToken: string; refreshToken: string };
+let auth2Tokens: { accessToken: string; refreshToken: string };
+
+beforeEach(async () => {
+  auth1Tokens = await getAuthTokens("user1", "pwd1111");
+  auth2Tokens = await getAuthTokens("user2", "pwd2222");
+});
+
 describe("GET /api/thread/list", () => {
   it("should return all threads", async () => {
-    response = await supertest(app).get("/api/thread/list");
+    response = await supertest(app)
+      .get("/api/thread/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body.length).toBe(5);
   });
 
   it("should return the most recent thread first", async () => {
-    response = await supertest(app).get("/api/thread/list");
+    response = await supertest(app)
+      .get("/api/thread/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body[0]).toStrictEqual({
       threadId: "abadcafeabadcafeabadcafe",
@@ -34,12 +47,16 @@ describe("GET /api/thread/list", () => {
 
 describe("GET /api/thread/:id", () => {
   it("should return 404 on a bad id", async () => {
-    response = await supertest(app).get(`/api/thread/${randomUUID().toString()}`);
+    response = await supertest(app)
+      .get(`/api/thread/${randomUUID().toString()}`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(404);
   });
 
   it("should return existing ids", async () => {
-    response = await supertest(app).get(`/api/thread/deadbeefdeadbeefdeadbeef`);
+    response = await supertest(app)
+      .get(`/api/thread/deadbeefdeadbeefdeadbeef`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
       threadId: "deadbeefdeadbeefdeadbeef",
@@ -54,13 +71,17 @@ describe("GET /api/thread/:id", () => {
 
 describe("POST /api/thread/create", () => {
   it("should return 400 on ill-formed payload", async () => {
-    response = await supertest(app).post(`/api/thread/create`).send({ auth1 });
+    response = await supertest(app)
+      .post(`/api/thread/create`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ auth1 });
     expect(response.status).toBe(400);
   });
 
   it("should return 403 with bad auth", async () => {
     response = await supertest(app)
       .post(`/api/thread/create`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({
         auth: { ...auth1, password: "no" },
         payload: { title: "Evil title", text: "Evil contents" },
@@ -71,6 +92,7 @@ describe("POST /api/thread/create", () => {
   it("should succeed with correct information", async () => {
     response = await supertest(app)
       .post(`/api/thread/create`)
+      .set("Authorization", "Bearer " + auth2Tokens.accessToken)
       .send({ auth: auth2, payload: { title: "Title", text: "Text" } });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
@@ -94,6 +116,7 @@ describe("POST /api/thread/:id/comment", () => {
   it("should return 400 on on ill-formed payload", async () => {
     response = await supertest(app)
       .post(`/api/thread/deadbeefdeadbeefdeadbeef/comment`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ auth: auth1, payload: 4 });
     expect(response.status).toBe(400);
   });
@@ -101,6 +124,7 @@ describe("POST /api/thread/:id/comment", () => {
   it("should return 404 on a bad id", async () => {
     response = await supertest(app)
       .post(`/api/thread/${randomUUID().toString()}/comment`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send(comment);
     expect(response.status).toBe(404);
   });
@@ -108,6 +132,7 @@ describe("POST /api/thread/:id/comment", () => {
   it("should return 403 with bad auth", async () => {
     response = await supertest(app)
       .post(`/api/thread/deadbeefdeadbeefdeadbeef/comment`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ ...comment, auth: { ...auth1, username: "user1", password: "no" } });
     expect(response.status).toBe(403);
   });
@@ -115,6 +140,7 @@ describe("POST /api/thread/:id/comment", () => {
   it("should succeed with correct information", async () => {
     response = await supertest(app)
       .post(`/api/thread/deadbeefdeadbeefdeadbeef/comment`)
+      .set("Authorization", "Bearer " + auth2Tokens.accessToken)
       .send(comment);
     expect(response.status).toBe(200);
     expect(response.body?.comments).toStrictEqual([

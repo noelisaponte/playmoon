@@ -1,7 +1,7 @@
 import { scryptSync } from "node:crypto";
-import { AuthRepo } from "../repository.ts";
+import { AuthRepo, UserRepo } from "../repository.ts";
 import type { UserWithId } from "../types.ts";
-import type { UserAuth } from "@gamenite/shared";
+import type { TokenPair, UserAuth } from "@gamenite/shared";
 
 /**
  * Retrieves a single user from the database.
@@ -23,6 +23,16 @@ export async function getUserByUsername(username: string): Promise<UserWithId | 
  */
 export function hashPassword(password: string, salt: string): string {
   return scryptSync(password, salt, 64).toString("hex");
+}
+/**
+ * Retrieves tokens by a userId
+ * @param userId the user id to search for
+ * @returns the tokens associated with the user, or null if no user with that id exists
+ */
+export async function getTokensByUserId(userId: string): Promise<Partial<TokenPair> | null> {
+  const user = await UserRepo.find(userId);
+  if (!user) return null;
+  return { accessToken: user.accessToken, refreshToken: user.refreshToken };
 }
 
 /**
