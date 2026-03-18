@@ -1,0 +1,31 @@
+
+.dm-summary {
+  position:relative;
+}
+
+.dm-summary-avatar {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dm-summary-content {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
+}
+
+.dm-summary-top {
+  position: relative;
+}
+
+.dm-summary-name {
+  position:relative;
+}
