@@ -1,6 +1,7 @@
 import {
   type UserFollowingInfo,
-  SafeUserInfo,
+  type SafeUserAuth,
+  type SafeUserInfo,
   withAuth,
   zUserAuth,
   zUserUpdateRequest,
@@ -9,7 +10,9 @@ import {
   createUser,
   getUsersByUsername,
   populateSafeUserInfo,
+  createAndStoreSession,
   updateUser,
+  invalidateSession,
 } from "../services/user.service.ts";
 import {
   followUser,
@@ -26,7 +29,7 @@ import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
  * @param req The request containing username and password in the body.
  * @param res The response, either returning the user or an error.
  */
-export const postLogin: RestAPI<SafeUserInfo> = async (req, res) => {
+export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
   const userAuth = zUserAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });
@@ -39,7 +42,30 @@ export const postLogin: RestAPI<SafeUserInfo> = async (req, res) => {
     return;
   }
 
-  res.send(await populateSafeUserInfo(user.userId));
+  const tokens = await createAndStoreSession(user);
+  res.send({ ...(await populateSafeUserInfo(user.userId)), ...tokens });
+};
+
+/**
+ * Handles user logout by invalidating the user's session.
+ * @param req The request containing username and password in the body.
+ * @param res The response, either confirming logout or returning an error.
+ */
+export const postLogout: RestAPI<{ success: boolean }> = async (req, res) => {
+  const userAuth = zUserAuth.safeParse(req.body);
+  if (!userAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const user = await checkAuth(userAuth.data);
+  if (!user) {
+    res.status(400).send({ error: "Invalid username or password" });
+    return;
+  }
+
+  await invalidateSession(user.userId);
+  res.send({ success: true });
 };
 
 /**
@@ -69,7 +95,7 @@ export const postByUsername: RestAPI<SafeUserInfo, { username: string }> = async
  * @param res The response, either returning the created user or an error.
  * @returns A promise resolving to void.
  */
-export const postSignup: RestAPI<SafeUserInfo> = async (req, res) => {
+export const postSignup: RestAPI<SafeUserAuth> = async (req, res) => {
   const userAuth = zUserAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });

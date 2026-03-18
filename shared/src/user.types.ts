@@ -36,7 +36,12 @@ export interface UserFollowingInfo {
   followers: FollowerInfo[];
   following: FollowerInfo[];
   relationship: FollowState;
-  isFriend: FollowerInfo[];
+  isFriend: FollowerInfo[]; 
+}
+
+export interface SafeUserAuth extends SafeUserInfo {
+  accessToken: string;
+  refreshToken: string;
 }
 
 /*** TYPES USED IN THE USER API ***/
@@ -50,8 +55,16 @@ export const zUserUpdateRequest = z.object({
   display: z.string().optional(),
 });
 
+
 /**
  * Used to get following/profile information for a data
  */
 export type FollowingLookupRequest = z.infer<typeof zFollowingLookupRequest>;
 export const zFollowingLookupRequest = z.object({});
+
+export type TokenPair = z.infer<typeof zTokenPair>;
+export const zTokenPair = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+});
+

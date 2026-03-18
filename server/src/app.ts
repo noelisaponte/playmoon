@@ -9,6 +9,7 @@ import * as game from "./controllers/game.controller.ts";
 import * as user from "./controllers/user.controller.ts";
 import * as thread from "./controllers/thread.controller.ts";
 import { type GameServer } from "./types.ts";
+import { authenticateJWT } from "./middleware.ts";
 
 export const app = express();
 export const httpServer = http.createServer(app);
@@ -22,7 +23,8 @@ app.use(
     .use(
       "/game",
       express
-        .Router() //
+        .Router()
+        .use(authenticateJWT)
         .post("/create", game.postCreate)
         .get("/list", game.getList)
         .get("/:id", game.getById),
@@ -30,7 +32,8 @@ app.use(
     .use(
       "/thread",
       express
-        .Router() //
+        .Router()
+        .use(authenticateJWT)
         .post("/create", thread.postCreate)
         .get("/list", thread.getList)
         .get("/:id", thread.getById)
@@ -39,13 +42,17 @@ app.use(
     .use(
       "/user",
       Router() // Any concrete routes here should be disallowed as usernames
-        .post("/list", user.postList)
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
+        .post("/:username/followers/:followerUsername/block", user.postRemoveFollower)
+        .use(authenticateJWT) // login and signup don't require auth, but everything else does
         .post("/:username/follow", user.postFollowByUsername)
         .post("/:username/follow", user.postUnFollowByUsername)
         .post("/:username/followers/:followerUsername/remove", user.postRemoveFollower)
-        .post("/:username/followers/:followerUsername/block", user.postRemoveFollower)
+
+        .post("/logout", user.postLogout)
+        .post("/list", user.postList)
+
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),
     ),

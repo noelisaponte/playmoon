@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import supertest, { type Response } from "supertest";
 import { app } from "../src/app.ts";
+import { getAuthTokens } from "./testUtil.ts";
 
 let response: Response;
 const auth1 = { username: "user1", password: "pwd1111" };
@@ -9,19 +10,33 @@ const user1 = { username: "user1", display: "Yāo" };
 const auth2 = { username: "user2", password: "pwd2222" };
 const user2 = { username: "user2", display: "Sénior Dos" };
 
+let auth1Tokens: { accessToken: string; refreshToken: string };
+let auth2Tokens: { accessToken: string; refreshToken: string };
+
+beforeEach(async () => {
+  auth1Tokens = await getAuthTokens(auth1.username, auth1.password);
+  auth2Tokens = await getAuthTokens(auth2.username, auth2.password);
+});
+
 describe("GET /api/user/:id", () => {
   it("should 404 for nonexistent users", async () => {
-    response = await supertest(app).get(`/api/user/${randomUUID().toString()}`);
+    response = await supertest(app)
+      .get(`/api/user/${randomUUID().toString()}`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(404);
     expect(response.body).toStrictEqual({ error: "User not found" });
   });
 
   it("should return existing users", async () => {
-    response = await supertest(app).get(`/api/user/user1`);
+    response = await supertest(app)
+      .get(`/api/user/user1`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({ ...user1, createdAt: expect.anything() });
 
-    response = await supertest(app).get(`/api/user/user2`);
+    response = await supertest(app)
+      .get(`/api/user/user2`)
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({ ...user2, createdAt: expect.anything() });
   });
@@ -56,19 +71,101 @@ describe("POST /api/user/login", () => {
   it("should accept a correct username/password combination", async () => {
     response = await supertest(app).post("/api/user/login").send(auth1);
     expect(response.status).toBe(200);
-    expect(response.body).toStrictEqual({ ...user1, createdAt: expect.anything() });
+    expect(response.body).toStrictEqual({
+      ...user1,
+      createdAt: expect.anything(),
+      accessToken: expect.any(String),
+      refreshToken: expect.any(String),
+    });
+  });
+});
+
+describe("POST /api/user/logout", () => {
+  it("should return 403 if not given a valid token", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer invalid_token")
+      .send(auth1);
+    expect(response.status).toBe(403);
+  });
+
+  it("should return 400 if no body is provided", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+    expect(response.status).toBe(400);
+  });
+
+  it("should return 400 if the body is ill-formed", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ rahh: "something" });
+    expect(response.status).toBe(400);
+  });
+
+  it("should succeed with a valid token", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+  });
+
+  it("should return 403 if the token has already been used to log out", async () => {
+    await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(403);
+  });
+
+  it("should return 401 if Authorization header is missing", async () => {
+    response = await supertest(app).post("/api/user/logout").send(auth1);
+    expect(response.status).toBe(401);
+  });
+
+  it("should allow other users to log out independently", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth2Tokens.accessToken)
+      .send(auth2);
+    expect(response.status).toBe(200);
+  });
+
+  it("should return 400 if the user doesn't exist", async () => {
+    response = await supertest(app)
+      .post("/api/user/logout")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ ...auth1, username: randomUUID().toString() });
+    expect(response.status).toBe(400);
   });
 });
 
 describe("POST/api/user/:username", () => {
   it("should return 400 on ill-formed payloads", async () => {
-    response = await supertest(app).post("/api/user/user1").send({ auth: auth1, payload: 4 });
+    response = await supertest(app)
+      .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ auth: auth1, payload: 4 });
     expect(response.status).toBe(400);
   });
 
   it("should reject invalid authorization", async () => {
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ auth: { ...auth1, password: "wrong" }, payload: { display: "New User 1 Display?" } });
     expect(response.status).toBe(403);
   });
@@ -76,6 +173,7 @@ describe("POST/api/user/:username", () => {
   it("requires the authorization to match the route", async () => {
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth2Tokens.accessToken)
       .send({ auth: auth2, payload: { display: "New User 1 Display!" } });
     expect(response.status).toBe(403);
   });
@@ -84,6 +182,7 @@ describe("POST/api/user/:username", () => {
     // Change the username
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ auth: auth1, payload: { display: "New User 1 Display" } });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
@@ -95,6 +194,7 @@ describe("POST/api/user/:username", () => {
     // We have changed the username, which should be reflected
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ auth: auth1, payload: { display: "New User 1 Display" } });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
@@ -106,6 +206,7 @@ describe("POST/api/user/:username", () => {
     // Change the password
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ auth: auth1, payload: { password: "new_password_1" } });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
@@ -117,12 +218,14 @@ describe("POST/api/user/:username", () => {
     // We have changed the password, so auth shouldn't work
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({ auth: auth1, payload: { password: "new_password_1" } });
     expect(response.status).toBe(403);
 
     // But the new password should allow changes
     response = await supertest(app)
       .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
       .send({
         auth: { ...auth1, password: "new_password_1" },
         payload: { display: "Newer User 1 Display" },
@@ -148,6 +251,8 @@ describe("POST /api/user/signup", () => {
       username,
       display: username,
       createdAt: expect.anything(),
+      accessToken: expect.any(String),
+      refreshToken: expect.any(String),
     });
   });
 
@@ -181,24 +286,36 @@ describe("POST /api/user/signup", () => {
 
 describe("POST /api/user/list", () => {
   it("should return 400 on ill-formed payload", async () => {
-    response = await supertest(app).post("/api/user/list").send(auth1);
+    response = await supertest(app)
+      .post("/api/user/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
     expect(response.status).toBe(400);
   });
 
   it("should indicate an error if usernames do not exist", async () => {
-    response = await supertest(app).post("/api/user/list").send(["user1", randomUUID().toString()]);
+    response = await supertest(app)
+      .post("/api/user/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(["user1", randomUUID().toString()]);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({ error: "Usernames do not all exist" });
   });
 
   it("accepts the empty list", async () => {
-    response = await supertest(app).post("/api/user/list").send([]);
+    response = await supertest(app)
+      .post("/api/user/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send([]);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual([]);
   });
 
   it("accepts valid usernames and returns appropriate responses", async () => {
-    response = await supertest(app).post("/api/user/list").send(["user2", "user1"]);
+    response = await supertest(app)
+      .post("/api/user/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(["user2", "user1"]);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual([
       { ...user2, createdAt: expect.anything() },
@@ -207,7 +324,10 @@ describe("POST /api/user/list", () => {
   });
 
   it("accepts duplicates and returns users in the order provided", async () => {
-    response = await supertest(app).post("/api/user/list").send(["user1", "user2", "user1"]);
+    response = await supertest(app)
+      .post("/api/user/list")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(["user1", "user2", "user1"]);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual([
       { ...user1, createdAt: expect.anything() },
