@@ -22,7 +22,7 @@ export interface DatabaseDMConversation {
  * - `participants`: the participants in the DM
  */
 export interface DMConversationInfo {
-  conversationID: string;
+  conversationId: string;
   messages: MessageInfo[];
   participants: SafeUserInfo[];
   createdAt: Date;
@@ -30,24 +30,24 @@ export interface DMConversationInfo {
 }
 
 export interface DMOpenPayload {
-    conversationId: string | null;
-    user: SafeUserInfo;
+  conversationId: string | null;
+  targetUsername?: string; 
 }
 
 export interface DMSendMessagePayload {
-    conversationId: string;
-    text: string;
+  conversationId: string;
+  text: string;
 }
 
 export interface DMMarkReadPayload {
-    conversationId: string;
+  conversationId: string;
 }
 
 export interface DMNewMessagePayload {
-    conversationId: string;
-    text: string;
+  conversationId: string;
+  message: MessageInfo; 
 }
 
 export interface DMListPayload {
-    conversations: DMConversationInfo;
+  conversations: DMConversationInfo[]; 
 }

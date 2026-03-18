@@ -1,46 +1,66 @@
 import "./DirectConversation.css";
 import { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-
-// import useConversation from "../hooks/useConversation.ts";
-// import MessageBubble from "../components/MessageBubble.tsx";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import useSocketsForDM from "../hooks/useSocketsForDM.ts";
+import useLoginContext from "../hooks/useLoginContext.ts";
 
 export default function DirectConversation() {
   const { conversationId } = useParams<{ conversationId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
- // const { messages, participants, sendMessage } = useConversation(conversationId);
+  const { user } = useLoginContext();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState("");
-  const currentUserId = "you";//change with Auth
-  //const otherParticipants = participants.filter((p) => p !== currentUserId);
- // const headerTitle = otherParticipants.join(", ") || "Conversation";
+  const targetUsername = conversationId === "new"
+    ? searchParams.get("user")
+    : null;
+  const resolvedConversationId = conversationId === "new"
+    ? null
+    : conversationId ?? null;
 
-  return 
-/*
-(
-<div className="dm-page">
+  const { conversation, messages, handleMessageCreation } = useSocketsForDM(
+    resolvedConversationId,
+    targetUsername,
+  );
+  const otherParticipant = conversation?.participants.find(
+    (p) => p.username !== user.username,
+  );
+  const headerTitle = otherParticipant?.username ?? targetUsername ?? "Conversation";
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  function handleSend() {
+    const text = input.trim();
+    if (!text) return;
+    handleMessageCreation(text);
+    setInput("");
+  }
+  return (
+    <div className="dm-page">
       <div className="dm-header">
         <button className="dm-back-btn" onClick={() => navigate("/allconversations")}>
           ←
         </button>
         <div className="dm-header-info">
           <div className="dm-header-name">{headerTitle}</div>
-          <div className="dm-header-participants">
-            {participants.length} people in this conversation
-          </div>
         </div>
       </div>
 
       <div className="dm-messages">
-        {messages.length === 0 ? (
+        {messages === null ? (
+          <div className="dm-loading">Loading...</div>
+        ) : messages.length === 0 ? (
           <div className="dm-empty">No messages yet. Say hello!</div>
         ) : (
           messages.map((msg) => {
-            const isOwn = msg.senderId === currentUserId;
+            const isOwn = msg.createdBy.username === user.username;
             return (
-              <div key={msg.id} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
-                {!isOwn && <div className="dm-message-sender">{msg.senderId}</div>}
+              <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
+                {!isOwn && <div className="dm-message-sender">{msg.createdBy.username}</div>}
                 <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
-                  <div className="dm-bubble-content">{msg.content}</div>
+                  <div className="dm-bubble-content">{msg.text}</div>
                 </div>
               </div>
             );
@@ -68,6 +88,4 @@ export default function DirectConversation() {
       </div>
     </div>
   );
-*/
-
 }

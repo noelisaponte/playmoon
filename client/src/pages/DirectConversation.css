@@ -30,19 +30,6 @@
   opacity: 0.7;
 }
 
-.dm-header-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 15px;
-  flex-shrink: 0;
-}
-
 .dm-header-info {
   display: flex;
   flex-direction: column;
@@ -58,8 +45,6 @@
   font-size: 11px;
   color: #22c55e;
 }
-
-/* Messages area */
 
 .dm-messages {
   flex: 1;
@@ -108,12 +93,6 @@
   word-wrap: break-word;
 }
 
-.dm-bubble-time {
-  font-size: 10px;
-  margin-top: 4px;
-  opacity: 0.6;
-}
-
 .dm-bubble.own .dm-bubble-time {
   text-align: right;
 }
@@ -121,8 +100,6 @@
 .dm-bubble.other .dm-bubble-time {
   text-align: left;
 }
-
-/* Input bar */
 
 .dm-input-bar {
   padding: 12px 16px;
@@ -170,4 +147,18 @@
 
 .dm-send-btn.active:hover {
   background: #1d4ed8;
+}
+
+.dm-empty {
+  text-align: center;
+  color: #9ca3af;
+  padding: 32px 0;
+  font-size: 14px;
+}
+
+.dm-message-sender {
+  font-size: 11px;
+  color: #6b7280;
+  margin-bottom: 2px;
+  margin-left: 14px;
 }
