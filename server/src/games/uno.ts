@@ -100,16 +100,32 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
     const move = zUnoMove.safeParse(payload);
     if (playerIndex !== state.nextPlayer) return null;
     if (move.error) return null;
+
     const idxOfPlayedCard = move.data[0];
     if (idxOfPlayedCard >= state.playerHands[playerIndex].length) return null;
-    if (idxOfPlayedCard < 0) return null;
+    if (idxOfPlayedCard < -1) return null;
 
+    // Current player is drawing a new card
+    const newPlayerHands = { ...state.playerHands };
+    if (idxOfPlayedCard === -1) {
+      newPlayerHands[playerIndex] = [...state.drawPile.slice(0, 1), ...newPlayerHands[playerIndex]];
+      return {
+        drawPile: state.drawPile.slice(1),
+        discardPile: state.discardPile,
+        playerHands: state.playerHands,
+        nextPlayer: state.nextPlayer,
+        direction: state.direction,
+        color: state.color,
+        number: state.number,
+      };
+    }
+
+    // Player is placing a card in the discard pile
     const playedCard = state.playerHands[playerIndex][idxOfPlayedCard];
     let currentColor = state.color;
     let currentNumber = state.number;
     let currentDirection = state.direction;
     const chosenColor = move.data[1];
-    const newPlayerHands = { ...state.playerHands };
 
     let numCardsDrawn = 0;
     const numPlayers = Object.keys(state.playerHands).length;
@@ -181,7 +197,7 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
           return null;
         }
     }
-    // remove the played card from the player's hand
+    // Remove the played card from the player's hand
     newPlayerHands[playerIndex] = [
       ...newPlayerHands[playerIndex].slice(0, idxOfPlayedCard),
       ...newPlayerHands[playerIndex].slice(idxOfPlayedCard + 1),

@@ -7,6 +7,8 @@ export type UserAuth = z.infer<typeof zUserAuth>;
 export const zUserAuth = z.object({
   username: z.string(),
   password: z.string(),
+  accessToken: z.string().optional(),
+  refreshToken: z.string().optional(),
 });
 
 /**

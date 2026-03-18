@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unoLogic } from "../../src/games/uno.ts";
 import {
   UNO_DECK,
+  red0,
   red1,
   redReverse,
   green4,
@@ -25,6 +26,19 @@ const ex1: UnoState = {
   playerHands: {
     0: [red1],
     1: [red1],
+  },
+  nextPlayer: 1,
+  direction: "cw",
+  color: "red",
+  number: 0,
+};
+
+const drawEx1: UnoState = {
+  drawPile: UNO_DECK.slice(1),
+  discardPile: UNO_DECK,
+  playerHands: {
+    0: [red1],
+    1: [red0, red1],
   },
   nextPlayer: 1,
   direction: "cw",
@@ -360,7 +374,7 @@ describe(`Uno's update() logic`, () => {
   });
   it("Should reject moves out of bounds for the number of cards in hand", () => {
     expect(unoLogic.update(ex1, [1], 1)).toBeNull();
-    expect(unoLogic.update(ex1, [-1], 1)).toBeNull();
+    expect(unoLogic.update(ex1, [-2], 1)).toBeNull();
   });
   it("Should reject moves if there is an invalid player index given", () => {
     expect(unoLogic.update(ex1, [0], -1)).toBeNull();
@@ -372,7 +386,7 @@ describe(`Uno's update() logic`, () => {
     expect(unoLogic.update(ex20, [0], 1)).toBeNull(); //skip
     expect(unoLogic.update(ex21, [0], 1)).toBeNull(); //reverse
   });
-  it("Should allow moves during gameplay and switch players based on card type", () => {
+  it("Should allow card moves during gameplay and switch players based on card type", () => {
     expect(unoLogic.update(ex1, [0], 1)).toStrictEqual(ex2); // normal
     expect(unoLogic.update(ex3, [0], 1)).toStrictEqual(ex4); // reverse
     expect(unoLogic.update(ex6, [0], 1)).toStrictEqual(ex7); // skip
@@ -381,6 +395,9 @@ describe(`Uno's update() logic`, () => {
     expect(unoLogic.update(ex12, [0, "blue"], 0)).toStrictEqual(ex13); // wild +4
     expect(unoLogic.update(ex16, [0], 1)?.direction).toStrictEqual("cw"); // ccw -> cw reverse
     expect(unoLogic.update(ex18, [0], 1)).toStrictEqual(ex19);
+  });
+  it("Should allow the current player to draw a card if they cannot make a play", () => {
+    expect(unoLogic.update(ex1, [-1], 1)).toStrictEqual(drawEx1);
   });
 });
 

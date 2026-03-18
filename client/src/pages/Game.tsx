@@ -5,24 +5,26 @@ import { useEffect, useState } from "react";
 import type { GameInfo } from "@gamenite/shared";
 import ChatPanel from "../components/ChatPanel.tsx";
 import GamePanel from "../components/GamePanel.tsx";
+import useAuth from "../hooks/useAuth.ts";
 
 export default function Game() {
   const { gameId } = useParams();
   const [game, setGame] = useState<GameInfo | null>(null);
+  const auth = useAuth();
 
   useEffect(() => {
     let ignore = false;
     (async () => {
       // non-nullish assertion is ok here given that Game is only called in a
       // route with `:gameId`
-      const game = await getGameById(gameId!);
+      const game = await getGameById(auth, gameId!);
       if (ignore || "error" in game) return;
       setGame(game);
     })();
     return () => {
       ignore = true;
     };
-  }, [gameId]);
+  }, [auth, gameId]);
 
   return (
     game && (

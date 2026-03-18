@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { LoginContext } from "../contexts/LoginContext.ts";
 import type { GameSocket } from "../util/types.ts";
-import type { SafeUserInfo } from "@gamenite/shared";
+import type { SafeUserAuth } from "@gamenite/shared";
 
 /**
  * Custom hook to access the LoginContext.
@@ -14,7 +14,7 @@ import type { SafeUserInfo } from "@gamenite/shared";
  */
 export default function useLoginContext(): {
   socket: GameSocket;
-  user: SafeUserInfo;
+  user: SafeUserAuth;
   pass: string;
   reset: () => void;
 } {
