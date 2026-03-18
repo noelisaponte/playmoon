@@ -1,8 +1,8 @@
 import { type ChangeEvent, type SubmitEvent, useState } from "react";
-import { loginUser, signupUser } from "../services/userService.ts";
+import { loginUser, signupUser, logoutUser } from "../services/userService.ts";
 import { type AuthContext } from "../contexts/LoginContext.ts";
 import { useNavigate } from "react-router-dom";
-import type { ErrorMsg, SafeUserInfo } from "@gamenite/shared";
+import type { ErrorMsg, SafeUserAuth } from "@gamenite/shared";
 
 /**
  * Custom hook to manage login page logic.
@@ -78,7 +78,7 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
       return;
     }
 
-    let user: SafeUserInfo | ErrorMsg;
+    let user: SafeUserAuth | ErrorMsg;
     if (mode === "signup") {
       user = await signupUser({ username, password });
     } else {
@@ -88,7 +88,21 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
     if ("error" in user) {
       setErr(user.error);
     } else {
-      setAuth({ user, pass: password, reset: () => setAuth(null) });
+      setAuth({
+        user,
+        pass: password,
+        accessToken: user.accessToken,
+        refreshToken: user.refreshToken,
+        reset: () => {
+          logoutUser({
+            username,
+            password,
+            accessToken: user.accessToken,
+            refreshToken: user.refreshToken,
+          });
+          setAuth(null);
+        },
+      });
       navigate("/");
     }
   };

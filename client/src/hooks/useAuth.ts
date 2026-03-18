@@ -16,7 +16,12 @@ export default function useAuth(): UserAuth {
   // arrays will change whenever the app rerenders and we'll spend all our
   // time connecting and disconnecting sockets until the end of time.
   const auth = useMemo(
-    () => ({ username: context.user.username, password: context.pass }),
+    () => ({
+      username: context.user.username,
+      password: context.pass,
+      accessToken: context.user.accessToken,
+      refreshToken: context.user.refreshToken,
+    }),
     [context],
   );
   return auth;
