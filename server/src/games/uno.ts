@@ -107,12 +107,13 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
 
     // Current player is drawing a new card
     const newPlayerHands = { ...state.playerHands };
+
     if (idxOfPlayedCard === -1) {
       newPlayerHands[playerIndex] = [...state.drawPile.slice(0, 1), ...newPlayerHands[playerIndex]];
       return {
         drawPile: state.drawPile.slice(1),
         discardPile: state.discardPile,
-        playerHands: state.playerHands,
+        playerHands: newPlayerHands,
         nextPlayer: state.nextPlayer,
         direction: state.direction,
         color: state.color,
@@ -236,6 +237,10 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
     playerIndex: number,
   ) => {
     const move = zUnoMove.parse(movePayload);
+    // Handle draw action
+    if (move[0] === -1) {
+      return ` Player ${playerIndex + 1} drew a card `;
+    }
     const playedCard = prevState.playerHands[playerIndex][move[0]];
     const cardType = cardDescription(playedCard);
     if (newState.playerHands[playerIndex].length === 0) {

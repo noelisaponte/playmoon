@@ -56,7 +56,7 @@ export default function UnoGame({
   /** Handle drawing a card */
   function handleDraw() {
     if (!isMyTurn) return;
-    makeMove([currentHand.length]); // Draw card (invalid index)
+    makeMove([-1]); // Draw card (invalid index)
   }
 
   /** Get player info */
@@ -267,7 +267,7 @@ export default function UnoGame({
           {currentHand.map((card, index) => {
             const canPlay = canPlayCard(card);
             const totalCards = currentHand.length;
-            const maxRotation = 70; // degrees
+            const maxRotation = Math.max(Math.min(10 * currentHand.length, 70), 0); // degrees
             const rotationPerCard = maxRotation / Math.max(1, totalCards - 1);
             const cardRotation = (index - (totalCards - 1) / 2) * rotationPerCard;
 
@@ -276,7 +276,7 @@ export default function UnoGame({
                 key={index}
                 onClick={() => handlePlayCard(index)}
                 style={{
-                  opacity: canPlay && isMyTurn ? 1 : 0.5,
+                  filter: canPlay && isMyTurn ? "none" : "brightness(50%)",
                   cursor: canPlay && isMyTurn ? "pointer" : "default",
                   transform: `rotate(${cardRotation}deg)`,
                   transformOrigin: "center 550px",
