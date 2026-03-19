@@ -77,7 +77,7 @@ export default function UnoGame({
   ];
 
   return (
-    <div className="content spacedSection" style={{ position: "relative" }}>
+    <div className="content spacedSection unoBoard" style={{ position: "relative" }}>
       {/* Show game state if game is over */}
       {view.winner !== null && (
         <div
