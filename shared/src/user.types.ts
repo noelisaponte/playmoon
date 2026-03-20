@@ -55,7 +55,6 @@ export const zUserUpdateRequest = z.object({
   display: z.string().optional(),
 });
 
-
 /**
  * Used to get following/profile information for a data
  */
@@ -67,4 +66,3 @@ export const zTokenPair = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
 });
-

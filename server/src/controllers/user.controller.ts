@@ -220,13 +220,15 @@ async function handleRemoveFollowerChange(
 /**
  * Removes a follower from a user's account
  */
-export const postRemoveFollower: RestAPI<UserFollowingInfo,
+export const postRemoveFollower: RestAPI<
+  UserFollowingInfo,
   { username: string; followerUsername: string }
 > = async (req, res) => handleRemoveFollowerChange(req, res, removeFollower);
 
 /**
  * Blocks a follower from a user's account
  */
-export const postBlockFollower: RestAPI<UserFollowingInfo,
+export const postBlockFollower: RestAPI<
+  UserFollowingInfo,
   { username: string; followerUsername: string }
 > = async (req, res) => handleRemoveFollowerChange(req, res, blockFollower);

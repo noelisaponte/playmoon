@@ -34,5 +34,3 @@ export const zNewFollowRequest = z.object({
 });
 
 export type NewFollowRequest = z.infer<typeof zNewFollowRequest>;
-
-

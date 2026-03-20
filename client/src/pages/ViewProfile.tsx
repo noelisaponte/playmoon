@@ -16,7 +16,6 @@ export default function ViewProfile({ username }: ViewProfileProps) {
   const [isFollowing, setIsFollowing] = useState<boolean>(false);
   const auth = useAuth();
 
-
   useEffect(() => {
     let cancel = false;
 
