@@ -108,12 +108,10 @@ export const logoutUser = async (auth: UserAuth): APIResponse<{ success: boolean
   }
 };
 
-export const getUserSocialInfo = async (
-  username: string,
-): APIResponse<UserFollowingInfo> => {
+export const getUserSocialInfo = async (username: string): APIResponse<UserFollowingInfo> => {
   try {
     const res = await api.get<UserFollowingInfo | ErrorMsg>(
-      `${USER_API_URL}/${username}/following`
+      `${USER_API_URL}/${username}/following`,
     );
     return res.data;
   } catch (error) {
