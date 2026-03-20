@@ -44,6 +44,7 @@ app.use(
       Router() // Any concrete routes here should be disallowed as usernames
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
+        .get("/:username/following",user.getUserSocial)
         .post("/:username/followers/:followerUsername/block", user.postRemoveFollower)
         .use(authenticateJWT) // login and signup don't require auth, but everything else does
         .post("/:username/follow", user.postFollowByUsername)

@@ -19,6 +19,7 @@ import {
   unFollowUser,
   blockFollower,
   removeFollower,
+  getUserFollowingInfo
 } from "../services/following.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
@@ -188,6 +189,7 @@ export const postUnFollowByUsername: RestAPI<UserFollowingInfo, { username: stri
   res,
 ) => handleFollowerChange(req, res, unFollowUser);
 
+
 /**
  * Removes or blocks a follower
  */
@@ -216,6 +218,16 @@ async function handleRemoveFollowerChange(
     throw err;
   }
 }
+
+export const getUserSocial: RestAPI<UserFollowingInfo, {username: string}> = async (req, res) =>{
+  const user = await getUserFollowingInfo(req.params.username,req.params.username);
+  if (!user){
+    res.status(404).send({ error: "User not found" });
+    return;
+  }
+  res.send(user);
+}
+ 
 
 /**
  * Removes a follower from a user's account

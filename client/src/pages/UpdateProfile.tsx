@@ -20,7 +20,7 @@ export default function UpdateProfile() {
     useEditProfileForm();
   useEffect(() => {
     let cancel = false;
-    getUserSocialInfo({ username: user.username, password: pass }, user.username)
+    getUserSocialInfo(user.username)
       .then((response) => {
         if (cancel) return;
         if ("error" in response) {
