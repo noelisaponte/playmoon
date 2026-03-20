@@ -25,8 +25,8 @@ export default function useSocketsForDMList() {
     };
 
     socket.emit("dmList", {
-        auth,
-        payload: undefined
+      auth,
+      payload: undefined,
     });
     socket.on("dmListResult", handleDMList);
     socket.on("dmListUpdated", handleDMListUpdated);

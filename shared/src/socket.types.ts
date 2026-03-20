@@ -7,7 +7,6 @@ import {
 } from "./chat.types.ts";
 import {
   type DMConversationInfo,
-  type DMListPayload,
   type DMMarkReadPayload,
   type DMNewMessagePayload,
   type DMOpenPayload,

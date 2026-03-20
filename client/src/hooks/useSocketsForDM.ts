@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useLoginContext from "./useLoginContext.ts";
 import useAuth from "./useAuth.ts";
 import type {
@@ -8,18 +8,22 @@ import type {
 } from "@gamenite/shared/src/dm.types.ts";
 import type { MessageInfo } from "@gamenite/shared";
 
-export default function useSocketsForDM(conversationId: string | null, targetUesrname: string | null) {
+export default function useSocketsForDM(
+  conversationId: string | null,
+  targetUsername: string | null,
+) {
   const auth = useAuth();
   const { user, socket } = useLoginContext();
   const [conversation, setConversation] = useState<DMConversationInfo | null>(null);
   const [messages, setMessages] = useState<MessageInfo[] | null>(null);
-
+  const conversationIdRef = useRef<string | null>(null);
   useEffect(() => {
     const handleDMOpened = (dm: DMConversationInfo) => {
       if (conversationId && dm.conversationId !== conversationId) return;
-      if(!conversationId && !dm.participants.some((p) => p.username === targetUesrname)) return;
+      if (!conversationId && !dm.participants.some((p) => p.username === targetUsername)) return;
       socket.off("dmOpened", handleDMOpened);
       setConversation(dm);
+      conversationIdRef.current = dm.conversationId;
       setMessages([...dm.messages]);
       socket.on("dmNewMessage", handleNewMessage);
     };
@@ -34,7 +38,7 @@ export default function useSocketsForDM(conversationId: string | null, targetUes
 
     const openPayload: DMOpenPayload = {
       conversationId,
-      targetUsername: targetUesrname ?? undefined,
+      targetUsername: targetUsername ?? undefined,
     };
 
     socket.emit("dmOpen", { auth, payload: openPayload });
@@ -43,11 +47,11 @@ export default function useSocketsForDM(conversationId: string | null, targetUes
     return () => {
       socket.off("dmOpened", handleDMOpened);
       socket.off("dmNewMessage", handleNewMessage);
-      if (conversation) {
-        socket.emit("dmClose", { auth, payload: conversation.conversationId });
+      if (conversationIdRef.current) {
+        socket.emit("dmClose", { auth, payload: conversationIdRef.current });
       }
     };
-  }, [socket, auth, conversationId, targetUesrname, user]);
+  }, [socket, auth, conversationId, targetUsername, user]);
 
   function handleMessageCreation(text: string) {
     if (!conversation) return;

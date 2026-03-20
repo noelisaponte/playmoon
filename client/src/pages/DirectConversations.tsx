@@ -11,20 +11,14 @@ export default function DirectConversation() {
   const { user } = useLoginContext();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState("");
-  const targetUsername = conversationId === "new"
-    ? searchParams.get("user")
-    : null;
-  const resolvedConversationId = conversationId === "new"
-    ? null
-    : conversationId ?? null;
+  const targetUsername = conversationId === "new" ? searchParams.get("user") : null;
+  const resolvedConversationId = conversationId === "new" ? null : (conversationId ?? null);
 
   const { conversation, messages, handleMessageCreation } = useSocketsForDM(
     resolvedConversationId,
     targetUsername,
   );
-  const otherParticipant = conversation?.participants.find(
-    (p) => p.username !== user.username,
-  );
+  const otherParticipant = conversation?.participants.find((p) => p.username !== user.username);
   const headerTitle = otherParticipant?.username ?? targetUsername ?? "Conversation";
 
   useEffect(() => {

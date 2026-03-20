@@ -31,7 +31,7 @@ export interface DMConversationInfo {
 
 export interface DMOpenPayload {
   conversationId: string | null;
-  targetUsername?: string; 
+  targetUsername?: string;
 }
 
 export interface DMSendMessagePayload {
@@ -45,9 +45,9 @@ export interface DMMarkReadPayload {
 
 export interface DMNewMessagePayload {
   conversationId: string;
-  message: MessageInfo; 
+  message: MessageInfo;
 }
 
 export interface DMListPayload {
-  conversations: DMConversationInfo[]; 
+  conversations: DMConversationInfo[];
 }
