@@ -1,20 +1,20 @@
-.followerSummary {
+.connectionSummary {
   display: flex;
   flex-direction: row;
   border-top: 1px dashed black;
   color: var(--gray-foreground);
 }
 
-.followerSummary div {
+.connectionSummary div {
   white-space: nowrap;
 }
 
-.followerSummary .mid {
+.connectionSummary .mid {
   flex-grow: 1;
   color: cornflowerblue;
 }
 
-.followerSummary .stats {
+.connectionSummary .stats {
   text-align: center;
   width: 10rem;
   flex-shrink: 0;

@@ -1,21 +1,25 @@
-// import FollowerSummaryView from "../components/FollowerSummaryView.tsx";
-// import useFollowerList from "../hooks/useFollowerList.ts";
+import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
+import useConnectionList from "../hooks/useConnectionList.ts";
 
-// export default function FollowerList() {
-//   const followerList = useFollowerList();
+export default function FollowerList() {
+  const followerList = useConnectionList("followers");
 
-//   return (
-//     <div className="content">
-//       <div className="spacedSection">
-//         <h2>Your followers</h2>
-//         <>
-//           <div className="dottedList">
-//             {followerList.map((follower) => (
-//               <FollowerSummaryView {...follower} />
-//             ))}
-//           </div>
-//         </>
-//       </div>
-//     </div>
-//   );
-// }
+  return (
+    <div className="content">
+      <div className="spacedSection">
+        <h2>Your followers</h2>
+        <>
+          {"message" in followerList ? (
+            followerList.message
+          ) : (
+            <div className="dottedList">
+              {followerList.map((follower) => (
+                <ConnectionSummaryView {...follower} />
+              ))}
+            </div>
+          )}
+        </>
+      </div>
+    </div>
+  );
+}

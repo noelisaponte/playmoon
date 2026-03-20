@@ -1,27 +1,20 @@
-import { useNavigate } from "react-router-dom";
-import GameSummaryView from "../components/GameSummaryView.tsx";
-import useGameList from "../hooks/useGameList.ts";
+import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
+import useConnectionList from "../hooks/useConnectionList.ts";
 
-export default function GameList() {
-  const gameList = useGameList();
-  const navigate = useNavigate();
+export default function FriendList() {
+  const friendList = useConnectionList("friends");
 
   return (
     <div className="content">
       <div className="spacedSection">
-        <h2>All games</h2>
-        <div>
-          <button className="primary narrow" onClick={() => navigate("/game/new")}>
-            Create New Game
-          </button>
-        </div>
+        <h2>Your friends</h2>
         <>
-          {"message" in gameList ? (
-            gameList.message
+          {"message" in friendList ? (
+            friendList.message
           ) : (
             <div className="dottedList">
-              {gameList.map((game) => (
-                <GameSummaryView {...game} key={game.gameId.toString()} />
+              {friendList.map((friend) => (
+                <ConnectionSummaryView {...friend} />
               ))}
             </div>
           )}

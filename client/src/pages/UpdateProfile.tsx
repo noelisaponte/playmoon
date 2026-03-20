@@ -1,43 +1,47 @@
-import { useState, useEffect } from "react";
+// import { useState, useEffect } from "react";
+import { useState } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
-import type { UserFollowingInfo } from "@gamenite/shared";
-import { getUserSocialInfo } from "../services/userService";
+// import type { UserFollowingInfo } from "@gamenite/shared";
+// import { getUserSocialInfo } from "../services/userService";
+import { useNavigate } from "react-router-dom";
 
 export default function UpdateProfile() {
-  const { user, pass } = useLoginContext();
+  // const { user, pass } = useLoginContext();
+  const { user } = useLoginContext();
   const timeSince = useTimeSince();
+  const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
-  const [activeTab, setActiveTab] = useState<"followers" | "following" | "friends">("friends");
-  const [followingState, setFollowingState] = useState<
-    | { type: "waiting" }
-    | { type: "error"; msg: string }
-    | { type: "loaded"; social: UserFollowingInfo; pending: string | null; error?: string }
-  >({ type: "waiting" });
-  console.log(followingState);
+  //const [activeTab, _setActiveTab] = useState<"followers" | "following" | "friends">("friends");
+  // const [followingState, setFollowingState] = useState<
+  //   | { type: "waiting" }
+  //   | { type: "error"; msg: string }
+  //   | { type: "loaded"; social: UserFollowingInfo; pending: string | null; error?: string }
+  // >({ type: "waiting" });
+  // console.log(followingState);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
-  useEffect(() => {
-    let cancel = false;
-    getUserSocialInfo(user.username)
-      .then((response) => {
-        if (cancel) return;
-        if ("error" in response) {
-          setFollowingState({ type: "error", msg: response.error });
-        } else {
-          setFollowingState({ type: "loaded", social: response, pending: null });
-        }
-      })
-      .catch((error) => {
-        if (cancel) return;
-        setFollowingState({ type: "error", msg: `${error}` });
-      });
+  // useEffect(() => {
+  //   let cancel = false;
+  //   getUserSocialInfo(user.username)
+  //     .then((response) => {
+  //       if (cancel) return;
+  //       if ("error" in response) {
+  //         setFollowingState({ type: "error", msg: response.error });
+  //       } else {
+  //         setFollowingState({ type: "loaded", social: response, pending: null });
+  //       }
+  //     })
+  //     .catch((error) => {
+  //       if (cancel) return;
+  //       setFollowingState({ type: "error", msg: `${error}` });
+  //     });
 
-    return () => {
-      cancel = true;
-    };
-  }, [pass, user.username]);
+  //   return () => {
+  //     cancel = true;
+  //   };
+  // }, [pass, user.username]);
 
   // async function changeFollower(
   //   followerUsername: string,
@@ -139,29 +143,20 @@ export default function UpdateProfile() {
         <h3>Connections</h3>
         <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
           <button
-            className={activeTab === "friends" ? "primary narrow" : "secondary narrow"}
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveTab("friends");
-            }}
+            //className={activeTab === "friends" ? "primary narrow" : "secondary narrow"}
+            onClick={() => navigate(`/profile/${user.username}/friends`)}
           >
             Friends
           </button>
           <button
-            className={activeTab === "followers" ? "primary narrow" : "secondary narrow"}
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveTab("followers");
-            }}
+            //className={activeTab === "followers" ? "primary narrow" : "secondary narrow"}
+            onClick={() => navigate(`/profile/${user.username}/followers`)}
           >
             Followers
           </button>
           <button
-            className={activeTab === "following" ? "primary narrow" : "secondary narrow"}
-            onClick={(e) => {
-              e.preventDefault();
-              setActiveTab("following");
-            }}
+            //className={activeTab === "following" ? "primary narrow" : "secondary narrow"}
+            onClick={() => navigate(`/profile/${user.username}/following`)}
           >
             Following
           </button>
