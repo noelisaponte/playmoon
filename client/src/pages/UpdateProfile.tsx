@@ -1,15 +1,61 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
+import type { UserFollowingInfo } from "@gamenite/shared";
+import { getUserSocialInfo } from "../services/userService";
 
 export default function UpdateProfile() {
-  const { user } = useLoginContext();
+  const { user, pass } = useLoginContext();
   const timeSince = useTimeSince();
   const [showPass, setShowPass] = useState(false);
+  const [activeTab, setActiveTab] = useState<"followers" | "following" | "friends">("friends");
+  const [followingState, setFollowingState] = useState<
+    | { type: "waiting" }
+    | { type: "error"; msg: string }
+    | { type: "loaded"; social: UserFollowingInfo; pending: string | null; error?: string }
+  >({ type: "waiting" });
+  console.log(followingState);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
+  useEffect(() => {
+    let cancel = false;
+    getUserSocialInfo({ username: user.username, password: pass }, user.username)
+      .then((response) => {
+        if (cancel) return;
+        if ("error" in response) {
+          setFollowingState({ type: "error", msg: response.error });
+        } else {
+          setFollowingState({ type: "loaded", social: response, pending: null });
+        }
+      })
+      .catch((error) => {
+        if (cancel) return;
+        setFollowingState({ type: "error", msg: `${error}` });
+      });
 
+    return () => {
+      cancel = true;
+    };
+  }, [pass, user.username]);
+
+  // async function changeFollower(
+  //   followerUsername: string,
+  //   action: typeof removeFollower | typeof blockFollower,
+  // ) {
+  //   if (followingState.type !== "loaded") return;
+  //   setFollowingState({ ...followingState, pending: followerUsername, error: undefined });
+  //   const response = await action(
+  //     { username: user.username, password: pass },
+  //     user.username,
+  //     followerUsername,
+  //   );
+  //   if ("error" in response) {
+  //     setFollowingState({ ...followingState, pending: null, error: response.error });
+  //     return;
+  //   }
+  //   setFollowingState({ type: "loaded", social: response, pending: null });
+  // }
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
       <h2>Profile</h2>
@@ -88,6 +134,39 @@ export default function UpdateProfile() {
         <button className="primary narrow">Submit</button>
       </div>
       <div className="smallAndGray">After updating your profile, you will be logged out</div>
+      <hr />
+      <div className="spacedSection">
+        <h3>Connections</h3>
+        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+          <button
+            className={activeTab === "friends" ? "primary narrow" : "secondary narrow"}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveTab("friends");
+            }}
+          >
+            Friends
+          </button>
+          <button
+            className={activeTab === "followers" ? "primary narrow" : "secondary narrow"}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveTab("followers");
+            }}
+          >
+            Followers
+          </button>
+          <button
+            className={activeTab === "following" ? "primary narrow" : "secondary narrow"}
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveTab("following");
+            }}
+          >
+            Following
+          </button>
+        </div>
+      </div>
     </form>
   );
 }
