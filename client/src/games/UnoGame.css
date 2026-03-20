@@ -19,6 +19,7 @@
   gap: 0;
   color: white;
   text-shadow: 0 2 2px #000;
+  height: 100%;
 }
 
 .unoBoard::before {

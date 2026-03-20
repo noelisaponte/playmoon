@@ -3,6 +3,7 @@ import UnoCard from "../components/UnoCard";
 import type { GameProps } from "../util/types";
 import { useState } from "react";
 import "./UnoGame.css";
+import UnoPlayerInfo from "../components/UnoPlayerInfo";
 
 export default function UnoGame({
   view,
@@ -117,14 +118,7 @@ export default function UnoGame({
           <div className="verticalSection flexCenter" style={{ minWidth: "150px" }}>
             {(() => {
               const info = getPlayerInfo(rotatedPlayers[1]);
-              return (
-                <div style={{ textAlign: "center" }}>
-                  <strong>{info.player.display}</strong>
-
-                  <div>Cards: {info.cardCount}</div>
-                  {info.isWinner && "👑"}
-                </div>
-              );
+              return <UnoPlayerInfo {...info} />;
             })()}
           </div>
         )}
@@ -132,14 +126,7 @@ export default function UnoGame({
           <div className="verticalSection flexCenter scrollableX">
             {(() => {
               const info = getPlayerInfo(rotatedPlayers[0]);
-              return (
-                <div style={{ textAlign: "center" }}>
-                  <strong>{info.player.display}</strong>
-
-                  <div>Cards: {info.cardCount}</div>
-                  {info.isWinner && "👑"}
-                </div>
-              );
+              return <UnoPlayerInfo {...info} />;
             })()}
           </div>
         )}
@@ -148,14 +135,7 @@ export default function UnoGame({
           <div className="verticalSection flexCenter" style={{ minWidth: "150px" }}>
             {(() => {
               const info = getPlayerInfo(rotatedPlayers[2]);
-              return (
-                <div style={{ textAlign: "center" }}>
-                  <strong>{info.player.display}</strong>
-
-                  <div>Cards: {info.cardCount}</div>
-                  {info.isWinner && "👑"}
-                </div>
-              );
+              return <UnoPlayerInfo {...info} />;
             })()}
           </div>
         )}
@@ -188,7 +168,7 @@ export default function UnoGame({
             background: "#102813",
             borderRadius: "8px",
             position: "absolute",
-            border: "solid 4px #ccc",
+            border: "solid 2px #ccc",
             top: "30%",
             left: "50%",
             transform: "translate(-50%, -50%)",
