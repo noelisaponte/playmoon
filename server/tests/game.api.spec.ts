@@ -1,23 +1,34 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
 import supertest, { type Response } from "supertest";
 import { app } from "../src/app.ts";
 import { randomUUID } from "crypto";
+import { getAuthTokens } from "./testUtil.ts";
 
 let response: Response;
 
 const auth3 = { username: "user3", password: "pwd3333" };
 const authBad = { username: "user3", password: "user3" };
 
+let auth3Tokens: { accessToken: string; refreshToken: string };
+
+beforeEach(async () => {
+  auth3Tokens = await getAuthTokens(auth3.username, auth3.password);
+});
+
 describe("POST /api/game/create", () => {
   it("should return 400 on ill-formed payload or invalid game key", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: 9,
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken)
+      .send({
+        auth: auth3,
+        payload: 9,
+      });
     expect(response.status).toBe(400);
 
     response = await supertest(app)
       .post(`/api/game/create`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken)
       .send({ auth: auth3, payload: "gameThatDoesNotExist" });
     expect(response.status).toBe(400);
   });
@@ -25,15 +36,19 @@ describe("POST /api/game/create", () => {
   it("should return 403 with bad auth", async () => {
     response = await supertest(app)
       .post(`/api/game/create`)
+      .set("Authorization", "Bearer blahh")
       .send({ auth: authBad, payload: "nim" });
     expect(response.status).toBe(403);
   });
 
   it("should succeed when asked to create a game of nim", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: "nim",
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken)
+      .send({
+        auth: auth3,
+        payload: "nim",
+      });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
       gameId: expect.anything(),
@@ -60,19 +75,26 @@ describe("POST /api/game/create", () => {
 
 describe("GET /api/game/:id", () => {
   it("should 404 given a nonexistent id", async () => {
-    response = await supertest(app).get(`/api/game/${randomUUID().toString()}`);
+    response = await supertest(app)
+      .get(`/api/game/${randomUUID().toString()}`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken);
     expect(response.status).toBe(404);
   });
 
   it("should succeed if a created game is requested", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: "nim",
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken)
+      .send({
+        auth: auth3,
+        payload: "nim",
+      });
     expect(response.status).toBe(200);
     const gameInfo = response.body;
 
-    response = await supertest(app).get(`/api/game/${gameInfo.gameId}`);
+    response = await supertest(app)
+      .get(`/api/game/${gameInfo.gameId}`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual(gameInfo);
   });
@@ -80,7 +102,9 @@ describe("GET /api/game/:id", () => {
 
 describe("GET /api/game/list", () => {
   it("should return created games in reverse chronological order", async () => {
-    response = await supertest(app).get(`/api/game/list`);
+    response = await supertest(app)
+      .get(`/api/game/list`)
+      .set("Authorization", "Bearer " + auth3Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject([
       {

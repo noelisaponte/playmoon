@@ -1,0 +1,28 @@
+.card {
+  z-index: 1;
+  bottom: 0;
+  translate: 0 -50px;
+}
+
+.card:hover {
+  z-index: 100;
+  bottom: 50;
+  translate: 0 -70px;
+}
+
+.unoBoard {
+  background: radial-gradient(ellipse at 50% 60%, #1a4731 0%, #0d2b1e 60%, #071810 100%);
+}
+
+.unoBoard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
