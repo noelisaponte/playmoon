@@ -36,7 +36,7 @@ export interface UserFollowingInfo {
   followers: FollowerInfo[];
   following: FollowerInfo[];
   relationship: FollowState;
-  isFriend: FollowerInfo[]; 
+  friends?: FollowerInfo[];
 }
 
 export interface SafeUserAuth extends SafeUserInfo {
