@@ -33,6 +33,6 @@ export default function GameDispatch({
     case "guess":
       return <GuessGame {...{ ...childProps, view: view.view }} />;
     case "uno":
-      return <UnoGame />;
+      return <UnoGame {...{ ...childProps, view: view.view }} />;
   }
 }
