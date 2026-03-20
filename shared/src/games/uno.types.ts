@@ -107,7 +107,7 @@ export interface UnoView extends UnoState {
  *           required starting on the next player's turn.
  */
 export type UnoMove = z.infer<typeof zUnoMove>;
-const handCardNum = z.int().gte(0);
+const handCardNum = z.int().gte(-1);
 const handCardColor = z.enum(["blue", "red", "green", "yellow"]); // 4 Uno colors
 // Not all cards require a color given
 export const zUnoMove = z.tuple([handCardNum, handCardColor.optional()]);
