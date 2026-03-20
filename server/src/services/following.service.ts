@@ -1,5 +1,5 @@
 import { FollowersRepo } from "../repository.ts";
-import type { UserFollowingInfo, FollowerInfo } from "@gamenite/shared";
+import type { UserFollowingInfo, SafeUserInfo } from "@gamenite/shared";
 import { getUserByUsername } from "./auth.service.ts";
 import { populateSafeUserInfo } from "./user.service.ts";
 import type { FollowingRecord } from "../models.ts";
@@ -51,7 +51,7 @@ async function getFollowingRecord(userId: string): Promise<FollowingRecord> {
   return created;
 }
 
-async function populateFollowers(userIds: string[]): Promise<FollowerInfo[]> {
+async function populateFollowers(userIds: string[]): Promise<SafeUserInfo[]> {
   return Promise.all(userIds.map((userId) => populateSafeUserInfo(userId)));
 }
 /**
@@ -103,7 +103,7 @@ export async function getUserFollowingInfo(
 
 export async function followUser(username: string, targetUser: string): Promise<UserFollowingInfo> {
   const { user, target } = await getUserPair(username, targetUser);
-  if (user.userId == target.userId) {
+  if (user.userId === target.userId) {
     throw new Error("A User cannot follow themselves");
   }
   const userInfo = await getFollowingRecord(user.userId);

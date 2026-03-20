@@ -14,11 +14,6 @@ export interface SafeUserInfo {
 }
 
 /**
- * a public user entry shown in follower/following/friend lists
- */
-export interface FollowerInfo extends SafeUserInfo {}
-
-/**
  * Relationship between the viewer and a profile owner
  */
 export interface FollowState {
@@ -33,10 +28,10 @@ export interface FollowState {
  */
 export interface UserFollowingInfo {
   user: SafeUserInfo;
-  followers: FollowerInfo[];
-  following: FollowerInfo[];
+  followers: SafeUserInfo[];
+  following: SafeUserInfo[];
   relationship: FollowState;
-  friends?: FollowerInfo[];
+  friends?: SafeUserInfo[];
 }
 
 export interface SafeUserAuth extends SafeUserInfo {
