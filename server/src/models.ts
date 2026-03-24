@@ -120,6 +120,7 @@ export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
+  loginRequestTimestamps: DateISO[]; // when this user tried to log in
   accessToken?: string;
   refreshToken?: string;
 }
