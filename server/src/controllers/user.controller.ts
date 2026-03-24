@@ -143,7 +143,7 @@ export const postList: RestAPI<SafeUserInfo[]> = async (req, res) => {
   res.send(users);
 };
 
-export const postFirstTimeTotp: RestAPI<TotpUri> = async (req, res) => {
+export const postFirstTimeTotp: RestAPI<TotpUri | { error: string }> = async (req, res) => {
   const userAuth = zUserAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });

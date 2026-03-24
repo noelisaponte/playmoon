@@ -4,6 +4,7 @@ import type {
   ErrorMsg,
   SafeUserAuth,
   SafeUserInfo,
+  TotpUri,
   UserAuth,
   UserUpdateRequest,
 } from "@gamenite/shared";
@@ -90,6 +91,27 @@ export const logoutUser = async (auth: UserAuth): APIResponse<{ success: boolean
   try {
     const res = await api.post<{ success: boolean } | ErrorMsg>(
       `${USER_API_URL}/logout`,
+      {
+        ...auth,
+      },
+      {
+        headers: {
+          // this is given by axios, so we cannot enforce the eslint rules for that package
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const addFirstTimeTOTP = async (auth: UserAuth): APIResponse<TotpUri> => {
+  try {
+    const res = await api.post<TotpUri | ErrorMsg>(
+      `${USER_API_URL}/addtotp`,
       {
         ...auth,
       },
