@@ -116,6 +116,7 @@ export interface ThreadRecord {
  * - `password`: user's password
  * - `display`: A display name
  * - `createdAt`: when this user registered.
+ *  - 'achievements' : user acheivements
  */
 export interface UserRecord {
   username: string; // References Auth records
@@ -124,4 +125,5 @@ export interface UserRecord {
   achievements: AchievementInfo[];
   accessToken?: string;
   refreshToken?: string;
+  loginRequestTimestamps?: number[];
 }
