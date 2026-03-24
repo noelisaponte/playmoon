@@ -1,0 +1,25 @@
+
+.achievement-bubble {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.achievement-bubble.earned {
+  background: #22c55e;
+}
+
+.achievement-bubble.not-earned {
+  background: #ef4444;
+}
+
+.achievement-name {
+  font-size: 14px;
+  color: #111;
+}
+
+.achievement-row {
+  font-size: 14px;
+  color: #111;
+}

@@ -6,7 +6,9 @@ import { nimGameService } from "../games/nim.ts";
 import { guessGameService } from "../games/guess.ts";
 import { unoGameService } from "../games/uno.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
-import { GameRepo } from "../repository.ts";
+import { GameRepo, UserRepo } from "../repository.ts";
+import { type AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
+import { gameAchievementHandlers } from "../games/achievementManager.ts";
 
 /**
  * The service interface for individual games
@@ -180,9 +182,27 @@ export async function updateGame(
   if (playerIndex < 0) {
     throw new Error(`user ${user.username} made a move in a game they weren't playing`);
   }
+
   const result = gameServices[game.type].update(game.state, move, playerIndex, game.players);
   if (!result) throw new Error(`user ${user.username} made an invalid move in ${game.type}`);
+  for(let i = 0; i < game.players.length; i++) {
+    const userId = game.players[i];
+    const newAchievements = gameAchievementHandlers[game.type].obtainedAchievements(game.state, move, i, playerIndex);
+    if (newAchievements.length > 0) {
+    const userRecord = await UserRepo.get(userId);
+    const existing = userRecord.achievements ?? [];
+    const existingNames = new Set(existing.map((a: AchievementInfo) => a.achievementName));
 
+    const toAdd = newAchievements.filter(
+      (a) => !existingNames.has(a.achievementName),
+    );
+
+    if (toAdd.length > 0) {
+      userRecord.achievements = [...existing, ...toAdd];
+      await UserRepo.set(userId, userRecord);
+    }
+  }
+}
   game.state = result.state;
   game.done = game.done || result.done;
   await GameRepo.set(gameId, game);

@@ -23,8 +23,15 @@
 
 .dm-summary-top {
   position: relative;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
 }
+
 
 .dm-summary-name {
   position: relative;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
 }

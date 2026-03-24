@@ -1,4 +1,5 @@
 import type { GameKey } from "@gamenite/shared";
+import type { AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 
 /**
  * Record identifiers used to look up keys in a database. This type
@@ -119,6 +120,7 @@ export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
+  achievements: AchievementInfo[];
   accessToken?: string;
   refreshToken?: string;
 }

@@ -4,6 +4,7 @@ import { UserRepo } from "../repository.ts";
 import type { UserWithId } from "../types.ts";
 import { SignJWT } from "jose";
 import dotenv from "dotenv";
+import type { AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 dotenv.config();
 
 const disallowedUsernames = new Set(["login", "signup", "list"]);
@@ -20,6 +21,7 @@ export async function populateSafeUserInfo(userId: string): Promise<SafeUserInfo
     username: record.username,
     display: record.display,
     createdAt: new Date(record.createdAt),
+    achievements: record.achievements,
   });
 }
 
@@ -33,6 +35,7 @@ export async function createUser(
   username: string,
   password: string,
   createdAt: Date,
+  achievements: AchievementInfo[] = [],
 ): Promise<SafeUserAuth | { error: string }> {
   if ((await getUserByUsername(username)) !== null) {
     return { error: "User already exists" };
@@ -44,6 +47,7 @@ export async function createUser(
     username,
     createdAt: createdAt.toISOString(),
     display: username,
+    achievements,
   });
   await updateAuth(username, password, id);
   const tokens = await createAndStoreSession({ userId: id, username });
@@ -51,6 +55,7 @@ export async function createUser(
     username,
     createdAt,
     display: username,
+    achievements,
     ...tokens,
   });
 }

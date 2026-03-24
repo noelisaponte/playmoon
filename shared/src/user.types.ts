@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AchievementInfo } from "./achievement.types.ts";
 
 /**
  * Represents a "safe" user object that excludes sensitive information like
@@ -6,11 +7,13 @@ import { z } from "zod";
  * - `username`: unique username of the user
  * - `display`: A display name
  * - `createdAt`: when this when the user registered.
+ *  - 'achievements': how many achievements this user has
  */
 export interface SafeUserInfo {
   username: string;
   display: string;
   createdAt: Date;
+  achievements: AchievementInfo[];
 }
 
 export interface SafeUserAuth extends SafeUserInfo {

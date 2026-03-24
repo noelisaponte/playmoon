@@ -59,6 +59,21 @@ function drawFirstNonActionCard(drawPile: UnoCard[]): [UnoCard, number] {
   return [card, idx - 1];
 }
 
+function updateAchievements(state: UnoState) {
+
+  /*
+  complete your first game of UNO
+win a game of UNO
+have 4 draw 4s in your hand at one time
+Have at least 4 cards of the same color in your hand
+have at least 4 cards of the same number in your hand
+be in a game of 4 players
+Lose a game of UNO
+*/
+
+  return null;
+}
+
 /**
  * Describes the given Uno card played during the game.
  * @param playedCard - the Uno card most recently played
