@@ -185,24 +185,27 @@ export async function updateGame(
 
   const result = gameServices[game.type].update(game.state, move, playerIndex, game.players);
   if (!result) throw new Error(`user ${user.username} made an invalid move in ${game.type}`);
-  for(let i = 0; i < game.players.length; i++) {
+  for (let i = 0; i < game.players.length; i++) {
     const userId = game.players[i];
-    const newAchievements = gameAchievementHandlers[game.type].obtainedAchievements(game.state, move, i, playerIndex);
-    if (newAchievements.length > 0) {
-    const userRecord = await UserRepo.get(userId);
-    const existing = userRecord.achievements ?? [];
-    const existingNames = new Set(existing.map((a: AchievementInfo) => a.achievementName));
-
-    const toAdd = newAchievements.filter(
-      (a) => !existingNames.has(a.achievementName),
+    const newAchievements = gameAchievementHandlers[game.type].obtainedAchievements(
+      game.state,
+      move,
+      i,
+      playerIndex,
     );
+    if (newAchievements.length > 0) {
+      const userRecord = await UserRepo.get(userId);
+      const existing = userRecord.achievements ?? [];
+      const existingNames = new Set(existing.map((a: AchievementInfo) => a.achievementName));
 
-    if (toAdd.length > 0) {
-      userRecord.achievements = [...existing, ...toAdd];
-      await UserRepo.set(userId, userRecord);
+      const toAdd = newAchievements.filter((a) => !existingNames.has(a.achievementName));
+
+      if (toAdd.length > 0) {
+        userRecord.achievements = [...existing, ...toAdd];
+        await UserRepo.set(userId, userRecord);
+      }
     }
   }
-}
   game.state = result.state;
   game.done = game.done || result.done;
   await GameRepo.set(gameId, game);

@@ -1,6 +1,9 @@
 import type { UnoState, UnoCard } from "@gamenite/shared";
 import { zUnoMove } from "@gamenite/shared";
-import type { GameAchievementHandler, AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
+import type {
+  GameAchievementHandler,
+  AchievementInfo,
+} from "@gamenite/shared/src/achievement.types.ts";
 import {
   uno4draw4s,
   uno4SameColor,
@@ -8,10 +11,6 @@ import {
   unoWin,
   unoLose,
 } from "@gamenite/shared/src/achievement.types.ts";
-
-function countCards(hand: UnoCard[], predicate: (card: UnoCard) => boolean): number {
-  return hand.filter(predicate).length;
-}
 
 function hasFourSameColor(hand: UnoCard[]): boolean {
   const colorCounts: Record<string, number> = {};
@@ -31,9 +30,8 @@ function hasFourDrawFours(hand: UnoCard[]): boolean {
       cardCounts++;
     }
   }
-  return cardCounts == 4;
+  return cardCounts === 4;
 }
-
 
 export const unoAchievementHandler: GameAchievementHandler = {
   obtainedAchievements(
