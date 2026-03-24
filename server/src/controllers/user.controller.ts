@@ -1,7 +1,9 @@
 import {
   type SafeUserAuth,
   type SafeUserInfo,
+  type TotpUri,
   withAuth,
+  zTotpAuth,
   zUserAuth,
   zUserUpdateRequest,
 } from "@gamenite/shared";
@@ -15,7 +17,8 @@ import {
 } from "../services/user.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
-import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
+import { checkAuth, getUserByUsername, updateTotp, verifyTOTP } from "../services/auth.service.ts";
+import { generateSecret, verify, generateURI } from "otplib";
 
 /**
  * Handles user login by validating credentials.
@@ -23,7 +26,7 @@ import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
  * @param res The response, either returning the user or an error.
  */
 export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
-  const userAuth = zUserAuth.safeParse(req.body);
+  const userAuth = zTotpAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });
     return;
@@ -32,6 +35,13 @@ export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
   const user = await checkAuth(userAuth.data);
   if (!user) {
     res.send({ error: "Invalid username or password" });
+    return;
+  }
+
+  const validTOTP = await verifyTOTP(userAuth.data);
+
+  if (!validTOTP) {
+    res.send({ error: "Invalid TOTP" });
     return;
   }
 
@@ -131,4 +141,46 @@ export const postList: RestAPI<SafeUserInfo[]> = async (req, res) => {
   }
 
   res.send(users);
+};
+
+export const postFirstTimeTotp: RestAPI<TotpUri> = async (req, res) => {
+  const userAuth = zUserAuth.safeParse(req.body);
+  if (!userAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await getUserByUsername(userAuth.data.username);
+
+  const secret = generateSecret();
+  const uri = generateURI({
+    issuer: "gamenite",
+    label: `${user?.username} at gamenite`,
+    secret,
+  });
+
+  res.send({ uri, secret });
+};
+
+export const postFirstTimeTotpWithVerifiedSecret: RestAPI<
+  { success: boolean } | { error: string }
+> = async (req, res) => {
+  const totpAuth = zTotpAuth.safeParse(req.body);
+  if (!totpAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await getUserByUsername(totpAuth.data.username);
+  if (!user) {
+    res.status(401);
+    return;
+  }
+
+  const verifyObj = await verify({ secret: totpAuth.data.secret, token: totpAuth.data.totpCode });
+
+  if (verifyObj.valid) {
+    await updateTotp(user.username, totpAuth.data.secret);
+    res.send({ success: true });
+  } else {
+    res.status(401).send({ error: "bad secret or totp" });
+  }
 };

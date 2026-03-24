@@ -22,6 +22,7 @@ export type DateISO = string;
 export interface AuthRecord {
   userId: RecordId; // References User models
   password: string;
+  totpSecret?: string;
 }
 
 /**

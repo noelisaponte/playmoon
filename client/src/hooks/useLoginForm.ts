@@ -103,7 +103,11 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
           setAuth(null);
         },
       });
-      navigate("/");
+      if (mode === "signup") {
+        navigate("/addtotp");
+      } else {
+        navigate("/");
+      }
     }
   };
 
