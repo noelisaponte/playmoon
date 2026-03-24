@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import supertest, { type Response } from "supertest";
 import { app } from "../src/app.ts";
 import { getAuthTokens } from "./testUtil.ts";
+import "./setup.ts";
 
 let response: Response;
 const auth1 = { username: "user1", password: "pwd1111" };
@@ -77,6 +78,25 @@ describe("POST /api/user/login", () => {
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
     });
+  });
+
+  it("should say that there are too many login attempts after 5 failed logins", async () => {
+    const expectedResponse = {
+      error: "Too many login attempts. Please try again later (about 5 minutes).",
+    };
+
+    for (let i = 0; i < 4; i++) {
+      response = await supertest(app)
+        .post("/api/user/login")
+        .send({ ...auth1, password: "wrong" });
+      expect(response.status).toBe(200);
+      expect(response.body).toStrictEqual({ error: "Invalid username or password" });
+    }
+    response = await supertest(app)
+      .post("/api/user/login")
+      .send({ ...auth1, password: "wrong" });
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual(expectedResponse);
   });
 });
 
