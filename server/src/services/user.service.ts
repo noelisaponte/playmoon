@@ -48,6 +48,7 @@ export async function createUser(
     createdAt: createdAt.toISOString(),
     display: username,
     achievements,
+    loginRequestTimestamps: [],
   });
   await updateAuth(username, password, id);
   const tokens = await createAndStoreSession({ userId: id, username });

@@ -125,5 +125,5 @@ export interface UserRecord {
   achievements: AchievementInfo[];
   accessToken?: string;
   refreshToken?: string;
-  loginRequestTimestamps?: number[];
+  loginRequestTimestamps: DateISO[];
 }

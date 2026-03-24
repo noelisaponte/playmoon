@@ -28,7 +28,7 @@ describe("Header component", () => {
             createdAt: new Date("01-02-2025"),
             accessToken: "",
             refreshToken: "",
-            achievements: []
+            achievements: [],
           },
           pass: "pwd",
           socket: {} as GameSocket,
@@ -54,7 +54,7 @@ describe("Header component", () => {
             createdAt: new Date("01-02-2025"),
             accessToken: "",
             refreshToken: "",
-            achievements: []
+            achievements: [],
           },
           pass: "pwd",
           socket: {} as GameSocket,
@@ -82,7 +82,7 @@ describe("Header component", () => {
             createdAt: new Date("01-02-2025"),
             accessToken: "",
             refreshToken: "",
-            achievements: []
+            achievements: [],
           },
           pass: "pwd",
           socket: {} as GameSocket,
