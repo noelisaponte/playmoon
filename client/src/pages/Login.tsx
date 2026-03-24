@@ -12,8 +12,17 @@ interface LoginProps {
  * and error handling.
  */
 export default function Login({ setAuth }: LoginProps) {
-  const { mode, username, password, confirm, err, handleInputChange, handleSubmit, toggleMode } =
-    useLoginForm(setAuth);
+  const {
+    mode,
+    username,
+    password,
+    totpCode,
+    confirm,
+    err,
+    handleInputChange,
+    handleSubmit,
+    toggleMode,
+  } = useLoginForm(setAuth);
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -35,6 +44,14 @@ export default function Login({ setAuth }: LoginProps) {
           onChange={(event) => handleInputChange(event, "password")}
           placeholder="Password"
           aria-label="Password"
+          className="widefill"
+        />
+        <input
+          type="text"
+          value={totpCode}
+          onChange={(event) => handleInputChange(event, "totp")}
+          placeholder="TOTP"
+          aria-label="TOTP"
           className="widefill"
         />
         {mode === "signup" && (

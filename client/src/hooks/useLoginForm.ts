@@ -21,6 +21,7 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [totpCode, setTotpCode] = useState<string>("");
   const [confirm, setConfirm] = useState<string>("");
   const [err, setErr] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -49,16 +50,18 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
    * Handles changes in input fields and updates the corresponding state.
    *
    * @param e - The input change event.
-   * @param field - The field being updated ('username', 'password', or 'confirm').
+   * @param field - The field being updated ('username', 'password', 'totp' or 'confirm').
    */
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement>,
-    field: "username" | "password" | "confirm",
+    field: "username" | "password" | "totp" | "confirm",
   ) => {
     if (field === "username") {
       setUsername(e.target.value);
     } else if (field === "password") {
       setPassword(e.target.value);
+    } else if (field === "totp") {
+      setTotpCode(e.target.value);
     } else {
       setConfirm(e.target.value);
     }
@@ -116,6 +119,7 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
     toggleMode: () => setMode((m) => (m === "login" ? "signup" : "login")),
     username,
     password,
+    totpCode,
     confirm,
     err,
     handleInputChange,
