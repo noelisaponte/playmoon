@@ -7,9 +7,9 @@ import "./setup.ts";
 
 let response: Response;
 const auth1 = { username: "user1", password: "pwd1111" };
-const user1 = { username: "user1", display: "Yāo" };
+const user1 = { username: "user1", display: "Yāo", achievements: [] };
 const auth2 = { username: "user2", password: "pwd2222" };
-const user2 = { username: "user2", display: "Sénior Dos" };
+const user2 = { username: "user2", display: "Sénior Dos", achievements: [] };
 
 let auth1Tokens: { accessToken: string; refreshToken: string };
 let auth2Tokens: { accessToken: string; refreshToken: string };
@@ -33,7 +33,11 @@ describe("GET /api/user/:id", () => {
       .get(`/api/user/user1`)
       .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
-    expect(response.body).toStrictEqual({ ...user1, createdAt: expect.anything() });
+    expect(response.body).toStrictEqual({
+      ...user1,
+      createdAt: expect.anything(),
+      achievements: [],
+    });
 
     response = await supertest(app)
       .get(`/api/user/user2`)
@@ -74,6 +78,7 @@ describe("POST /api/user/login", () => {
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
       ...user1,
+      achievements: [],
       createdAt: expect.anything(),
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
@@ -85,7 +90,7 @@ describe("POST /api/user/login", () => {
       error: "Too many login attempts. Please try again later (about 5 minutes).",
     };
 
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       response = await supertest(app)
         .post("/api/user/login")
         .send({ ...auth1, password: "wrong" });
@@ -270,6 +275,7 @@ describe("POST /api/user/signup", () => {
     expect(response.body).toStrictEqual({
       username,
       display: username,
+      achievements: [],
       createdAt: expect.anything(),
       accessToken: expect.any(String),
       refreshToken: expect.any(String),

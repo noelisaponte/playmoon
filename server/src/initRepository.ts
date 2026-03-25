@@ -106,10 +106,10 @@ async function resetStoredThreads() {
 async function resetStoredUsers() {
   await UserRepo.clear();
 
-  await createUser("user0", "pwd0000", new Date());
-  await createUser("user1", "pwd1111", new Date());
-  await createUser("user2", "pwd2222", new Date());
-  await createUser("user3", "pwd3333", new Date());
+  await createUser("user0", "pwd0000", new Date(), []);
+  await createUser("user1", "pwd1111", new Date(), []);
+  await createUser("user2", "pwd2222", new Date(), []);
+  await createUser("user3", "pwd3333", new Date(), []);
 
   await updateUser("user0", { display: "The Knight Of Games" });
   await updateUser("user1", { display: "Yāo" });

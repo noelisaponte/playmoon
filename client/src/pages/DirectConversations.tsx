@@ -1,25 +1,24 @@
 import "./DirectConversation.css";
 import { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 
 export default function DirectConversation() {
   const { conversationId } = useParams<{ conversationId: string }>();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useLoginContext();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState("");
-  const targetUsername = conversationId === "new" ? searchParams.get("user") : null;
-  const resolvedConversationId = conversationId === "new" ? null : (conversationId ?? null);
+  const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId ?? "");
+  const otherParticipants = conversation?.participants.filter((p) => p.username !== user.username);
+  const headerTitle = otherParticipants?.map((p) => p.username).join(", ") ?? "Conversation";
 
-  const { conversation, messages, handleMessageCreation } = useSocketsForDM(
-    resolvedConversationId,
-    targetUsername,
-  );
-  const otherParticipant = conversation?.participants.find((p) => p.username !== user.username);
-  const headerTitle = otherParticipant?.username ?? targetUsername ?? "Conversation";
+  useEffect(() => {
+    if (!conversationId) {
+      navigate("/dm");
+    }
+  }, [conversationId, navigate]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -31,10 +30,15 @@ export default function DirectConversation() {
     handleMessageCreation(text);
     setInput("");
   }
+
+  if (!conversationId) {
+    return null;
+  }
+
   return (
     <div className="dm-page">
       <div className="dm-header">
-        <button className="dm-back-btn" onClick={() => navigate("/allconversations")}>
+        <button className="dm-back-btn" onClick={() => navigate("/dm")}>
           ←
         </button>
         <div className="dm-header-info">
