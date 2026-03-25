@@ -9,7 +9,7 @@ import type { FollowingRecord } from "../models.ts";
  * @param userId the id of the user whose record it is
  * @param record the record being updated
  */
-async function saveFollowingRecord(userId: string, record: FollowingRecord): Promise<void> {
+export async function saveFollowingRecord(userId: string, record: FollowingRecord): Promise<void> {
   await FollowersRepo.set(userId, {
     followers: [...new Set(record.followers)],
     following: [...new Set(record.following)],
@@ -54,6 +54,15 @@ async function getFollowingRecord(userId: string): Promise<FollowingRecord> {
 async function populateFollowers(userIds: string[]): Promise<SafeUserInfo[]> {
   return Promise.all(userIds.map((userId) => populateSafeUserInfo(userId)));
 }
+
+/**
+ * Returns the users who are mutual follows for a given following record
+ * A friend is someone who the user follows and who also follows the user
+ * @param record the following record to inspect
+ */
+async function populateFriends(record: FollowingRecord): Promise<SafeUserInfo[]> {
+  return populateFollowers(record.following.filter((userId) => record.followers.includes(userId)));
+}
 /**
  * Removes an id from a list of ids
  * @param items a list of ids
@@ -72,6 +81,27 @@ function addId(items: string[], userId: string): string[] {
   return items.includes(userId) ? items : [...items, userId];
 }
 
+/**
+ * Returns the friends for a given user
+ * @param username the username of the user whose friends are being requested
+ */
+export async function getFriends(username: string): Promise<SafeUserInfo[]> {
+  const user = await getUserByUsername(username);
+  if (!user) {
+    throw new Error("User not found");
+  }
+  const userRecord = await getFollowingRecord(user.userId);
+  return populateFriends(userRecord);
+}
+
+/**
+ * Returns the following information of a user and the relationship of that user
+ * to a target user. Includes the user's following, followers, their relationship
+ *  to the target user and their friends.
+ * @param viewerUser the username of the main user
+ * @param targetUser the username of the user that the main user has a
+ * relationship to
+ */
 export async function getUserFollowingInfo(
   viewerUser: string,
   targetUser: string,
@@ -81,12 +111,7 @@ export async function getUserFollowingInfo(
   const targetRecord = await getFollowingRecord(target.userId);
   const followers = await populateFollowers(targetRecord.followers);
   const following = await populateFollowers(targetRecord.following);
-  const friends =
-    viewer.userId === target.userId
-      ? await populateFollowers(
-          targetRecord.followers.filter((userId) => targetRecord.following.includes(userId)),
-        )
-      : undefined;
+  const friends = viewer.userId === target.userId ? await populateFriends(targetRecord) : undefined;
   return {
     user: await populateSafeUserInfo(target.userId),
     followers,
@@ -101,14 +126,19 @@ export async function getUserFollowingInfo(
   };
 }
 
+/**
+ * Follows a target user by adding their id to the user's following list
+ * @param username the username of the user following the target user
+ * @param targetUser the target user being followed
+ */
 export async function followUser(username: string, targetUser: string): Promise<UserFollowingInfo> {
   const { user, target } = await getUserPair(username, targetUser);
   if (user.userId === target.userId) {
     throw new Error("A User cannot follow themselves");
   }
   const userInfo = await getFollowingRecord(user.userId);
-  const targetInfo = await getFollowingRecord(user.userId);
-  if (userInfo.blocked.includes(user.userId) || targetInfo.blocked.includes(target.userId)) {
+  const targetInfo = await getFollowingRecord(target.userId);
+  if (userInfo.blocked.includes(target.userId) || targetInfo.blocked.includes(user.userId)) {
     throw new Error("you cannot follow this user");
   }
   targetInfo.followers = addId(targetInfo.followers, user.userId);
@@ -118,6 +148,12 @@ export async function followUser(username: string, targetUser: string): Promise<
   return getUserFollowingInfo(username, targetUser);
 }
 
+/**
+ * Unfollows a follower by removing their id from the user's followers list and removing
+ * the user's id from the follower's following list
+ * @param username the username of the user trying to unfollow the target user
+ * @param targetUser the user being unfollowed
+ */
 export async function unFollowUser(
   username: string,
   targetUser: string,
@@ -125,6 +161,9 @@ export async function unFollowUser(
   const { user, target } = await getUserPair(username, targetUser);
   const userRecord = await getFollowingRecord(user.userId);
   const targetRecord = await getFollowingRecord(target.userId);
+  if (!userRecord.following.includes(target.userId)) {
+    throw new Error("you have to follow someone first to unfollow them");
+  }
   userRecord.following = removeId(userRecord.following, target.userId);
   targetRecord.followers = removeId(targetRecord.followers, user.userId);
   await saveFollowingRecord(user.userId, userRecord);
@@ -132,6 +171,12 @@ export async function unFollowUser(
   return getUserFollowingInfo(username, targetUser);
 }
 
+/**
+ * Removes a follower by removing their id from the user's followers list and removing
+ * the user's id from the follower's following list
+ * @param username the username of the user that wants to remove a follower
+ * @param followerUsername the follower's username
+ */
 export async function removeFollower(
   username: string,
   followerUsername: string,
@@ -139,13 +184,23 @@ export async function removeFollower(
   const { user: owner, target: follower } = await getUserPair(username, followerUsername);
   const ownerInfo = await getFollowingRecord(owner.userId);
   const followerInfo = await getFollowingRecord(follower.userId);
-  ownerInfo.followers = addId(ownerInfo.followers, follower.userId);
-  followerInfo.following = addId(followerInfo.following, owner.userId);
+  if (!ownerInfo.following.includes(follower.userId)) {
+    throw new Error("you have to be following someone first to remove them");
+  }
+  ownerInfo.followers = removeId(ownerInfo.followers, follower.userId);
+  followerInfo.following = removeId(followerInfo.following, owner.userId);
   await saveFollowingRecord(owner.userId, ownerInfo);
   await saveFollowingRecord(follower.userId, followerInfo);
   return getUserFollowingInfo(username, username);
 }
 
+/**
+ * Blocks a follower by removing their id from the user's followers list, removing
+ * the user's id from the follower's following list and adding their id to the
+ * user's blocked list
+ * @param username the user trying to block the follower
+ * @param followerUsername the username of the follower being blocked
+ */
 export async function blockFollower(
   username: string,
   followerUsername: string,
@@ -161,4 +216,23 @@ export async function blockFollower(
   await saveFollowingRecord(owner.userId, ownerRecord);
   await saveFollowingRecord(follower.userId, followerRecord);
   return getUserFollowingInfo(username, username);
+}
+
+/**
+ * Returns true if two users follow each other
+ * @param username the first user
+ * @param otherUser the second user
+ * @returns true if both users follow each other
+ */
+export async function isFriend(username: string, otherUser: string): Promise<boolean> {
+  const { user: owner, target: other } = await getUserPair(username, otherUser);
+  const userRecord = await getFollowingRecord(owner.userId);
+  const otherUserRecord = await getFollowingRecord(other.userId);
+  if (
+    userRecord.following.includes(other.userId) &&
+    otherUserRecord.following.includes(owner.userId)
+  ) {
+    return true;
+  }
+  return false;
 }

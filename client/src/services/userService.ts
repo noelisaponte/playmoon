@@ -119,9 +119,23 @@ export const getUserSocialInfo = async (username: string): APIResponse<UserFollo
   }
 };
 
-export const followUser = async (username: string): APIResponse<UserFollowingInfo> => {
+export const followUser = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
   try {
-    const res = await api.post<UserFollowingInfo | ErrorMsg>(`${USER_API_URL}/${username}/follow`);
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/follow`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);

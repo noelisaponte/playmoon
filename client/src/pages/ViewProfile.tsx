@@ -1,22 +1,27 @@
 import type { SafeUserInfo } from "@gamenite/shared";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
-import { getUserById } from "../services/userService";
+import { followUser, getUserById } from "../services/userService";
 import useAuth from "../hooks/useAuth";
 
 interface ViewProfileProps {
   username: string;
 }
+
 export default function ViewProfile({ username }: ViewProfileProps) {
   const [componentState, setComponentState] = useState<
     { type: "waiting" } | { type: "error"; msg: string } | { type: "profile"; user: SafeUserInfo }
   >({ type: "waiting" });
+  const [followState, setFollowState] = useState<{
+    status: "idle" | "submitting" | "done" | "error";
+    msg?: string;
+  }>({ status: "idle" });
   const timeSince = useTimeSince();
   const auth = useAuth();
 
   useEffect(() => {
     let cancel = false;
-
+    setFollowState({ status: "idle" });
     getUserById(auth, username)
       .then((response) => {
         if (cancel) return;
@@ -36,6 +41,16 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     };
   }, [username, auth]);
 
+  async function handleFollow() {
+    setFollowState({ status: "submitting" });
+    const response = await followUser(auth, username);
+    if ("error" in response) {
+      setFollowState({ status: "error", msg: response.error });
+      return;
+    }
+    setFollowState({ status: "done" });
+  }
+
   switch (componentState.type) {
     case "error":
       return <div style={{ color: "#f00" }}>{componentState.msg}</div>;
@@ -53,12 +68,21 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           </div>
           <button
             className="secondary narrow"
+            disabled={followState.status === "submitting" || followState.status === "done"}
             onClick={(e) => {
               e.preventDefault();
+              void handleFollow();
             }}
           >
-            Follow
+            {followState.status === "done"
+              ? "Following"
+              : followState.status === "submitting"
+                ? "Following..."
+                : "Follow"}
           </button>
+          {followState.status === "error" && followState.msg && (
+            <p className="error-message">{followState.msg}</p>
+          )}
         </>
       );
   }
