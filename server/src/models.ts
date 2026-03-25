@@ -127,3 +127,16 @@ export interface UserRecord {
   refreshToken?: string;
   loginRequestTimestamps: DateISO[];
 }
+/**
+ * Represents the database record of DMs
+ *  - `participants`:the participants of the DM conversation
+ *  - `messages`: the messages of the conversation
+ *  - `createdAt`: when the conversation was created
+ *  - `lastMessageAt`: when the last message was sent
+ */
+export interface DMConversationRecord {
+  participants: RecordId[];
+  messages: RecordId[];
+  createdAt: DateISO;
+  lastMessageAt: DateISO;
+}

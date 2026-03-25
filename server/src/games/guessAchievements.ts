@@ -4,7 +4,9 @@ import type {
   AchievementInfo,
 } from "@gamenite/shared/src/achievement.types.ts";
 import { guessPlay, guessWin, guessLose } from "@gamenite/shared/src/achievement.types.ts";
-
+/**
+ * Achievement handler for numberGuesser game
+ */
 export const guessAchievementHandler: GameAchievementHandler = {
   obtainedAchievements(
     state: unknown,
@@ -34,7 +36,6 @@ export const guessAchievementHandler: GameAchievementHandler = {
     } else {
       achieved.push({ ...guessLose, completed: true });
     }
-
     return achieved;
   },
 };

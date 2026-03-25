@@ -17,8 +17,16 @@
   font-size: 14px;
   color: #111;
 }
+.dimmed {
+  font-size: 14px;
+  color: #111;
+}
 
 .achievement-row {
   font-size: 14px;
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  align-items: center;
   color: #111;
 }

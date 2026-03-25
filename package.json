@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@types/express": "^5.0.6",
-    "jose": "^6.2.1"
+    "jose": "^6.2.1",
+    "socket.io-client": "^4.8.3"
   }
 }
