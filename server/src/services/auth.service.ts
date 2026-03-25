@@ -1,3 +1,4 @@
+import { scryptSync } from "node:crypto";
 import { AuthRepo, UserRepo } from "../repository.ts";
 import type { UserWithId } from "../types.ts";
 import type { TokenPair, UserAuth } from "@gamenite/shared";
@@ -14,6 +15,15 @@ export async function getUserByUsername(username: string): Promise<UserWithId | 
   return Promise.resolve({ userId: auth.userId, username });
 }
 
+/**
+ * Hashes a password with a salt using scrypt.
+ * @param password the password to hash
+ * @param salt the salt to use
+ * @returns the hashed password
+ */
+export function hashPassword(password: string, salt: string): string {
+  return scryptSync(password, salt, 64).toString("hex");
+}
 /**
  * Retrieves tokens by a userId
  * @param userId the user id to search for
@@ -34,7 +44,10 @@ export async function getTokensByUserId(userId: string): Promise<Partial<TokenPa
  * @param userId the User model connected to this username
  */
 export async function updateAuth(username: string, password: string, userId: string) {
-  await AuthRepo.set(username, { password, userId: userId });
+  // create a new salt every time password or something else is updated
+  const salt = crypto.getRandomValues(new Uint8Array(32)).toString();
+  const hashedPassword = hashPassword(password, salt);
+  await AuthRepo.set(username, { password: hashedPassword, userId: userId, salt });
 }
 
 /**
@@ -48,7 +61,7 @@ export async function updateAuth(username: string, password: string, userId: str
 export async function checkAuth({ username, password }: UserAuth): Promise<UserWithId | null> {
   const auth = await AuthRepo.find(username);
   if (!auth) return null;
-  if (password !== auth.password) return null;
+  if (hashPassword(password, auth.salt) !== auth.password) return null;
   return Promise.resolve({ username, userId: auth.userId });
 }
 

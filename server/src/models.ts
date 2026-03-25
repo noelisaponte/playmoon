@@ -22,6 +22,7 @@ export type DateISO = string;
 export interface AuthRecord {
   userId: RecordId; // References User models
   password: string;
+  salt: string; // Salt used for hashing the password
 }
 
 /**
@@ -119,6 +120,7 @@ export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
+  loginRequestTimestamps: DateISO[]; // when this user tried to log in
   accessToken?: string;
   refreshToken?: string;
 }

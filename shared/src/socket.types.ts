@@ -5,6 +5,13 @@ import {
   type ChatUserJoinedPayload,
   type ChatUserLeftPayload,
 } from "./chat.types.ts";
+import {
+  type DMConversationInfo,
+  type DMMarkReadPayload,
+  type DMNewMessagePayload,
+  type DMOpenPayload,
+  type DMSendMessagePayload,
+} from "./dm.types.ts";
 import { type NewMessagePayload } from "./message.types.ts";
 import { type WithAuth } from "./auth.types.ts";
 import { type GameMakeMovePayload, type GamePlayInfo, type TaggedGameView } from "./game.types.ts";
@@ -21,6 +28,11 @@ export interface ClientToServerEvents {
   gameMakeMove: (payload: WithAuth<GameMakeMovePayload>) => void;
   gameStart: (payload: WithAuth<string>) => void;
   gameWatch: (payload: WithAuth<string>) => void;
+  dmOpen: (payload: WithAuth<DMOpenPayload>) => void;
+  dmClose: (payload: WithAuth<string>) => void;
+  dmSendMessage: (payload: WithAuth<DMSendMessagePayload>) => void;
+  dmMarkRead: (payload: WithAuth<DMMarkReadPayload>) => void;
+  dmList: (payload: WithAuth<void>) => void;
 }
 
 /**
@@ -35,4 +47,8 @@ export interface ServerToClientEvents {
   gamePlayersUpdated: (payload: SafeUserInfo[]) => void;
   gameStateUpdated: (payload: TaggedGameView & { forPlayer: boolean }) => void;
   gameWatched: (payload: GamePlayInfo) => void;
+  dmOpened: (payload: DMConversationInfo) => void;
+  dmNewMessage: (payload: DMNewMessagePayload) => void;
+  dmListResult: (payload: DMConversationInfo[]) => void;
+  dmListUpdated: (payload: DMConversationInfo[]) => void;
 }

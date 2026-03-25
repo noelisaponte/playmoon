@@ -44,6 +44,7 @@ export async function createUser(
     username,
     createdAt: createdAt.toISOString(),
     display: username,
+    loginRequestTimestamps: [new Date(Date.now()).toISOString()],
   });
   await updateAuth(username, password, id);
   const tokens = await createAndStoreSession({ userId: id, username });
@@ -136,3 +137,39 @@ export const invalidateSession = async (userId: string): Promise<void> => {
     refreshToken: undefined,
   });
 };
+
+/**
+ * Updates the login request timestamps for a user to the current time.
+ * @param username the user to update the timestamps for
+ * @returns a promise that resolves when the update is complete
+ */
+export async function updateLoginRequestTimestamps(username: string) {
+  const user = await getUserByUsername(username);
+  if (!user) return;
+  const userData = await UserRepo.find(user.userId);
+  if (!userData) return;
+  await UserRepo.set(user.userId, {
+    ...userData,
+    loginRequestTimestamps: [
+      ...userData.loginRequestTimestamps,
+      new Date(Date.now()).toISOString(),
+    ],
+  });
+}
+
+/**
+ * Checks if a user is on cooldown. This is determined by the number of login attempts in the last 5 minutes, and checking if there are more than 5.
+ * @param username the username to check if they are on cooldown
+ * @returns a promise with a boolean indicating whether the user is on cooldown or not
+ */
+export async function checkIfUserOnCooldown(username: string): Promise<boolean> {
+  const user = await getUserByUsername(username);
+  if (!user) return false;
+  const userData = await UserRepo.find(user.userId);
+  if (!userData) return false;
+  const now = Date.now();
+  const recentAttempts = userData.loginRequestTimestamps.filter(
+    (timestamp) => now - new Date(timestamp).getTime() < 5 * 60 * 1000,
+  );
+  return recentAttempts.length >= 5;
+}

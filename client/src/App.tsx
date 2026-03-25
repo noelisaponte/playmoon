@@ -22,6 +22,8 @@ import TimeContextKeeper from "./components/UpdatingTimeContext.tsx";
 import FollowerList from "./pages/FollowerList.tsx";
 import FollowingList from "./pages/FollowingList.tsx";
 import FriendList from "./pages/FriendList.tsx";
+import DMList from "./pages/AllConversations.tsx";
+import DirectConversation from "./pages/DirectConversations.tsx";
 
 /** If `true`, all incoming socket messages will be logged */
 const DEBUG_SOCKETS = false;
@@ -75,6 +77,8 @@ export default function App() {
             <Route path="/profile/:username/followers" element={<FollowerList />} />
             <Route path="/profile/:username/following" element={<FollowingList />} />
             <Route path="/profile/:username/friends" element={<FriendList />} />
+            <Route path="/dm" element={<DMList />} />
+            <Route path="/dm/:conversationId" element={<DirectConversation />} />
             <Route path="/*" element={<NoSuchRoute />} />
           </Route>
         </Routes>
