@@ -10,7 +10,9 @@ interface ViewProfileProps {
 
 export default function ViewProfile({ username }: ViewProfileProps) {
   const [componentState, setComponentState] = useState<
-    { type: "waiting" } | { type: "error"; msg: string } | { type: "profile"; user: SafeUserInfo }
+    | { type: "waiting" }
+    | { type: "error"; msg: string }
+    | { type: "profile"; user: SafeUserInfo; isFollowing: boolean }
   >({ type: "waiting" });
   const [followState, setFollowState] = useState<{
     status: "idle" | "submitting" | "following" | "error";
@@ -34,8 +36,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           return;
         }
         const isFollowing = socialResponse.following.some((user) => user.username === username);
-        setComponentState({ type: "profile", user: profileResponse });
-        setFollowState({ status: isFollowing ? "following" : "idle" });
+        setComponentState({ type: "profile", user: profileResponse, isFollowing });
       })
       .catch((err) => {
         if (cancel) return;
@@ -45,6 +46,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
       cancel = true;
     };
   }, [username, auth]);
+
   async function handleFollow() {
     setFollowState({ status: "submitting" });
     const response = await followUser(auth, username);
@@ -53,6 +55,11 @@ export default function ViewProfile({ username }: ViewProfileProps) {
       return;
     }
     setFollowState({ status: response.relationship.isFollowing ? "following" : "idle" });
+    setComponentState((current) =>
+      current.type === "profile"
+        ? { ...current, isFollowing: response.relationship.isFollowing }
+        : current,
+    );
   }
 
   switch (componentState.type) {
