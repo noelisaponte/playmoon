@@ -10,6 +10,7 @@ import * as user from "./controllers/user.controller.ts";
 import * as thread from "./controllers/thread.controller.ts";
 import { type GameServer } from "./types.ts";
 import { authenticateJWT } from "./middleware.ts";
+import * as dm from "./controllers/dm.controller.ts";
 
 export const app = express();
 export const httpServer = http.createServer(app);
@@ -73,6 +74,13 @@ io.on("connection", (socket) => {
   socket.on("gameMakeMove", game.socketMakeMove(socket, io));
   socket.on("gameStart", game.socketStart(socket, io));
   socket.on("gameWatch", game.socketWatch(socket, io));
+
+  socket.on("dmCreate", dm.socketCreate(socket, io));
+  socket.on("dmOpen", dm.socketOpen(socket, io));
+  socket.on("dmClose", dm.socketClose(socket, io));
+  socket.on("dmSendMessage", dm.socketSendMessage(socket, io));
+  socket.on("dmList", dm.socketList(socket, io));
+  socket.on("dmAddParticipant", dm.socketAddParticipant(socket, io));
 
   socket.onAny((name, payload) => {
     const zPayload = z.object({ auth: z.object({ username: z.string() }), payload: z.any() });

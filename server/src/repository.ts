@@ -4,6 +4,7 @@ import type {
   ChatRecord,
   CommentRecord,
   FollowingRecord,
+  DMConversationRecord,
   GameRecord,
   MessageRecord,
   ThreadRecord,
@@ -18,3 +19,4 @@ export const MessageRepo = createRepo<MessageRecord>("message");
 export const FollowersRepo = createRepo<FollowingRecord>("followers");
 export const ThreadRepo = createRepo<ThreadRecord>("thread");
 export const UserRepo = createRepo<UserRecord>("user");
+export const DMRepo = createRepo<DMConversationRecord>("dms");

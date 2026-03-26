@@ -13,6 +13,8 @@ import {
   createAndStoreSession,
   updateUser,
   invalidateSession,
+  updateLoginRequestTimestamps,
+  checkIfUserOnCooldown,
 } from "../services/user.service.ts";
 import {
   followUser,
@@ -37,8 +39,15 @@ export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
     return;
   }
 
+  const userOnCooldown = await checkIfUserOnCooldown(userAuth.data.username);
+  if (userOnCooldown) {
+    res.send({ error: "Too many login attempts. Please try again later (about 5 minutes)." });
+    return;
+  }
+
   const user = await checkAuth(userAuth.data);
   if (!user) {
+    await updateLoginRequestTimestamps(userAuth.data.username);
     res.send({ error: "Invalid username or password" });
     return;
   }
