@@ -80,13 +80,13 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           {!isOwnProfile && (
             <button
               className="secondary narrow"
-              disabled={followState.status === "submitting" || followState.status === "following"}
+              disabled={followState.status === "submitting" || componentState.isFollowing}
               onClick={(e) => {
                 e.preventDefault();
                 void handleFollow();
               }}
             >
-              {followState.status === "following"
+              {componentState.isFollowing
                 ? "Following"
                 : followState.status === "submitting"
                   ? "Following..."
