@@ -122,6 +122,8 @@ export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
     // If the game is full, it starts automatically
     if (game.players.length === gameServices[game.type].maxPlayers) {
       sendViewUpdates(io, gameId, await startGame(gameId, user));
+      const started = await getGameById(gameId);
+      if (started) io.to(gameId).emit("gamePlayersUpdated", started.players);
     }
   } catch (err) {
     logSocketError(socket, err);
@@ -136,6 +138,8 @@ export const socketStart: SocketAPI = (socket, io) => async (body) => {
     const { auth, payload: gameId } = withAuth(z.string()).parse(body);
     const user = await enforceAuth(auth);
     sendViewUpdates(io, gameId, await startGame(gameId, user));
+    const started = await getGameById(gameId);
+    if (started) io.to(gameId).emit("gamePlayersUpdated", started.players);
   } catch (err) {
     logSocketError(socket, err);
   }

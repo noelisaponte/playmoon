@@ -8,6 +8,7 @@ import {
   zUnoMove,
 } from "@gamenite/shared";
 import { type GameLogic } from "./gameLogic.ts";
+import { makeMove } from "../services/unoAI.service.ts";
 
 /**
  * Shuffles the full Uno deck randomly before dealing cards and starting the game.
@@ -75,7 +76,7 @@ function cardDescription(playedCard: UnoCard): string {
 }
 
 export const unoLogic: GameLogic<UnoState, UnoView> = {
-  minPlayers: 1,
+  minPlayers: 4,
   maxPlayers: 4,
   start: (numPlayers) => {
     const shuffledDeck = shuffleDeck();
@@ -90,7 +91,7 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
       ],
       discardPile: [firstNonActionCard[0]],
       playerHands: startingPlayerHands,
-      nextPlayer: 1,
+      nextPlayer: 0,
       direction: "cw",
       color: firstNonActionCard[0].color!,
       number: firstNonActionCard[0].number!,
@@ -250,4 +251,4 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
   },
 };
 
-export const unoGameService = new GameService<UnoState, UnoView>(unoLogic);
+export const unoGameService = new GameService<UnoState, UnoView>(unoLogic, makeMove);

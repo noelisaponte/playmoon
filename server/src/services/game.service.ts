@@ -1,6 +1,6 @@
 import { type GameInfo, type GameKey, type TaggedGameView } from "@gamenite/shared";
 import { createChat } from "./chat.service.ts";
-import { populateSafeUserInfo } from "./user.service.ts";
+import { botUsers, populateSafeUserInfo } from "./user.service.ts";
 import { type GameServicer } from "../games/gameServiceManager.ts";
 import { nimGameService } from "../games/nim.ts";
 import { guessGameService } from "../games/guess.ts";
@@ -9,6 +9,7 @@ import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo, UserRepo } from "../repository.ts";
 import { type AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 import { gameAchievementHandlers } from "../games/achievementManager.ts";
+import { z } from "zod";
 
 /**
  * The service interface for individual games
@@ -122,8 +123,14 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
   }
 
   const key: GameKey = game.type;
-
-  if (game.players.length < gameServices[key].minPlayers) {
+  console.log(`Starting game ${gameId} of type ${key} with players ${game.players.join(", ")}`);
+  if (game.players.length < gameServices[key].minPlayers && key === "uno") {
+    const neededBots = gameServices[key].minPlayers - game.players.length;
+    for (let i = 0; i < neededBots; i++) {
+      game.players = [...game.players, Object.values(botUsers)[i].username];
+    }
+    console.log("Added bots to Uno game to meet minimum player requirement", game.players);
+  } else if (game.players.length < gameServices[key].minPlayers) {
     throw new Error(`user ${user.username} starting underpopulated game`);
   }
   if (!game.players.some((userId) => userId === user.userId)) {
@@ -187,6 +194,7 @@ export async function updateGame(
   if (!result) throw new Error(`user ${user.username} made an invalid move in ${game.type}`);
   for (let i = 0; i < game.players.length; i++) {
     const userId = game.players[i];
+    if (userId in botUsers) continue; // don't award achievements to bots
     const newAchievements = gameAchievementHandlers[game.type].obtainedAchievements(
       game.state,
       move,
@@ -209,6 +217,27 @@ export async function updateGame(
   game.state = result.state;
   game.done = game.done || result.done;
   await GameRepo.set(gameId, game);
+
+  const nextPlayerIndexValidate = z.object({ nextPlayer: z.number() }).safeParse(game.state);
+  if (nextPlayerIndexValidate.success) {
+    const nextPlayerIndex = nextPlayerIndexValidate.data.nextPlayer;
+    if (!game.done && game.players[nextPlayerIndex] in botUsers) {
+      const nextUserId = game.players[nextPlayerIndex];
+      const botUser: UserWithId = { userId: nextUserId, username: nextUserId };
+
+      await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+      const botMoveResult = await updateGame(
+        gameId,
+        botUser,
+        gameServices[game.type].botMove(game.state, nextPlayerIndex),
+      );
+
+      // eslint-disable-next-line no-console
+      console.log(`Bot made a move in game ${gameId}: ${botMoveResult.moveDescription}`);
+
+      return botMoveResult;
+    }
+  }
 
   return {
     views: result.views,
