@@ -179,6 +179,7 @@ export async function updateGame(
   gameId: string,
   user: UserWithId,
   move: unknown,
+  onBotMove?: (result: GameUpdateResult, botUser: UserWithId) => void,
 ): Promise<GameUpdateResult> {
   const game = await GameRepo.find(gameId);
   if (!game) throw new Error(`user ${user.username} acted on an invalid game`);
@@ -225,17 +226,18 @@ export async function updateGame(
       const nextUserId = game.players[nextPlayerIndex];
       const botUser: UserWithId = { userId: nextUserId, username: nextUserId };
 
-      await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-      const botMoveResult = await updateGame(
-        gameId,
-        botUser,
-        gameServices[game.type].botMove(game.state, nextPlayerIndex),
-      );
-
-      // eslint-disable-next-line no-console
-      console.log(`Bot made a move in game ${gameId}: ${botMoveResult.moveDescription}`);
-
-      return botMoveResult;
+      void (async () => {
+        await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+        const botMoveResult = await updateGame(
+          gameId,
+          botUser,
+          gameServices[game.type].botMove(game.state, nextPlayerIndex),
+          onBotMove,
+        );
+        // eslint-disable-next-line no-console
+        console.log(`Bot made a move in game ${gameId}: ${botMoveResult.moveDescription}`);
+        onBotMove?.(botMoveResult, botUser);
+      })();
     }
   }
 

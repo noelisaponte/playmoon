@@ -157,7 +157,22 @@ export const socketMakeMove: SocketAPI = (socket, io) => async (body) => {
       payload: { gameId, move },
     } = withAuth(zGameMakeMovePayload).parse(body);
     const user = await enforceAuth(auth);
-    const { views, moveDescription, chatId } = await updateGame(gameId, user, move);
+    const { views, moveDescription, chatId } = await updateGame(
+      gameId,
+      user,
+      move,
+      async (botResult, botUser) => {
+        sendViewUpdates(io, gameId, botResult.views);
+        const now = new Date();
+        const moveLogPayload = await addMoveLogToChat(
+          botResult.chatId,
+          botResult.moveDescription,
+          botUser,
+          now,
+        );
+        io.to(botResult.chatId).emit("chatMoveLog", moveLogPayload);
+      },
+    );
     sendViewUpdates(io, gameId, views);
 
     // Store the move description suffix and broadcast to the chat room
