@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
 import { followUser, getUserById } from "../services/userService";
 import useAuth from "../hooks/useAuth";
+import { useNavigate } from "react-router-dom";
+import useAddToConversation from "../hooks/useAddToConversation";
+import useLoginContext from "../hooks/useLoginContext";
 
 interface ViewProfileProps {
   username: string;
@@ -18,6 +21,11 @@ export default function ViewProfile({ username }: ViewProfileProps) {
   }>({ status: "idle" });
   const timeSince = useTimeSince();
   const auth = useAuth();
+  const { user } = useLoginContext();
+  const navigate = useNavigate();
+  const { conversations, fetchConversations, addToExisting, createAndAdd } = useAddToConversation();
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [selectedConvoId, setSelectedConvoId] = useState<string>("new");
 
   useEffect(() => {
     let cancel = false;
@@ -49,6 +57,25 @@ export default function ViewProfile({ username }: ViewProfileProps) {
       return;
     }
     setFollowState({ status: "done" });
+  function handleShowDropdown() {
+    setShowDropdown(true);
+    setSelectedConvoId("new");
+    fetchConversations(username);
+  }
+  function handleAdd() {
+    const promise =
+      selectedConvoId === "new" ? createAndAdd(username) : addToExisting(selectedConvoId, username);
+
+    promise.then((convId) => {
+      setShowDropdown(false);
+      navigate(`/dm/${convId}`);
+    });
+  }
+
+  function convoDisplayName(convo: { participants: SafeUserInfo[] }): string {
+    const others = convo.participants.filter((p) => p.username !== user.username);
+    if (others.length === 0) return "Just you";
+    return others.map((p) => p.username).join(", ");
   }
 
   switch (componentState.type) {
@@ -82,6 +109,40 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           </button>
           {followState.status === "error" && followState.msg && (
             <p className="error-message">{followState.msg}</p>
+          {username !== user.username && (
+            <div>
+              {!showDropdown ? (
+                <button className="primary narrow" onClick={handleShowDropdown}>
+                  Add to Conversation
+                </button>
+              ) : (
+                <div>
+                  {conversations === null ? (
+                    <span>Loading...</span>
+                  ) : (
+                    <>
+                      <select
+                        value={selectedConvoId}
+                        onChange={(e) => setSelectedConvoId(e.target.value)}
+                      >
+                        <option value="new">Create new conversation</option>
+                        {conversations.map((convo) => (
+                          <option key={convo.conversationId} value={convo.conversationId}>
+                            {convoDisplayName(convo)}
+                          </option>
+                        ))}
+                      </select>
+                      <button style={{ marginLeft: 8 }} onClick={handleAdd}>
+                        Add
+                      </button>
+                      <button style={{ marginLeft: 4 }} onClick={() => setShowDropdown(false)}>
+                        Cancel
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </>
       );

@@ -1,4 +1,5 @@
 import type { GameKey } from "@gamenite/shared";
+import type { AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 
 /**
  * Record identifiers used to look up keys in a database. This type
@@ -115,14 +116,29 @@ export interface ThreadRecord {
  * - `password`: user's password
  * - `display`: A display name
  * - `createdAt`: when this user registered.
+ *  - 'achievements' : user acheivements
  */
 export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
-  loginRequestTimestamps: DateISO[]; // when this user tried to log in
+  achievements: AchievementInfo[];
   accessToken?: string;
   refreshToken?: string;
+  loginRequestTimestamps: DateISO[];
+}
+/**
+ * Represents the database record of DMs
+ *  - `participants`:the participants of the DM conversation
+ *  - `messages`: the messages of the conversation
+ *  - `createdAt`: when the conversation was created
+ *  - `lastMessageAt`: when the last message was sent
+ */
+export interface DMConversationRecord {
+  participants: RecordId[];
+  messages: RecordId[];
+  createdAt: DateISO;
+  lastMessageAt: DateISO;
 }
 
 /**
