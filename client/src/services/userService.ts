@@ -6,6 +6,7 @@ import type {
   SafeUserInfo,
   UserAuth,
   UserUpdateRequest,
+  UserFollowingInfo,
 } from "@gamenite/shared";
 
 const USER_API_URL = `/api/user`;
@@ -100,6 +101,87 @@ export const logoutUser = async (auth: UserAuth): APIResponse<{ success: boolean
           Authorization: "Bearer " + auth.accessToken,
         },
       },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const getUserSocialInfo = async (username: string): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.get<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/following`,
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const followUser = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/follow`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const unfollowUser = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/unfollow`,
+      auth,
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const removeFollower = async (
+  auth: UserAuth,
+  username: string,
+  followerUsername: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/followers/${followerUsername}/remove`,
+      auth,
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const blockFollower = async (
+  auth: UserAuth,
+  username: string,
+  followerUsername: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/followers/${followerUsername}/block`,
+      auth,
     );
     return res.data;
   } catch (error) {

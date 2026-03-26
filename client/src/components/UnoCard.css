@@ -1,13 +1,21 @@
 .unoCard {
-  width: 100px;
-  height: 140px;
-  border-radius: 10px;
+  width: clamp(60px, 6vw, 120px);
+  height: clamp(85px, 8.5vw, 160px);
+  border-radius: clamp(6px, 1.5vw, 12px);
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 5.5rem;
+  font-size: clamp(3rem, 5vw, 5.5rem);
   color: white;
-  text-shadow: 0 0 12px black;
-  margin: 0.2rem;
-  border: 2px solid white;
+  text-shadow: 0 0 clamp(8px, 2vw, 12px) black;
+  margin: clamp(0.1rem, 0.5vw, 0.3rem);
+  border: clamp(1px, 0.2vw, 2px) solid white;
+}
+
+.unoSmallFont {
+  font-size: clamp(1.5rem, 5vw, 5.5rem);
+}
+
+.iconShadow {
+  text-shadow: 0 2 2px red;
 }

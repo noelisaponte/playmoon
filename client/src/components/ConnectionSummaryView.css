@@ -1,0 +1,21 @@
+.connectionSummary {
+  display: flex;
+  flex-direction: row;
+  border-top: 1px dashed black;
+  color: var(--gray-foreground);
+}
+
+.connectionSummary div {
+  white-space: nowrap;
+}
+
+.connectionSummary .mid {
+  flex-grow: 1;
+  color: cornflowerblue;
+}
+
+.connectionSummary .stats {
+  text-align: center;
+  width: 10rem;
+  flex-shrink: 0;
+}

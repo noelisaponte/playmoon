@@ -140,3 +140,15 @@ export interface DMConversationRecord {
   createdAt: DateISO;
   lastMessageAt: DateISO;
 }
+
+/**
+ * Represents a user's following history
+ * -`followers`:users who follow this user
+ * -`following`:users this user follows
+ * -`blocked`:users blocked by this user
+ */
+export interface FollowingRecord {
+  followers: RecordId[];
+  following: RecordId[];
+  blocked: RecordId[];
+}
