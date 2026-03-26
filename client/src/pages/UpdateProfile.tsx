@@ -1,11 +1,16 @@
+// import { useState, useEffect } from "react";
 import { useState } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
+// import type { UserFollowingInfo } from "@gamenite/shared";
+// import { getUserSocialInfo } from "../services/userService";
+import { useNavigate } from "react-router-dom";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
   const timeSince = useTimeSince();
+  const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
@@ -32,7 +37,7 @@ export default function UpdateProfile() {
           <button
             className="secondary narrow"
             onClick={(e) => {
-              e.preventDefault(); // Don't submit form
+              e.preventDefault();
               setDisplay(user.display);
             }}
           >
@@ -54,7 +59,7 @@ export default function UpdateProfile() {
           <button
             className="secondary narrow"
             onClick={(e) => {
-              e.preventDefault(); // Don't submit form
+              e.preventDefault();
               setPassword("");
               setConfirm("");
             }}
@@ -65,7 +70,7 @@ export default function UpdateProfile() {
             className="secondary narrow"
             aria-label="Toggle show password"
             onClick={(e) => {
-              e.preventDefault(); // Don't submit form
+              e.preventDefault();
               setShowPass((v) => !v);
             }}
           >
@@ -88,6 +93,15 @@ export default function UpdateProfile() {
         <button className="primary narrow">Submit</button>
       </div>
       <div className="smallAndGray">After updating your profile, you will be logged out</div>
+      <hr />
+      <div className="spacedSection">
+        <h3>Connections</h3>
+        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+          <button onClick={() => navigate(`/profile/${user.username}/friends`)}>Friends</button>
+          <button onClick={() => navigate(`/profile/${user.username}/followers`)}>Followers</button>
+          <button onClick={() => navigate(`/profile/${user.username}/following`)}>Following</button>
+        </div>
+      </div>
     </form>
   );
 }
