@@ -122,6 +122,8 @@ export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
     // If the game is full, it starts automatically
     if (game.players.length === gameServices[game.type].maxPlayers) {
       sendViewUpdates(io, gameId, await startGame(gameId, user));
+      const started = await getGameById(gameId);
+      if (started) io.to(gameId).emit("gamePlayersUpdated", started.players);
     }
   } catch (err) {
     logSocketError(socket, err);
@@ -136,6 +138,8 @@ export const socketStart: SocketAPI = (socket, io) => async (body) => {
     const { auth, payload: gameId } = withAuth(z.string()).parse(body);
     const user = await enforceAuth(auth);
     sendViewUpdates(io, gameId, await startGame(gameId, user));
+    const started = await getGameById(gameId);
+    if (started) io.to(gameId).emit("gamePlayersUpdated", started.players);
   } catch (err) {
     logSocketError(socket, err);
   }
@@ -153,7 +157,22 @@ export const socketMakeMove: SocketAPI = (socket, io) => async (body) => {
       payload: { gameId, move },
     } = withAuth(zGameMakeMovePayload).parse(body);
     const user = await enforceAuth(auth);
-    const { views, moveDescription, chatId } = await updateGame(gameId, user, move);
+    const { views, moveDescription, chatId } = await updateGame(
+      gameId,
+      user,
+      move,
+      async (botResult, botUser) => {
+        sendViewUpdates(io, gameId, botResult.views);
+        const now = new Date();
+        const moveLogPayload = await addMoveLogToChat(
+          botResult.chatId,
+          botResult.moveDescription,
+          botUser,
+          now,
+        );
+        io.to(botResult.chatId).emit("chatMoveLog", moveLogPayload);
+      },
+    );
     sendViewUpdates(io, gameId, views);
 
     // Store the move description suffix and broadcast to the chat room
