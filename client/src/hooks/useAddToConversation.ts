@@ -35,7 +35,6 @@ export default function useAddToConversation() {
 
   /**
    * Add a user to an existing conversation.
-   * Resolves with the conversation ID once the server confirms.
    */
   function addToExisting(conversationId: string, username: string): Promise<string> {
     return new Promise((resolve) => {
@@ -56,7 +55,6 @@ export default function useAddToConversation() {
 
   /**
    * Create a new conversation, then add the target user to it.
-   * Resolves with the new conversation ID once both steps complete.
    */
   function createAndAdd(username: string): Promise<string> {
     return new Promise((resolve) => {
@@ -84,7 +82,6 @@ export default function useAddToConversation() {
 
   /**
    * Create a new empty conversation with only the current user.
-   * Resolves with the new conversation ID.
    */
   function createConversation(): Promise<string> {
     return new Promise((resolve) => {
@@ -97,6 +94,29 @@ export default function useAddToConversation() {
       socket.emit("dmCreate", { auth, payload: undefined });
     });
   }
+  /**
+   * Leave a conversation. You are removed from participants
+   * but the conversation stays for others.
+   */
+  function leaveConversation(conversationId: string): Promise<void> {
+    return new Promise((resolve) => {
+      const handleLeft = (payload: { conversationId: string }) => {
+        if (payload.conversationId === conversationId) {
+          socket.off("dmLeft", handleLeft);
+          resolve();
+        }
+      };
 
-  return { conversations, fetchConversations, addToExisting, createAndAdd, createConversation };
+      socket.on("dmLeft", handleLeft);
+      socket.emit("dmLeaveDM", { auth, payload: conversationId });
+    });
+  }
+  return {
+    conversations,
+    fetchConversations,
+    addToExisting,
+    createAndAdd,
+    createConversation,
+    leaveConversation,
+  };
 }

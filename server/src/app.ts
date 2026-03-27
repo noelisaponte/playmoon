@@ -76,6 +76,7 @@ io.on("connection", (socket) => {
   socket.on("dmSendMessage", dm.socketSendMessage(socket, io));
   socket.on("dmList", dm.socketList(socket, io));
   socket.on("dmAddParticipant", dm.socketAddParticipant(socket, io));
+  socket.on("dmLeaveDM", dm.socketLeaveDM(socket, io));
 
   socket.onAny((name, payload) => {
     const zPayload = z.object({ auth: z.object({ username: z.string() }), payload: z.any() });
