@@ -204,8 +204,8 @@ export async function checkIfUserOnCooldown(username: string): Promise<boolean> 
   const userData = await UserRepo.find(user.userId);
   if (!userData) return false;
   const now = Date.now();
-  const recentAttempts = userData.loginRequestTimestamps.filter(
-    (timestamp) => now - new Date(timestamp).getTime() < 5 * 60 * 1000,
-  );
+  const recentAttempts = (
+    Array.isArray(userData.loginRequestTimestamps) ? (userData.loginRequestTimestamps ?? []) : []
+  ).filter((timestamp) => now - new Date(timestamp).getTime() < 5 * 60 * 1000);
   return recentAttempts.length >= 5;
 }

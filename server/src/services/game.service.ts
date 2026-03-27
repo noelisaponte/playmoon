@@ -123,13 +123,11 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
   }
 
   const key: GameKey = game.type;
-  console.log(`Starting game ${gameId} of type ${key} with players ${game.players.join(", ")}`);
   if (game.players.length < gameServices[key].minPlayers && key === "uno") {
     const neededBots = gameServices[key].minPlayers - game.players.length;
     for (let i = 0; i < neededBots; i++) {
       game.players = [...game.players, Object.values(botUsers)[i].username];
     }
-    console.log("Added bots to Uno game to meet minimum player requirement", game.players);
   } else if (game.players.length < gameServices[key].minPlayers) {
     throw new Error(`user ${user.username} starting underpopulated game`);
   }
@@ -234,8 +232,6 @@ export async function updateGame(
           gameServices[game.type].botMove(game.state, nextPlayerIndex),
           onBotMove,
         );
-        // eslint-disable-next-line no-console
-        console.log(`Bot made a move in game ${gameId}: ${botMoveResult.moveDescription}`);
         onBotMove?.(botMoveResult, botUser);
       })();
     }
