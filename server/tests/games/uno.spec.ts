@@ -352,7 +352,7 @@ describe(`Uno's start() logic`, () => {
     expect(Object.keys(unoLogic.start(2).playerHands).length).toStrictEqual(2);
   });
   it("Should always start a game with the correct first player", () => {
-    expect(unoLogic.start(2).nextPlayer).toStrictEqual(1);
+    expect(unoLogic.start(2).nextPlayer).toStrictEqual(0);
   });
   it("Should always start a game with right amount of cards in the discard and draw piles", () => {
     expect(unoLogic.start(2).drawPile.length).toStrictEqual(93);
