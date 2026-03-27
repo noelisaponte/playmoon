@@ -83,11 +83,24 @@ export async function verifyTOTP(auth: TotpAuth): Promise<boolean> {
   const authObj = await AuthRepo.find(auth.username);
   if (!authObj) return false;
 
-  if (!authObj.totpSecret || !auth.totpCode) return true; // they haven't set up totp
+  if (!authObj.totpSecret || !auth.totpCode) return false;
   const verifyTOTP = await verify({ secret: authObj.totpSecret, token: auth.totpCode });
 
   if (!verifyTOTP.valid) {
     return false;
   }
   return true;
+}
+
+export async function checkUserHasTOTPSetup(username: string): Promise<boolean> {
+  const authObj = await AuthRepo.find(username);
+
+  return !(!authObj || !authObj.totpSecret); //they haven't set up totp or don't exist
+}
+
+export async function getSecretByUsername(username: string): Promise<string | null> {
+  const authObj = await AuthRepo.find(username);
+  if (!authObj || !authObj.totpSecret) return null;
+
+  return authObj.totpSecret;
 }

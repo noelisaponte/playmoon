@@ -47,6 +47,7 @@ app.use(
         .use(authenticateJWT) // login and signup don't require auth, but everything else does
         .post("/addtotp", user.postFirstTimeTotp)
         .post("/verifytotp", user.postFirstTimeTotpWithVerifiedSecret)
+        .post("/verifytotp-login", user.postTotpLogin)
         .post("/logout", user.postLogout)
         .post("/list", user.postList)
         .post("/:username", user.postByUsername)

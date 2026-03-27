@@ -17,7 +17,14 @@ import {
 } from "../services/user.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
-import { checkAuth, getUserByUsername, updateTotp, verifyTOTP } from "../services/auth.service.ts";
+import {
+  checkAuth,
+  getUserByUsername,
+  updateTotp,
+  checkUserHasTOTPSetup,
+  getSecretByUsername,
+  verifyTOTP,
+} from "../services/auth.service.ts";
 import { generateSecret, verify, generateURI } from "otplib";
 
 /**
@@ -26,7 +33,7 @@ import { generateSecret, verify, generateURI } from "otplib";
  * @param res The response, either returning the user or an error.
  */
 export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
-  const userAuth = zTotpAuth.safeParse(req.body);
+  const userAuth = zUserAuth.safeParse(req.body);
   if (!userAuth.success) {
     res.status(400).send({ error: "Poorly-formed request" });
     return;
@@ -38,11 +45,19 @@ export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
     return;
   }
 
-  const validTOTP = await verifyTOTP(userAuth.data);
+  const totpSetUp = await checkUserHasTOTPSetup(userAuth.data.username);
 
-  if (!validTOTP) {
-    res.send({ error: "Invalid TOTP" });
-    return;
+  if (totpSetUp) {
+    if (!userAuth.data.totpCode) {
+      res.send({ error: "needs code" });
+      return;
+    }
+    const validTOTP = await verifyTOTP(userAuth.data);
+
+    if (!validTOTP) {
+      res.send({ error: "Invalid TOTP" });
+      return;
+    }
   }
 
   const tokens = await createAndStoreSession(user);
@@ -170,7 +185,7 @@ export const postFirstTimeTotpWithVerifiedSecret: RestAPI<
     return;
   }
   const user = await getUserByUsername(totpAuth.data.username);
-  if (!user) {
+  if (!user || !totpAuth.data.secret || !totpAuth.data.totpCode) {
     res.status(401);
     return;
   }
@@ -182,5 +197,36 @@ export const postFirstTimeTotpWithVerifiedSecret: RestAPI<
     res.send({ success: true });
   } else {
     res.status(401).send({ error: "bad secret or totp" });
+  }
+};
+
+export const postTotpLogin: RestAPI<{ success: boolean } | { error: string }> = async (
+  req,
+  res,
+) => {
+  const totpAuth = zTotpAuth.safeParse(req.body);
+  if (!totpAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await getUserByUsername(totpAuth.data.username);
+  if (!user || !totpAuth.data.totpCode) {
+    res.status(401);
+    return;
+  }
+
+  const secret = await getSecretByUsername(totpAuth.data.username);
+
+  if (!secret) {
+    res.status(401);
+    return;
+  }
+
+  const verifyObj = await verify({ secret: secret, token: totpAuth.data.totpCode });
+
+  if (verifyObj.valid) {
+    res.send({ success: true });
+  } else {
+    res.status(401).send({ error: "bad totp" });
   }
 };

@@ -4,6 +4,7 @@ import type {
   ErrorMsg,
   SafeUserAuth,
   SafeUserInfo,
+  TotpAuth,
   TotpUri,
   UserAuth,
   UserUpdateRequest,
@@ -120,6 +121,54 @@ export const addFirstTimeTOTP = async (auth: UserAuth): APIResponse<TotpUri> => 
           // this is given by axios, so we cannot enforce the eslint rules for that package
           // eslint-disable-next-line @typescript-eslint/naming-convention
           Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const verifyFirstTimeTOTP = async (
+  userAuth: UserAuth,
+  tokenAuth: TotpAuth,
+): APIResponse<{ success: boolean }> => {
+  try {
+    const res = await api.post<{ success: boolean } | ErrorMsg>(
+      `${USER_API_URL}/verifytotp`,
+      {
+        ...tokenAuth,
+      },
+      {
+        headers: {
+          // this is given by axios, so we cannot enforce the eslint rules for that package
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + userAuth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const verifyTOTPCode = async (
+  userAuth: UserAuth,
+  tokenAuth: TotpAuth,
+): APIResponse<{ success: boolean }> => {
+  try {
+    const res = await api.post<{ success: boolean } | ErrorMsg>(
+      `${USER_API_URL}/verifytotp-login`,
+      {
+        ...tokenAuth,
+      },
+      {
+        headers: {
+          // this is given by axios, so we cannot enforce the eslint rules for that package
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + userAuth.accessToken,
         },
       },
     );

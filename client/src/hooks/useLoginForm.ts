@@ -21,7 +21,6 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [totpCode, setTotpCode] = useState<string>("");
   const [confirm, setConfirm] = useState<string>("");
   const [err, setErr] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -54,14 +53,12 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
    */
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement>,
-    field: "username" | "password" | "totp" | "confirm",
+    field: "username" | "password" | "confirm",
   ) => {
     if (field === "username") {
       setUsername(e.target.value);
     } else if (field === "password") {
       setPassword(e.target.value);
-    } else if (field === "totp") {
-      setTotpCode(e.target.value);
     } else {
       setConfirm(e.target.value);
     }
@@ -89,6 +86,14 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
     }
 
     if ("error" in user) {
+      if (user.error === "needs code") {
+        navigate("/verifytotp-login", {
+          state: { username, password },
+        });
+      }
+      // logic to reroute to verify the code
+      // remember to bring in the username and password along in another state
+      // ping the login route for the api again with the code
       setErr(user.error);
     } else {
       setAuth({
@@ -119,7 +124,6 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
     toggleMode: () => setMode((m) => (m === "login" ? "signup" : "login")),
     username,
     password,
-    totpCode,
     confirm,
     err,
     handleInputChange,

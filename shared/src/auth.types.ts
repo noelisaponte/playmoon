@@ -9,6 +9,7 @@ export const zUserAuth = z.object({
   password: z.string(),
   accessToken: z.string().optional(),
   refreshToken: z.string().optional(),
+  totpCode: z.string().optional(),
 });
 
 export type TotpAuth = z.infer<typeof zTotpAuth>;

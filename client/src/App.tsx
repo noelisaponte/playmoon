@@ -20,7 +20,7 @@ import fallback from "./fallback.tsx";
 import NewThread from "./pages/NewThread.tsx";
 import TimeContextKeeper from "./components/UpdatingTimeContext.tsx";
 import AddTotp from "./pages/AddTotp.tsx";
-import VerifyTotp from "./pages/VerifyTotp.tsx";
+import VerifyTotpLogin from "./pages/VerifyTotpLogin.tsx";
 
 /** If `true`, all incoming socket messages will be logged */
 const DEBUG_SOCKETS = false;
@@ -52,6 +52,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login setAuth={(auth) => setAuth(auth)} />} />
+          <Route path="/verifytotp-login" element={<VerifyTotpLogin />} />
           <Route
             element={
               <LoggedInRoute auth={auth} socket={socket}>
@@ -72,7 +73,6 @@ export default function App() {
             <Route path="/game/:gameId" element={<Game />} />
             <Route path="/profile/:username" element={<Profile />} />
             <Route path="/addtotp" element={<AddTotp />} />
-            <Route path="/verifytotp" element={<VerifyTotp />} />
             <Route path="/*" element={<NoSuchRoute />} />
           </Route>
         </Routes>
