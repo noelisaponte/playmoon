@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
+import useAddToConversation from "../hooks/useAddToConversation.ts";
 
 export default function DirectConversation() {
   const { conversationId } = useParams<{ conversationId: string }>();
@@ -11,6 +12,7 @@ export default function DirectConversation() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState("");
   const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId ?? "");
+  const { leaveConversation } = useAddToConversation();
   const otherParticipants = conversation?.participants.filter((p) => p.username !== user.username);
   const headerTitle = otherParticipants?.map((p) => p.username).join(", ") ?? "Conversation";
 
@@ -35,6 +37,11 @@ export default function DirectConversation() {
     return null;
   }
 
+  function handleLeave() {
+    if (!conversationId) return;
+    leaveConversation(conversationId).then(() => navigate("/dm"));
+  }
+
   return (
     <div className="dm-page">
       <div className="dm-header">
@@ -44,6 +51,9 @@ export default function DirectConversation() {
         <div className="dm-header-info">
           <div className="dm-header-name">{headerTitle}</div>
         </div>
+        <button className="dm-leave-btn" onClick={handleLeave}>
+          Leave
+        </button>
       </div>
 
       <div className="dm-messages">

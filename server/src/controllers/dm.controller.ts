@@ -7,6 +7,7 @@ import {
   addParticipantToDM,
   getDMsForUser,
   addMessageToDM,
+  leaveDM,
 } from "../services/dm.service.ts";
 import { getUserByUsername, enforceAuth } from "../services/auth.service.ts";
 import { logSocketError } from "./socket.controller.ts";
@@ -21,7 +22,12 @@ const zDMAddParticipantPayload = z.object({
   conversationId: z.string(),
   username: z.string(),
 });
-
+/**
+ *
+ * socket Handle a socket request to create a DM
+ * Creates a conversation with just the user
+ * joins the socket room
+ */
 export const socketCreate: SocketAPI = (socket) => async (body) => {
   try {
     const { auth } = withAuth(z.undefined()).parse(body);
@@ -36,10 +42,8 @@ export const socketCreate: SocketAPI = (socket) => async (body) => {
 };
 
 /**
- * Handle a socket request to open a DM conversation.
- * If conversationId is provided, opens that conversation.
- * If conversationId is null and targetUsername is provided,
- * finds or creates a conversation with that user.
+ * Handle a socket request to open an existing DM conversation.
+ * Joins the socket room and emits the conversation back.
  */
 export const socketOpen: SocketAPI = (socket) => async (body) => {
   try {
@@ -90,8 +94,6 @@ export const socketSendMessage: SocketAPI = (socket, io) => async (body) => {
     const user = await enforceAuth(auth);
 
     const message = await addMessageToDM(conversationId, user, text);
-
-    // Send to everyone in the conversation, including the sender
     io.to(conversationId).emit("dmNewMessage", { conversationId, message });
   } catch (err) {
     logSocketError(socket, err);
@@ -130,6 +132,22 @@ export const socketList: SocketAPI = (socket) => async (body) => {
 
     const conversations = await getDMsForUser(user);
     socket.emit("dmListResult", conversations);
+  } catch (err) {
+    logSocketError(socket, err);
+  }
+};
+/**
+ * Handle a socket request to leave a DM conversation.
+ * Removes the user from participants and notifies remaining members.
+ * If the user was the last participant, the conversation is deleted.
+ */
+export const socketLeaveDM: SocketAPI = (socket) => async (body) => {
+  try {
+    const { auth, payload: conversationId } = withAuth(z.string()).parse(body);
+    const user = await enforceAuth(auth);
+    await leaveDM(conversationId, user);
+    await socket.leave(conversationId);
+    socket.emit("dmLeft", { conversationId });
   } catch (err) {
     logSocketError(socket, err);
   }

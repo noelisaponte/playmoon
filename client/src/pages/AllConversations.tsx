@@ -6,13 +6,17 @@ import DMSummaryView from "../components/DMSummaryView.tsx";
 
 export default function DMList() {
   const { conversations } = useSocketsForDMList();
-  const { createConversation } = useAddToConversation();
+  const { createConversation, leaveConversation } = useAddToConversation();
   const navigate = useNavigate();
 
   function handleCreate() {
     createConversation().then((convId) => {
       navigate(`/dm/${convId}`);
     });
+  }
+
+  function handleDelete(conversationId: string) {
+    leaveConversation(conversationId);
   }
 
   return (
@@ -30,7 +34,15 @@ export default function DMList() {
           ) : (
             <div className="dottedList" role="list">
               {conversations.map((convo) => (
-                <DMSummaryView key={convo.conversationId} conversation={convo} />
+                <div key={convo.conversationId} className="dm-list-row">
+                  <DMSummaryView conversation={convo} />
+                  <button
+                    className="dm-delete-btn"
+                    onClick={() => handleDelete(convo.conversationId)}
+                  >
+                    Delete
+                  </button>
+                </div>
               ))}
             </div>
           )}
