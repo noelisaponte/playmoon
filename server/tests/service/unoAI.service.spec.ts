@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import { makeMove } from "../../src/services/unoAI.service.ts";
 import type { UnoCard, UnoState } from "@gamenite/shared";
 
-/** Build a minimal UnoState with the given hand for player 0. */
-function makeState(hand: UnoCard[], color: UnoState["color"], number: number | null = null): UnoState {
+// a factory to make a state
+function makeState(
+  hand: UnoCard[],
+  color: UnoState["color"],
+  number: number | null = null,
+): UnoState {
   return {
     drawPile: [],
     discardPile: [],
@@ -15,23 +19,21 @@ function makeState(hand: UnoCard[], color: UnoState["color"], number: number | n
   };
 }
 
-describe("makeMove", () => {
-  // ── Priority 1: +2 ──────────────────────────────────────────────────────
-
+describe("makeMove()", () => {
+  // priority 1: +2
   it("plays a +2 matching the current color", () => {
     const hand: UnoCard[] = [{ type: "+2", color: "red" }];
     expect(makeMove(makeState(hand, "red"), 0)).toEqual([0]);
   });
 
   it("does not play a +2 of a different color", () => {
-    // +2 blue is not playable on red; should fall through and draw
+    // +2 blue is not playable on red, should fall through and draw
     const hand: UnoCard[] = [{ type: "+2", color: "blue" }];
     expect(makeMove(makeState(hand, "red"), 0)).toEqual([-1]);
   });
 
-  // ── Priority 2: Skip ────────────────────────────────────────────────────
-
-  it("plays a Skip matching the current color when no +2 available", () => {
+  // priority 2: skip
+  it("plays a skip matching the current color when no +2 available", () => {
     const hand: UnoCard[] = [
       { type: "+2", color: "blue" },
       { type: "skip", color: "red" },
@@ -39,9 +41,8 @@ describe("makeMove", () => {
     expect(makeMove(makeState(hand, "red"), 0)).toEqual([1]);
   });
 
-  // ── Priority 3: Reverse ─────────────────────────────────────────────────
-
-  it("plays a Reverse matching the current color when no +2 or Skip available", () => {
+  // priority 3: reverse
+  it("plays a reverse matching the current color when no +2 or skip available to play", () => {
     const hand: UnoCard[] = [
       { type: "+2", color: "blue" },
       { type: "skip", color: "blue" },
@@ -50,38 +51,31 @@ describe("makeMove", () => {
     expect(makeMove(makeState(hand, "red"), 0)).toEqual([2]);
   });
 
-  // ── Priority 4: Color match ─────────────────────────────────────────────
-
-  it("plays a color-matching card when no action cards of current color are available", () => {
+  // priority 4: match color
+  it("plays a matching color card when no action cards of current color are available", () => {
     const hand: UnoCard[] = [
+      { type: "+2", color: "blue" },
       { type: "normal", color: "blue", number: 3 },
       { type: "normal", color: "red", number: 7 },
     ];
     expect(makeMove(makeState(hand, "red", 5), 0)).toEqual([1]);
   });
 
-  // ── Priority 5: Number match ────────────────────────────────────────────
-
-  it("plays a number-matching card when no color match is available", () => {
-    const hand: UnoCard[] = [
-      { type: "normal", color: "blue", number: 5 },
-    ];
-    // state color is red — no color match, but number 5 matches
+  // priority 5: Number match
+  it("plays a matching number card when no color match is available", () => {
+    const hand: UnoCard[] = [{ type: "normal", color: "blue", number: 5 }];
+    // state color is red so no color match, but number 5 matches
     expect(makeMove(makeState(hand, "red", 5), 0)).toEqual([0]);
   });
 
-  it("does not play a number card when the number does not match", () => {
+  it("does not play a number card when the number does not match -> draws", () => {
     const hand: UnoCard[] = [{ type: "normal", color: "blue", number: 3 }];
     expect(makeMove(makeState(hand, "red", 5), 0)).toEqual([-1]);
   });
 
-  // ── Priority 6: Wild +4 ─────────────────────────────────────────────────
-
-  it("plays a Wild +4 when nothing else is playable", () => {
-    const hand: UnoCard[] = [
-      { type: "normal", color: "blue", number: 3 },
-      { type: "wild +4" },
-    ];
+  // priority 6: wild +4
+  it("plays a wild +4 when nothing else is playable", () => {
+    const hand: UnoCard[] = [{ type: "normal", color: "blue", number: 3 }, { type: "wild +4" }];
     expect(makeMove(makeState(hand, "red", 9), 0)).toEqual([1, "blue"]);
   });
 
@@ -96,13 +90,9 @@ describe("makeMove", () => {
     expect(makeMove(makeState(hand, "red", 9), 0)).toEqual([3, "green"]);
   });
 
-  // ── Priority 7: Wild ────────────────────────────────────────────────────
-
-  it("plays a Wild when nothing else is playable and no Wild +4 in hand", () => {
-    const hand: UnoCard[] = [
-      { type: "normal", color: "blue", number: 3 },
-      { type: "wild" },
-    ];
+  // priority 7: wild
+  it("plays a wild when nothing else is playable and no wild +4 in hand", () => {
+    const hand: UnoCard[] = [{ type: "normal", color: "blue", number: 3 }, { type: "wild" }];
     expect(makeMove(makeState(hand, "red", 9), 0)).toEqual([1, "blue"]);
   });
 
@@ -116,8 +106,7 @@ describe("makeMove", () => {
     expect(makeMove(makeState(hand, "red", 9), 0)).toEqual([3, "yellow"]);
   });
 
-  // ── Priority 8: Draw ────────────────────────────────────────────────────
-
+  // priority 8: draw
   it("draws when no card can be played", () => {
     const hand: UnoCard[] = [{ type: "normal", color: "blue", number: 3 }];
     expect(makeMove(makeState(hand, "red", 9), 0)).toEqual([-1]);
@@ -127,11 +116,21 @@ describe("makeMove", () => {
     expect(makeMove(makeState([], "red", 5), 0)).toEqual([-1]);
   });
 
-  // ── mostCommonColor tie-break ───────────────────────────────────────────
-
+  // mostCommonColor tie-break
   it("defaults to red when all colors are equally represented in a wild play", () => {
     // hand has only wilds — all color counts are 0, red wins the tie
     const hand: UnoCard[] = [{ type: "wild" }];
     expect(makeMove(makeState(hand, "blue", 9), 0)).toEqual([0, "red"]);
+  });
+
+  it("red if there are more reds than any other color", () => {
+    const hand: UnoCard[] = [
+      { type: "normal", color: "red", number: 1 },
+      { type: "normal", color: "red", number: 2 },
+      { type: "normal", color: "blue", number: 3 },
+      { type: "normal", color: "green", number: 4 },
+      { type: "wild" },
+    ];
+    expect(makeMove(makeState(hand, "yellow", 9), 0)).toEqual([4, "red"]);
   });
 });
