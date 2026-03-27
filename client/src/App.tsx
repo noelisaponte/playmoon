@@ -52,7 +52,10 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login setAuth={(auth) => setAuth(auth)} />} />
-          <Route path="/verifytotp-login" element={<VerifyTotpLogin />} />
+          <Route
+            path="/verifytotp-login"
+            element={<VerifyTotpLogin setAuth={(auth) => setAuth(auth)} />}
+          />
           <Route
             element={
               <LoggedInRoute auth={auth} socket={socket}>

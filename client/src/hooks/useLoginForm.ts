@@ -91,9 +91,6 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
           state: { username, password },
         });
       }
-      // logic to reroute to verify the code
-      // remember to bring in the username and password along in another state
-      // ping the login route for the api again with the code
       setErr(user.error);
     } else {
       setAuth({
