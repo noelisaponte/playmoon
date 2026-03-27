@@ -58,7 +58,7 @@ describe("makeMove()", () => {
       { type: "normal", color: "blue", number: 3 },
       { type: "normal", color: "red", number: 7 },
     ];
-    expect(makeMove(makeState(hand, "red", 5), 0)).toEqual([1]);
+    expect(makeMove(makeState(hand, "red", 5), 0)).toEqual([2]);
   });
 
   // priority 5: Number match
