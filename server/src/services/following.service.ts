@@ -112,15 +112,19 @@ export async function getUserFollowingInfo(
   const followers = await populateFollowers(targetRecord.followers);
   const following = await populateFollowers(targetRecord.following);
   const friends = viewer.userId === target.userId ? await populateFriends(targetRecord) : undefined;
+  const blocked =
+    viewer.userId === target.userId ? await populateFollowers(targetRecord.blocked) : undefined;
   return {
     user: await populateSafeUserInfo(target.userId),
     followers,
     following,
+    blocked,
     relationship: {
       isSelf: viewer.userId === target.userId,
       isFollowing: userRecord.following.includes(target.userId),
       followsYou: targetRecord.following.includes(viewer.userId),
       isBlocked: userRecord.blocked.includes(target.userId),
+      hasBlockedYou: targetRecord.blocked.includes(viewer.userId),
     },
     friends,
   };
@@ -184,8 +188,8 @@ export async function removeFollower(
   const { user: owner, target: follower } = await getUserPair(username, followerUsername);
   const ownerInfo = await getFollowingRecord(owner.userId);
   const followerInfo = await getFollowingRecord(follower.userId);
-  if (!ownerInfo.following.includes(follower.userId)) {
-    throw new Error("you have to be following someone first to remove them");
+  if (!ownerInfo.followers.includes(follower.userId)) {
+    throw new Error("you have to have a follower first to remove them");
   }
   ownerInfo.followers = removeId(ownerInfo.followers, follower.userId);
   followerInfo.following = removeId(followerInfo.following, owner.userId);
@@ -215,7 +219,26 @@ export async function blockFollower(
   followerRecord.following = removeId(followerRecord.following, owner.userId);
   await saveFollowingRecord(owner.userId, ownerRecord);
   await saveFollowingRecord(follower.userId, followerRecord);
-  return getUserFollowingInfo(username, username);
+  return getUserFollowingInfo(username, followerUsername);
+}
+
+/**
+ * Unblocks a user by removing their id from the owner's blocked list
+ * @param username the user removing someone from their blocked list
+ * @param blockedUsername the username being unblocked
+ */
+export async function unblockFollower(
+  username: string,
+  blockedUsername: string,
+): Promise<UserFollowingInfo> {
+  const { user: owner, target: blockedUser } = await getUserPair(username, blockedUsername);
+  const ownerRecord = await getFollowingRecord(owner.userId);
+  if (!ownerRecord.blocked.includes(blockedUser.userId)) {
+    throw new Error("you have to block someone first to unblock them");
+  }
+  ownerRecord.blocked = removeId(ownerRecord.blocked, blockedUser.userId);
+  await saveFollowingRecord(owner.userId, ownerRecord);
+  return getUserFollowingInfo(username, blockedUsername);
 }
 
 /**

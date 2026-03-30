@@ -30,6 +30,14 @@ async function signUpUser(page: Page, user: { username: string; password: string
   await page.waitForURL("/");
 }
 
+async function logInUser(page: Page, user: { username: string; password: string }) {
+  await page.goto("/login");
+  await page.getByLabel("Username").fill(user.username);
+  await page.getByLabel("Password", { exact: true }).fill(user.password);
+  await page.getByRole("button", { name: "Log In" }).click();
+  await page.waitForURL("/");
+}
+
 /**
  * helper function to log a user out after completing the test
  */
@@ -106,8 +114,69 @@ test.describe("Connections", () => {
     await signUpUser(page, profileOwner);
     await navigateInApp(page, `/profile/${target.username}`);
     await page.getByRole("button", { name: "Follow" }).click();
-    await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Unfollow" })).toBeVisible();
     await navigateInApp(page, `/profile/${profileOwner.username}/following`);
     await expect(page.getByRole("link", { name: target.username })).toBeVisible();
+  });
+
+  test("toggles from follow to unfollow and removes the user after unfollowing", async ({
+    page,
+  }) => {
+    const profileOwner = makeCredentials("owner");
+    const target = makeCredentials("target");
+    await signUpUser(page, target);
+    await logOutUser(page);
+    await signUpUser(page, profileOwner);
+    await navigateInApp(page, `/profile/${target.username}`);
+    await page.getByRole("button", { name: "Follow" }).click();
+    await expect(page.getByRole("button", { name: "Unfollow" })).toBeVisible();
+    await page.getByRole("button", { name: "Unfollow" }).click();
+    await expect(page.getByRole("button", { name: "Follow" })).toBeVisible();
+    await navigateInApp(page, `/profile/${profileOwner.username}/following`);
+    await expect(page.getByRole("link", { name: target.username })).toHaveCount(0);
+  });
+
+  test("blocks another user from their profile", async ({ page }) => {
+    const blocker = makeCredentials("blocker");
+    const target = makeCredentials("target");
+    await signUpUser(page, target);
+    await logOutUser(page);
+    await signUpUser(page, blocker);
+    await navigateInApp(page, `/profile/${target.username}`);
+    await page.getByRole("button", { name: "Block" }).click();
+    await expect(page.getByRole("button", { name: "Unblock" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Follow" })).toBeDisabled();
+    await navigateInApp(page, `/profile/${blocker.username}/following`);
+    await expect(page.getByRole("link", { name: target.username })).toHaveCount(0);
+  });
+
+  test("toggles from block to unblock on another user's profile", async ({ page }) => {
+    const blocker = makeCredentials("blocker");
+    const target = makeCredentials("target");
+    await signUpUser(page, target);
+    await logOutUser(page);
+    await signUpUser(page, blocker);
+    await navigateInApp(page, `/profile/${target.username}`);
+    await page.getByRole("button", { name: "Block" }).click();
+    await expect(page.getByRole("button", { name: "Unblock" })).toBeVisible();
+    await page.getByRole("button", { name: "Unblock" }).click();
+    await expect(page.getByRole("button", { name: "Block" })).toBeVisible();
+  });
+
+  test("disables follow when the profile owner has blocked you", async ({ page }) => {
+    const blocker = makeCredentials("blocker");
+    const blockedUser = makeCredentials("blocked");
+    await signUpUser(page, blockedUser);
+    await logOutUser(page);
+    await signUpUser(page, blocker);
+    await navigateInApp(page, `/profile/${blockedUser.username}`);
+    await page.getByRole("button", { name: "Block" }).click();
+    await logOutUser(page);
+    await logInUser(page, blockedUser);
+    await navigateInApp(page, `/profile/${blocker.username}`);
+    await expect(page.getByRole("button", { name: "Follow" })).toBeDisabled();
+    await expect(
+      page.getByText("this user has blocked you, so you cannot follow them."),
+    ).toBeVisible();
   });
 });

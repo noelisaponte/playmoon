@@ -24,6 +24,7 @@ export interface FollowState {
   isFollowing: boolean;
   followsYou: boolean;
   isBlocked: boolean;
+  hasBlockedYou: boolean;
 }
 
 /**
@@ -33,6 +34,7 @@ export interface UserFollowingInfo {
   user: SafeUserInfo;
   followers: SafeUserInfo[];
   following: SafeUserInfo[];
+  blocked?: SafeUserInfo[];
   relationship: FollowState;
   friends?: SafeUserInfo[];
 }

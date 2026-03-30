@@ -6,6 +6,7 @@ import {
   getFriends,
   isFriend,
   removeFollower,
+  unblockFollower,
   unFollowUser,
   getUserFollowingInfo,
 } from "../../src/services/following.service.ts";
@@ -28,6 +29,7 @@ describe("followUser", () => {
       isFollowing: true,
       followsYou: false,
       isBlocked: false,
+      hasBlockedYou: false,
     });
     expect(user0.followers).toContainEqual(
       expect.objectContaining({ username: "kaelynn", display: "kaelynn" }),
@@ -109,6 +111,17 @@ describe("blockFollower", () => {
   });
 });
 
+describe("unblockFollower", () => {
+  it("should remove a user from the owner's blocked list", async () => {
+    await blockFollower("kaelynn", "grace");
+    const result = await unblockFollower("kaelynn", "grace");
+    expect(result.relationship.isBlocked).toBe(false);
+    const owner = (await getUserByUsername("kaelynn"))!;
+    const ownerRecord = await FollowersRepo.get(owner.userId);
+    expect(ownerRecord.blocked).toStrictEqual([]);
+  });
+});
+
 describe("getUserSocialInfo", () => {
   it("should include friends only when viewing your own profile", async () => {
     await followUser("kaelynn", "julia");
@@ -122,8 +135,14 @@ describe("getUserSocialInfo", () => {
     expect(otherFollowing.relationship.isSelf).toBe(false);
     expect(otherFollowing.friends).toBeUndefined();
     expect(otherFollowing.relationship.followsYou).toBe(true);
+    expect(otherFollowing.relationship.hasBlockedYou).toBe(false);
   });
   it("should throw for unknown users", async () => {
     await expect(getUserFollowingInfo("kaelynn", "rando")).rejects.toThrow("User not found");
+  });
+  it("should show when the target user has blocked the viewer", async () => {
+    await blockFollower("julia", "kaelynn");
+    const socialInfo = await getUserFollowingInfo("kaelynn", "julia");
+    expect(socialInfo.relationship.hasBlockedYou).toBe(true);
   });
 });

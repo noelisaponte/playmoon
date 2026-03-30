@@ -20,6 +20,7 @@ import {
   followUser,
   unFollowUser,
   blockFollower,
+  unblockFollower,
   removeFollower,
   getUserFollowingInfo,
 } from "../services/following.service.ts";
@@ -173,7 +174,11 @@ async function handleFollowerChange(
   } catch (err) {
     if (
       err instanceof Error &&
-      (err.message === "User not found" || err.message.startsWith("You cannot"))
+      (err.message === "User not found" ||
+        err.message.startsWith("You cannot") ||
+        err.message.startsWith("you cannot") ||
+        err.message.includes("unfollow") ||
+        err.message.includes("follow themselves"))
     ) {
       res.status(err.message === "User not found" ? 404 : 400).send({ error: err.message });
       return;
@@ -219,8 +224,13 @@ async function handleRemoveFollowerChange(
   try {
     res.send(await action(req.params.username, req.params.followerUsername));
   } catch (err) {
-    if (err instanceof Error && err.message === "User not Found") {
-      res.status(err.message === "User not Found" ? 404 : 400).send({ error: err.message });
+    if (
+      err instanceof Error &&
+      (err.message === "User not found" ||
+        err.message.includes("remove them") ||
+        err.message.includes("unblock them"))
+    ) {
+      res.status(err.message === "User not found" ? 404 : 400).send({ error: err.message });
       return;
     }
     throw err;
@@ -234,6 +244,31 @@ export const getUserSocial: RestAPI<UserFollowingInfo, { username: string }> = a
     return;
   }
   res.send(user);
+};
+
+export const postUserSocial: RestAPI<UserFollowingInfo, { username: string }> = async (
+  req,
+  res,
+) => {
+  const body = zUserAuth.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await checkAuth(body.data);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+  try {
+    res.send(await getUserFollowingInfo(user.username, req.params.username));
+  } catch (err) {
+    if (err instanceof Error && err.message === "User not found") {
+      res.status(404).send({ error: err.message });
+      return;
+    }
+    throw err;
+  }
 };
 
 /**
@@ -251,3 +286,8 @@ export const postBlockFollower: RestAPI<
   UserFollowingInfo,
   { username: string; followerUsername: string }
 > = async (req, res) => handleRemoveFollowerChange(req, res, blockFollower);
+
+export const postUnblockFollower: RestAPI<
+  UserFollowingInfo,
+  { username: string; followerUsername: string }
+> = async (req, res) => handleRemoveFollowerChange(req, res, unblockFollower);

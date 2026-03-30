@@ -119,6 +119,29 @@ export const getUserSocialInfo = async (username: string): APIResponse<UserFollo
   }
 };
 
+export const getUserSocialInfoForViewer = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/following`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
 export const followUser = async (
   auth: UserAuth,
   username: string,
@@ -149,7 +172,15 @@ export const unfollowUser = async (
   try {
     const res = await api.post<UserFollowingInfo | ErrorMsg>(
       `${USER_API_URL}/${username}/unfollow`,
-      auth,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
     );
     return res.data;
   } catch (error) {
@@ -165,7 +196,15 @@ export const removeFollower = async (
   try {
     const res = await api.post<UserFollowingInfo | ErrorMsg>(
       `${USER_API_URL}/${username}/followers/${followerUsername}/remove`,
-      auth,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
     );
     return res.data;
   } catch (error) {
@@ -181,7 +220,39 @@ export const blockFollower = async (
   try {
     const res = await api.post<UserFollowingInfo | ErrorMsg>(
       `${USER_API_URL}/${username}/followers/${followerUsername}/block`,
-      auth,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const unblockFollower = async (
+  auth: UserAuth,
+  username: string,
+  followerUsername: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/followers/${followerUsername}/unblock`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
     );
     return res.data;
   } catch (error) {
