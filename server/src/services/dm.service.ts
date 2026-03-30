@@ -154,3 +154,37 @@ export async function addMessageToDM(
     return message;
   });
 }
+
+/**
+ * Remove a user from a DM conversation. The conversation stays
+ * for remaining participants.
+ *
+ * @param conversationId - The conversation to leave
+ * @param user - The authenticated user leaving
+ * @returns the updated conversation info, or null if the user was the last participant
+ * @throws if the conversation doesn't exist or user isn't a participant
+ */
+export async function leaveDM(
+  conversationId: string,
+  user: UserWithId,
+): Promise<DMConversationInfo | null> {
+  return withDMLock(conversationId, async () => {
+    const record = await DMRepo.find(conversationId);
+    if (!record) {
+      throw new Error(`user ${user.username} tried to leave invalid conversation`);
+    }
+    if (!record.participants.includes(user.userId)) {
+      throw new Error(`user ${user.username} tried to leave conversation they're not in`);
+    }
+    const remaining = record.participants.filter((id) => id !== user.userId);
+    if (remaining.length === 0) {
+      await DMRepo.delete(conversationId);
+      return null;
+    }
+    await DMRepo.set(conversationId, {
+      ...record,
+      participants: remaining,
+    });
+    return populateDMConversationInfo(conversationId);
+  });
+}

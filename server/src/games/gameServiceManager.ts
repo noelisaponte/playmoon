@@ -53,13 +53,29 @@ export interface GameServicer {
     done: boolean;
     moveDescription: string;
   };
+
+  /**
+   * If a game supports bots, generates a move for a bot player given the current game state.
+   * The game will call this function when it's a bot's turn, and use the resulting move to update the game state.
+   * @param state the state of the game
+   * @param playerIndex the current player index of the bot (the bot may need to know this to make decisions or generate a valid move)
+   * @returns the move generated for the bot
+   */
+  botMove: (state: any, playerIndex: number) => unknown;
 }
 
 export class GameService<State, View> implements GameServicer {
   private _logic: GameLogic<State, View>;
+  private _botLogic?: (state: State, playerIndex: number) => unknown;
 
-  constructor(logic: GameLogic<State, View>) {
+  constructor(
+    logic: GameLogic<State, View>,
+    botLogic?: (state: State, playerIndex: number) => unknown,
+  ) {
     this._logic = logic;
+    if (botLogic) {
+      this._botLogic = botLogic;
+    }
   }
 
   get minPlayers() {
@@ -103,5 +119,10 @@ export class GameService<State, View> implements GameServicer {
   view(state: any, playerIndex: number) {
     if (!state) throw new Error("Game state does not exist");
     return this._view(state, playerIndex);
+  }
+
+  botMove(state: State, playerIndex: number) {
+    if (!this._botLogic) throw new Error("This game does not support bots");
+    return this._botLogic(state, playerIndex);
   }
 }

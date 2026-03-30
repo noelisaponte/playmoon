@@ -8,14 +8,12 @@ import {
   zUnoMove,
 } from "@gamenite/shared";
 import { type GameLogic } from "./gameLogic.ts";
+import { makeMove } from "../services/unoAI.service.ts";
 
 /**
  * Shuffles the full Uno deck randomly before dealing cards and starting the game.
  * @returns - sorted Uno deck
  */
-// function shuffleDeck(): UnoCard[] {
-//   return UNO_DECK.sort(() => Math.random() - 0.5);
-// }
 function shuffleDeck(): UnoCard[] {
   const deck = [...UNO_DECK];
 
@@ -25,6 +23,19 @@ function shuffleDeck(): UnoCard[] {
   }
 
   return deck;
+}
+
+/**
+ * Shuffles the given discard pile for when the draw pile runs out of cards
+ * @param pile - discard pile
+ * @returns - new shuffled draw pile
+ */
+function shuffleDiscardPile(pile: UnoCard[]): UnoCard[] {
+  for (let i = pile.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pile[i], pile[j]] = [pile[j], pile[i]];
+  }
+  return pile;
 }
 
 /**
@@ -75,7 +86,7 @@ function cardDescription(playedCard: UnoCard): string {
 }
 
 export const unoLogic: GameLogic<UnoState, UnoView> = {
-  minPlayers: 1,
+  minPlayers: 4,
   maxPlayers: 4,
   start: (numPlayers) => {
     const shuffledDeck = shuffleDeck();
@@ -90,7 +101,7 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
       ],
       discardPile: [firstNonActionCard[0]],
       playerHands: startingPlayerHands,
-      nextPlayer: 1,
+      nextPlayer: 0,
       direction: "cw",
       color: firstNonActionCard[0].color!,
       number: firstNonActionCard[0].number!,
@@ -105,16 +116,37 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
     if (idxOfPlayedCard >= state.playerHands[playerIndex].length) return null;
     if (idxOfPlayedCard < -1) return null;
 
-    // Current player is drawing a new card
     const newPlayerHands = { ...state.playerHands };
+    const numPlayers = Object.keys(state.playerHands).length;
+    let assumedNextPlayer = (playerIndex + 1) % numPlayers;
+    let actualNextPlayer = assumedNextPlayer;
+    let currentDirection = state.direction;
+    if (currentDirection === "ccw") {
+      assumedNextPlayer = (playerIndex - 1 + numPlayers) % numPlayers;
+      actualNextPlayer = assumedNextPlayer;
+    }
 
+    // Current player is drawing a new card
     if (idxOfPlayedCard === -1) {
       newPlayerHands[playerIndex] = [...state.drawPile.slice(0, 1), ...newPlayerHands[playerIndex]];
+      // if there is only one card in the draw pile when the turn started (player draws the last card)
+      if (state.drawPile.length === 1) {
+        const newDrawPile = shuffleDiscardPile(state.discardPile.slice(1));
+        return {
+          drawPile: newDrawPile,
+          discardPile: [...state.discardPile.slice(0, 1)],
+          playerHands: newPlayerHands,
+          nextPlayer: actualNextPlayer,
+          direction: state.direction,
+          color: state.color,
+          number: state.number,
+        };
+      }
       return {
         drawPile: state.drawPile.slice(1),
         discardPile: state.discardPile,
         playerHands: newPlayerHands,
-        nextPlayer: state.nextPlayer,
+        nextPlayer: actualNextPlayer,
         direction: state.direction,
         color: state.color,
         number: state.number,
@@ -125,17 +157,9 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
     const playedCard = state.playerHands[playerIndex][idxOfPlayedCard];
     let currentColor = state.color;
     let currentNumber = state.number;
-    let currentDirection = state.direction;
     const chosenColor = move.data[1];
 
     let numCardsDrawn = 0;
-    const numPlayers = Object.keys(state.playerHands).length;
-    let assumedNextPlayer = (playerIndex + 1) % numPlayers;
-    let actualNextPlayer = assumedNextPlayer;
-    if (currentDirection === "ccw") {
-      assumedNextPlayer = (playerIndex - 1 + numPlayers) % numPlayers;
-      actualNextPlayer = assumedNextPlayer;
-    }
 
     switch (playedCard.type) {
       case "normal":
@@ -250,4 +274,4 @@ export const unoLogic: GameLogic<UnoState, UnoView> = {
   },
 };
 
-export const unoGameService = new GameService<UnoState, UnoView>(unoLogic);
+export const unoGameService = new GameService<UnoState, UnoView>(unoLogic, makeMove);

@@ -2,6 +2,7 @@ import { scryptSync } from "node:crypto";
 import { AuthRepo, UserRepo } from "../repository.ts";
 import type { UserWithId } from "../types.ts";
 import type { TokenPair, UserAuth } from "@gamenite/shared";
+import { isBotId } from "./user.service.ts";
 
 /**
  * Retrieves a single user from the database.
@@ -10,6 +11,9 @@ import type { TokenPair, UserAuth } from "@gamenite/shared";
  * @returns the found user object (without the password) or null
  */
 export async function getUserByUsername(username: string): Promise<UserWithId | null> {
+  if (isBotId(username)) {
+    return { username, userId: username };
+  }
   const auth = await AuthRepo.find(username);
   if (!auth) return null;
   return Promise.resolve({ userId: auth.userId, username });

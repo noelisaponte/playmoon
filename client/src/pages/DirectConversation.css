@@ -156,6 +156,17 @@
   font-size: 14px;
 }
 
+.dm-leave-btn {
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: #6b7280;
+  cursor: pointer;
+  margin-left: auto;
+}
+
 .dm-message-sender {
   font-size: 11px;
   color: #6b7280;

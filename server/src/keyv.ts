@@ -60,6 +60,12 @@ export interface Repo<Value> {
    * @returns
    */
   clear: () => Promise<void>;
+  /**
+   * Remove a key-value pair from storage
+   * @param key
+   * @returns true if the key existed and was deleted
+   */
+  delete: (key: Key) => Promise<boolean>;
 }
 
 /** Singleton initializer for databases */
@@ -154,11 +160,14 @@ export function createRepo<T = unknown>(repoName: string): Repo<T> {
       if (value === undefined) return null;
       return value;
     },
-
     clear: async () => {
       if (_store !== null) {
         await _store.clear();
       }
+    },
+    delete: async (key) => {
+      const store = getStore();
+      return store.delete(key);
     },
   };
 }

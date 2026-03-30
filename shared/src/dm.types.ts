@@ -53,13 +53,6 @@ export interface DMSendMessagePayload {
   text: string;
 }
 /**
- * Payload for marking all messages in a conversation as read.
- * - `conversationId`: the conversation to mark as read
- */
-export interface DMMarkReadPayload {
-  conversationId: string;
-}
-/**
  * Server-to-client payload when a new message is sent in a conversation.
  * - `conversationId`: the conversation the message belongs to
  * - `message`: the full message object

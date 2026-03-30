@@ -8,7 +8,6 @@ import {
 import {
   type DMAddParticipantPayload,
   type DMConversationInfo,
-  type DMMarkReadPayload,
   type DMNewMessagePayload,
   type DMSendMessagePayload,
 } from "./dm.types.ts";
@@ -33,8 +32,8 @@ export interface ClientToServerEvents {
   dmClose: (payload: WithAuth<string>) => void;
   dmAddParticipant: (payload: WithAuth<DMAddParticipantPayload>) => void;
   dmSendMessage: (payload: WithAuth<DMSendMessagePayload>) => void;
-  dmMarkRead: (payload: WithAuth<DMMarkReadPayload>) => void;
   dmList: (payload: WithAuth<void>) => void;
+  dmLeaveDM: (payload: WithAuth<string>) => void;
 }
 
 /**
@@ -54,4 +53,10 @@ export interface ServerToClientEvents {
   dmParticipantAdded: (payload: DMConversationInfo) => void;
   dmListResult: (payload: DMConversationInfo[]) => void;
   dmListUpdated: (payload: DMConversationInfo[]) => void;
+  dmLeft: (payload: { conversationId: string }) => void;
+  dmParticipantLeft: (payload: {
+    conversationId: string;
+    username: string;
+    conversation: DMConversationInfo;
+  }) => void;
 }
