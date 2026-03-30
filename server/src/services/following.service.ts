@@ -188,9 +188,6 @@ export async function removeFollower(
   const { user: owner, target: follower } = await getUserPair(username, followerUsername);
   const ownerInfo = await getFollowingRecord(owner.userId);
   const followerInfo = await getFollowingRecord(follower.userId);
-  if (!ownerInfo.followers.includes(follower.userId)) {
-    throw new Error("you have to have a follower first to remove them");
-  }
   ownerInfo.followers = removeId(ownerInfo.followers, follower.userId);
   followerInfo.following = removeId(followerInfo.following, owner.userId);
   await saveFollowingRecord(owner.userId, ownerInfo);
