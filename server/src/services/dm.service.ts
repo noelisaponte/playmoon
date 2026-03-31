@@ -5,6 +5,7 @@ import { populateSafeUserInfo } from "./user.service.ts";
 import type { UserWithId } from "../types.ts";
 import type { RecordId } from "../models.ts";
 import { DMRepo } from "../repository.ts";
+import { isFriend } from "./following.service.ts";
 
 const dmLocks = new Map<string, Promise<unknown>>();
 async function withDMLock<T>(convId: string, fn: () => Promise<T>): Promise<T> {
@@ -89,11 +90,15 @@ export async function addParticipantToDM(
     if (record.participants.some((p) => p.userId === newParticipantId)) {
       throw new Error(`user ${user.username} tried to add someone already in the conversation`);
     }
-
+    const areFriends = await isFriend(user.username, 
+      (await populateSafeUserInfo(newParticipantId)).username,
+    );
+    const status = areFriends ? "accepted" : "pending";
     await DMRepo.set(conversationId, {
       ...record,
-      participants: [...record.participants, { userId: newParticipantId, status: "pending" },],
+      participants: [...record.participants, { userId: newParticipantId, status },],
     });
+    
 
     return populateDMConversationInfo(conversationId);
   });
