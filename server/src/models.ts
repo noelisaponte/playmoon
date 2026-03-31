@@ -143,7 +143,7 @@ export interface DMConversationRecord {
 /**
  * Represents the participant for a DM
  *  - 'userId' the user who is the participant
- *  - 'status' a flag that says whether or not a user has 
+ *  - 'status' a flag that says whether or not a user has
  * accepted a dm request or not
  */
 export interface DMParticipant {

@@ -25,7 +25,10 @@ async function withDMLock<T>(convId: string, fn: () => Promise<T>): Promise<T> {
  * Expand a stored DM conversation into client-facing info
  * If the user hasn't accpeted, they don't get messages
  */
-async function populateDMConversationInfo(conversationId: RecordId, requestingUserId?: string,): Promise<DMConversationInfo> {
+async function populateDMConversationInfo(
+  conversationId: RecordId,
+  requestingUserId?: string,
+): Promise<DMConversationInfo> {
   const record = await DMRepo.get(conversationId);
   const participants: DMParticipantInfo[] = await Promise.all(
     record.participants.map(async (p) => ({
@@ -34,11 +37,9 @@ async function populateDMConversationInfo(conversationId: RecordId, requestingUs
     })),
   );
   const isPending = requestingUserId
-    ? record.participants.some(
-        (p) => p.userId === requestingUserId && p.status === "pending",
-      )
+    ? record.participants.some((p) => p.userId === requestingUserId && p.status === "pending")
     : false;
-    const messages = isPending ? [] : await getMessagesById(record.messages);
+  const messages = isPending ? [] : await getMessagesById(record.messages);
 
   return {
     conversationId,
@@ -83,22 +84,22 @@ export async function addParticipantToDM(
     if (!record) {
       throw new Error(`user ${user.username} tried to add to invalid conversation`);
     }
-    const participant = record. participants.find((p) => p.userId === user.userId);
+    const participant = record.participants.find((p) => p.userId === user.userId);
     if (!participant || participant.status !== "accepted") {
       throw new Error(`user ${user.username} tried to add to conversation they haven't accepted`);
     }
     if (record.participants.some((p) => p.userId === newParticipantId)) {
       throw new Error(`user ${user.username} tried to add someone already in the conversation`);
     }
-    const areFriends = await isFriend(user.username, 
+    const areFriends = await isFriend(
+      user.username,
       (await populateSafeUserInfo(newParticipantId)).username,
     );
     const status = areFriends ? "accepted" : "pending";
     await DMRepo.set(conversationId, {
       ...record,
-      participants: [...record.participants, { userId: newParticipantId, status },],
+      participants: [...record.participants, { userId: newParticipantId, status }],
     });
-    
 
     return populateDMConversationInfo(conversationId);
   });
@@ -163,7 +164,9 @@ export async function addMessageToDM(
       throw new Error(`user ${user.username} sent to conversation they're not in`);
     }
     if (participant.status !== "accepted") {
-      throw new Error(`user ${user.username} tried to send in a conversation they haven't accepted`);
+      throw new Error(
+        `user ${user.username} tried to send in a conversation they haven't accepted`,
+      );
     }
 
     const now = new Date();
@@ -258,10 +261,7 @@ export async function acceptDM(
  * @param conversationId - The conversation to decline
  * @param user - The authenticated user declining
  */
-export async function declineDM(
-  conversationId: string,
-  user: UserWithId,
-): Promise<void> {
+export async function declineDM(conversationId: string, user: UserWithId): Promise<void> {
   return withDMLock(conversationId, async () => {
     const record = await DMRepo.find(conversationId);
     if (!record) {
@@ -286,4 +286,3 @@ export async function declineDM(
     });
   });
 }
-

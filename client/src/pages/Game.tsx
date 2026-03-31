@@ -30,7 +30,7 @@ export default function Game() {
   return (
     game && (
       <>
-      <ShareGameButton gameId={game.gameId} />
+        <ShareGameButton gameId={game.gameId} />
         <div className="gameContainer">
           <GamePanel {...game} />
           <ChatPanel chatId={game.chat} />

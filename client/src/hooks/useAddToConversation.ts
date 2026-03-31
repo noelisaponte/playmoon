@@ -112,7 +112,7 @@ export default function useAddToConversation() {
     });
   }
 
-    /**
+  /**
    * Accept a pending DM conversation.
    * Resolves with the full conversation (including messages) once accepted.
    */

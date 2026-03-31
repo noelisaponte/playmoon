@@ -13,7 +13,9 @@ export default function DirectConversation() {
   const [input, setInput] = useState("");
   const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId ?? "");
   const { leaveConversation } = useAddToConversation();
-  const otherParticipants = conversation?.participants.filter((p) => p.user.username !== user.username);
+  const otherParticipants = conversation?.participants.filter(
+    (p) => p.user.username !== user.username,
+  );
   const headerTitle = otherParticipants?.map((p) => p.user.username).join(", ") ?? "Conversation";
 
   useEffect(() => {

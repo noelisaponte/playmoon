@@ -56,10 +56,7 @@ export default function ShareGameButton({ gameId }: ShareGameButtonProps) {
         <span>No friends yet. Follow someone and have them follow you back!</span>
       ) : (
         <>
-          <select
-            value={selectedFriend}
-            onChange={(e) => setSelectedFriend(e.target.value)}
-          >
+          <select value={selectedFriend} onChange={(e) => setSelectedFriend(e.target.value)}>
             <option value="">Pick a friend</option>
             {friends.map((friend) => (
               <option key={friend.username} value={friend.username}>
@@ -67,10 +64,7 @@ export default function ShareGameButton({ gameId }: ShareGameButtonProps) {
               </option>
             ))}
           </select>
-          <button
-            onClick={handleSend}
-            disabled={!selectedFriend || sending}
-          >
+          <button onClick={handleSend} disabled={!selectedFriend || sending}>
             {sending ? "Sending..." : "Send"}
           </button>
         </>

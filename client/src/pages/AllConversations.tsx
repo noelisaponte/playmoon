@@ -11,17 +11,15 @@ export default function DMList() {
   const navigate = useNavigate();
   const { user } = useLoginContext();
 
-  const pending = conversations?.filter((convo) =>
-    convo.participants.some(
-      (p) => p.user.username === user.username && p.status === "pending",
-    ),
-  ) ?? [];
+  const pending =
+    conversations?.filter((convo) =>
+      convo.participants.some((p) => p.user.username === user.username && p.status === "pending"),
+    ) ?? [];
 
-  const accepted = conversations?.filter((convo) =>
-    convo.participants.some(
-      (p) => p.user.username === user.username && p.status === "accepted",
-    ),
-  ) ?? [];
+  const accepted =
+    conversations?.filter((convo) =>
+      convo.participants.some((p) => p.user.username === user.username && p.status === "accepted"),
+    ) ?? [];
 
   function handleDelete(conversationId: string) {
     leaveConversation(conversationId);
