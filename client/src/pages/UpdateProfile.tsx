@@ -1,19 +1,20 @@
-// import { useState, useEffect } from "react";
 import { useState } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
-// import type { UserFollowingInfo } from "@gamenite/shared";
-// import { getUserSocialInfo } from "../services/userService";
 import { useNavigate } from "react-router-dom";
+//import useAuth from "../hooks/useAuth";
+//import { getUserById, updateUser } from "../services/userService";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
+  //const userAuth = useAuth();
   const timeSince = useTimeSince();
   const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
+  //const [showAchievements, setShowAchievements] = useState(false);
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
@@ -25,6 +26,35 @@ export default function UpdateProfile() {
           <li>Account created {timeSince(user.createdAt)}</li>
         </ul>
       </div>
+      {/* <hr />
+      <div className="spacedSection">
+        <h3>Achievements</h3>
+        <button
+          onClick={async (e) => {
+            e.preventDefault();
+
+            const userInfo = await getUserById(userAuth, userAuth.username);
+            if ("error" in userInfo) {
+              return 0;
+            }
+            if (userInfo.showAchievements) {
+              return 1;
+            } // display users achievements
+          }}
+        />
+        <div className="labeled-section">
+          <input
+            type="checkbox"
+            id="showAchievementsToggle"
+            checked={showAchievements}
+            onChange={async () => {
+              setShowAchievements((prevShowAchievements) => !prevShowAchievements);
+              await updateUser(userAuth, { showAchievements: showAchievements });
+            }}
+          />
+          <label htmlFor="showAchievementsToggle">Show Achievements</label>
+        </div>
+      </div> */}
       <hr />
       <div className="spacedSection">
         <h3>Display name</h3>

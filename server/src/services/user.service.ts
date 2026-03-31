@@ -18,18 +18,21 @@ export const botUsers: Record<BotId, SafeUserInfo> = {
     display: "Bot Blippy",
     createdAt: new Date(0),
     achievements: [],
+    showAchievements: false,
   },
   botWonky: {
     username: "botWonky",
     display: "Bot Wonky",
     createdAt: new Date(0),
     achievements: [],
+    showAchievements: false,
   },
   botBloopy: {
     username: "botBloopy",
     display: "Bot Bloopy",
     createdAt: new Date(0),
     achievements: [],
+    showAchievements: false,
   },
 };
 
@@ -53,6 +56,7 @@ export async function populateSafeUserInfo(userId: string): Promise<SafeUserInfo
     display: record.display,
     createdAt: new Date(record.createdAt),
     achievements: record.achievements,
+    showAchievements: record.showAchievements,
   });
 }
 
@@ -67,6 +71,7 @@ export async function createUser(
   password: string,
   createdAt: Date,
   achievements: AchievementInfo[] = [],
+  showAchievements: false,
 ): Promise<SafeUserAuth | { error: string }> {
   if ((await getUserByUsername(username)) !== null) {
     return { error: "User already exists" };
@@ -79,6 +84,7 @@ export async function createUser(
     createdAt: createdAt.toISOString(),
     display: username,
     achievements,
+    showAchievements,
     loginRequestTimestamps: [],
   });
   await updateAuth(username, password, id);
@@ -88,6 +94,7 @@ export async function createUser(
     createdAt,
     display: username,
     achievements,
+    showAchievements,
     ...tokens,
   });
 }
@@ -121,13 +128,14 @@ export async function getUsersByUsername(usernames: string[]): Promise<SafeUserI
  */
 export async function updateUser(
   username: string,
-  { display, password }: UserUpdateRequest,
+  { display, password, showAchievements }: UserUpdateRequest,
 ): Promise<SafeUserInfo> {
   const user = await getUserByUsername(username);
   if (!user) throw new Error(`No user ${username}`);
   if (password !== undefined) await updateAuth(username, password, user.userId);
   const newUser = await UserRepo.get(user.userId);
   if (display !== undefined) newUser.display = display;
+  if (showAchievements !== undefined) newUser.showAchievements = showAchievements;
   await UserRepo.set(user.userId, newUser);
   return populateSafeUserInfo(user.userId);
 }

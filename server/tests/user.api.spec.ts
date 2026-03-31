@@ -7,9 +7,14 @@ import "./setup.ts";
 
 let response: Response;
 const auth1 = { username: "user1", password: "pwd1111" };
-const user1 = { username: "user1", display: "Yāo", achievements: [] };
+const user1 = { username: "user1", display: "Yāo", achievements: [], showAchievements: false };
 const auth2 = { username: "user2", password: "pwd2222" };
-const user2 = { username: "user2", display: "Sénior Dos", achievements: [] };
+const user2 = {
+  username: "user2",
+  display: "Sénior Dos",
+  achievements: [],
+  showAchievements: false,
+};
 
 let auth1Tokens: { accessToken: string; refreshToken: string };
 let auth2Tokens: { accessToken: string; refreshToken: string };
@@ -37,6 +42,7 @@ describe("GET /api/user/:id", () => {
       ...user1,
       createdAt: expect.anything(),
       achievements: [],
+      showAchievements: false,
     });
 
     response = await supertest(app)
@@ -79,6 +85,7 @@ describe("POST /api/user/login", () => {
     expect(response.body).toStrictEqual({
       ...user1,
       achievements: [],
+      showAchievements: false,
       createdAt: expect.anything(),
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
@@ -228,6 +235,32 @@ describe("POST/api/user/:username", () => {
       createdAt: expect.anything(),
     });
 
+    // Show achievements
+    response = await supertest(app)
+      .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ auth: auth1, payload: { showAchievements: true } });
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({
+      ...user1,
+      showAchievements: true,
+      display: "New User 1 Display",
+      createdAt: expect.anything(),
+    });
+
+    // We have changed the decision to show achievements, which should be reflected
+    response = await supertest(app)
+      .post("/api/user/user1")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ auth: auth1, payload: { showAchievements: true } });
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({
+      ...user1,
+      showAchievements: true,
+      display: "New User 1 Display",
+      createdAt: expect.anything(),
+    });
+
     // Change the password
     response = await supertest(app)
       .post("/api/user/user1")
@@ -237,6 +270,7 @@ describe("POST/api/user/:username", () => {
     expect(response.body).toStrictEqual({
       ...user1,
       display: "New User 1 Display",
+      showAchievements: true,
       createdAt: expect.anything(),
     });
 
@@ -259,6 +293,7 @@ describe("POST/api/user/:username", () => {
     expect(response.body).toStrictEqual({
       ...user1,
       display: "Newer User 1 Display",
+      showAchievements: true,
       createdAt: expect.anything(),
     });
   });
@@ -276,6 +311,7 @@ describe("POST /api/user/signup", () => {
       username,
       display: username,
       achievements: [],
+      showAchievements: false,
       createdAt: expect.anything(),
       accessToken: expect.any(String),
       refreshToken: expect.any(String),

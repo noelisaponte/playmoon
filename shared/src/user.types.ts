@@ -7,13 +7,15 @@ import type { AchievementInfo } from "./achievement.types.ts";
  * - `username`: unique username of the user
  * - `display`: A display name
  * - `createdAt`: when this when the user registered.
- *  - 'achievements': how many achievements this user has
+ * - 'achievements': how many achievements this user has
+ * - 'showAchievements' : user wants to show achievements (or not)
  */
 export interface SafeUserInfo {
   username: string;
   display: string;
   createdAt: Date;
   achievements: AchievementInfo[];
+  showAchievements: boolean;
 }
 
 /**
@@ -53,6 +55,7 @@ export type UserUpdateRequest = z.infer<typeof zUserUpdateRequest>;
 export const zUserUpdateRequest = z.object({
   password: z.string().optional(),
   display: z.string().optional(),
+  showAchievements: z.boolean().optional(),
 });
 
 /**
