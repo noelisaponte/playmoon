@@ -9,33 +9,33 @@ interface DMListProps {
 export default function DMSummaryView({ conversation }: DMListProps) {
   const { user } = useLoginContext();
   const navigate = useNavigate();
-  const otherUsersList = conversation.participants.filter((p) => p.username !== user.username);
+  const otherUsersList = conversation.participants.filter((p) => p.user.username !== user.username);
   let displayName = "";
   switch (otherUsersList.length) {
     case 0:
       displayName = "Unknown";
       break;
     case 1:
-      displayName = otherUsersList[0].username;
+      displayName = otherUsersList[0].user.username;
       break;
     case 2:
-      displayName = otherUsersList[0].username + ", " + otherUsersList[1].username;
+      displayName = otherUsersList[0].user.username + ", " + otherUsersList[1].user.username;
       break;
     case 3:
       displayName =
-        otherUsersList[0].username +
+        otherUsersList[0].user.username +
         ", " +
-        otherUsersList[1].username +
+        otherUsersList[1].user.username +
         ", " +
-        otherUsersList[2].username;
+        otherUsersList[2].user.username;
       break;
     default:
       displayName =
-        otherUsersList[0].username +
+        otherUsersList[0].user.username +
         ", " +
-        otherUsersList[1].username +
+        otherUsersList[1].user.username +
         ", " +
-        otherUsersList[2].username +
+        otherUsersList[2].user.username +
         ", ...";
   }
   function handleClick() {

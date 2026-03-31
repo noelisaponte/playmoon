@@ -11,7 +11,11 @@ import {
   unoWin,
   unoLose,
 } from "@gamenite/shared/src/achievement.types.ts";
-
+/**
+ * Helper to find four of the same color card
+ * @param hand the hand of the user
+ * @returns boolean if the user has 4 of the same color or not
+ */
 function hasFourSameColor(hand: UnoCard[]): boolean {
   const colorCounts: Record<string, number> = {};
   for (const card of hand) {
@@ -22,7 +26,11 @@ function hasFourSameColor(hand: UnoCard[]): boolean {
   }
   return false;
 }
-
+/**
+ * Helper to check if the user has four draw fours
+ * @param hand the current hand of the user
+ * @returns boolean if the user has 4 draw fours
+ */
 function hasFourDrawFours(hand: UnoCard[]): boolean {
   let cardCounts: number = 0;
   for (const card of hand) {
@@ -32,7 +40,9 @@ function hasFourDrawFours(hand: UnoCard[]): boolean {
   }
   return cardCounts === 4;
 }
-
+/**
+ * AchievementHandler to contain the state as well as the move to determine who gets achievements or not
+ */
 export const unoAchievementHandler: GameAchievementHandler = {
   obtainedAchievements(
     state: unknown,

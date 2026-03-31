@@ -1,4 +1,5 @@
 import type { SafeUserInfo } from "@gamenite/shared";
+import type { DMParticipantInfo } from "@gamenite/shared/src/dm.types.ts";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
 import {
@@ -140,10 +141,10 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     });
   }
 
-  function convoDisplayName(convo: { participants: SafeUserInfo[] }): string {
-    const others = convo.participants.filter((p) => p.username !== user.username);
+  function convoDisplayName(convo: { participants: DMParticipantInfo[] }): string {
+    const others = convo.participants.filter((p) => p.user.username !== user.username);
     if (others.length === 0) return "Just you";
-    return others.map((p) => p.username).join(", ");
+    return others.map((p) => p.user.username).join(", ");
   }
 
   switch (componentState.type) {

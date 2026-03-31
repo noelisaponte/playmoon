@@ -135,10 +135,20 @@ export interface UserRecord {
  *  - `lastMessageAt`: when the last message was sent
  */
 export interface DMConversationRecord {
-  participants: RecordId[];
+  participants: DMParticipant[];
   messages: RecordId[];
   createdAt: DateISO;
   lastMessageAt: DateISO;
+}
+/**
+ * Represents the participant for a DM
+ *  - 'userId' the user who is the participant
+ *  - 'status' a flag that says whether or not a user has
+ * accepted a dm request or not
+ */
+export interface DMParticipant {
+  userId: RecordId;
+  status: "pending" | "accepted";
 }
 
 /**

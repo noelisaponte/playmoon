@@ -12,7 +12,7 @@ import { type MessageInfo } from "./message.types.ts";
 export interface DatabaseDMConversation {
   conversationId: string;
   messages: string[];
-  participants: string[];
+  participants: { userId: string; status: "pending" | "accepted" }[];
   createdAt: Date;
   lastMessageAt: Date;
 }
@@ -29,10 +29,22 @@ export interface DatabaseDMConversation {
 export interface DMConversationInfo {
   conversationId: string;
   messages: MessageInfo[];
-  participants: SafeUserInfo[];
+  participants: DMParticipantInfo[];
   createdAt: Date;
   lastMessageAt: Date;
 }
+
+/**
+ * Represents a participant in a DM conversation with their acceptance status.
+ * - `user`: the participant's user info
+ * - `status`: "accepted" if they've accepted the conversation,
+ * "pending" if they haven't responded yet
+ */
+export interface DMParticipantInfo {
+  user: SafeUserInfo;
+  status: "pending" | "accepted";
+}
+
 /**
  * Payload for opening an existing conversation or finding/creating
  * one with a target user.
