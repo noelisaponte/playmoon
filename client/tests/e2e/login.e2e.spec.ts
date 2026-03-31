@@ -10,7 +10,6 @@ test.describe("The login page", () => {
   test("should appear via redirect from /login in existing-user mode", async ({ page }) => {
     await page.goto("/");
     await page.waitForURL("/login");
-
     await expect(page.getByRole("button", { name: "Log In" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign Up" })).not.toBeVisible();
     await expect(page.getByRole("button", { name: "Create New Account" })).toBeVisible();

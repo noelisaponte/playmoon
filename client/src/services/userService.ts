@@ -6,6 +6,7 @@ import type {
   SafeUserInfo,
   UserAuth,
   UserUpdateRequest,
+  UserFollowingInfo,
 } from "@gamenite/shared";
 
 const USER_API_URL = `/api/user`;
@@ -98,6 +99,158 @@ export const logoutUser = async (auth: UserAuth): APIResponse<{ success: boolean
           // this is given by axios, so we cannot enforce the eslint rules for that package
           // eslint-disable-next-line @typescript-eslint/naming-convention
           Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const getUserSocialInfo = async (username: string): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.get<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/following`,
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const getUserSocialInfoForViewer = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/following`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const followUser = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/follow`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const unfollowUser = async (
+  auth: UserAuth,
+  username: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/unfollow`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const removeFollower = async (
+  auth: UserAuth,
+  username: string,
+  followerUsername: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/followers/${followerUsername}/remove`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const blockFollower = async (
+  auth: UserAuth,
+  username: string,
+  followerUsername: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/followers/${followerUsername}/block`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+export const unblockFollower = async (
+  auth: UserAuth,
+  username: string,
+  followerUsername: string,
+): APIResponse<UserFollowingInfo> => {
+  try {
+    const res = await api.post<UserFollowingInfo | ErrorMsg>(
+      `${USER_API_URL}/${username}/followers/${followerUsername}/unblock`,
+      {
+        username: auth.username,
+        password: auth.password,
+      },
+      {
+        headers: {
+          authorization: "Bearer " + auth.accessToken,
         },
       },
     );

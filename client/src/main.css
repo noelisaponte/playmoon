@@ -10,6 +10,7 @@
 /** Buttons **/
 button {
   cursor: pointer;
+  margin: 2%;
 }
 
 button.widefill {
@@ -58,6 +59,20 @@ button.secondary:hover {
 }
 
 button.secondary:disabled {
+  background-color: oklch(0.75 0 0);
+  color: oklch(0.9 0 0);
+}
+
+button.danger {
+  color: #fff;
+  background-color: oklch(0.62 0.2 25);
+}
+
+button.danger:hover {
+  background-color: oklch(0.52 0.2 25);
+}
+
+button.danger:disabled {
   background-color: oklch(0.75 0 0);
   color: oklch(0.9 0 0);
 }

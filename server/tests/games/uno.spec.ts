@@ -40,7 +40,7 @@ const drawEx1: UnoState = {
     0: [red1],
     1: [red0, red1],
   },
-  nextPlayer: 1,
+  nextPlayer: 0,
   direction: "cw",
   color: "red",
   number: 0,
@@ -347,12 +347,25 @@ const winView: UnoView = {
   winner: 0,
 };
 
+const drawLastCardEx: UnoState = {
+  drawPile: [red0],
+  discardPile: UNO_DECK,
+  playerHands: {
+    0: [red1],
+    1: [red1],
+  },
+  nextPlayer: 1,
+  direction: "cw",
+  color: "red",
+  number: 0,
+};
+
 describe(`Uno's start() logic`, () => {
   it("Should always start a game with the provided number of players", () => {
     expect(Object.keys(unoLogic.start(2).playerHands).length).toStrictEqual(2);
   });
   it("Should always start a game with the correct first player", () => {
-    expect(unoLogic.start(2).nextPlayer).toStrictEqual(1);
+    expect(unoLogic.start(2).nextPlayer).toStrictEqual(0);
   });
   it("Should always start a game with right amount of cards in the discard and draw piles", () => {
     expect(unoLogic.start(2).drawPile.length).toStrictEqual(93);
@@ -396,8 +409,22 @@ describe(`Uno's update() logic`, () => {
     expect(unoLogic.update(ex16, [0], 1)?.direction).toStrictEqual("cw"); // ccw -> cw reverse
     expect(unoLogic.update(ex18, [0], 1)).toStrictEqual(ex19);
   });
-  it("Should allow the current player to draw a card if they cannot make a play", () => {
+  it("Should allow the current player to draw a card", () => {
     expect(unoLogic.update(ex1, [-1], 1)).toStrictEqual(drawEx1);
+  });
+  it("Should allow the current player to draw last card in draw pile", () => {
+    const newState = unoLogic.update(drawLastCardEx, [-1], 1);
+
+    if (newState) {
+      expect(newState.drawPile.length).toStrictEqual(107);
+      expect(newState.discardPile.length).toStrictEqual(1);
+      expect(newState.playerHands[0].length).toStrictEqual(1);
+      expect(newState.playerHands[1].length).toStrictEqual(2);
+      expect(newState.nextPlayer).toStrictEqual(0);
+      expect(newState.color).toStrictEqual("red");
+      expect(newState.direction).toStrictEqual("cw");
+      expect(newState.number).toStrictEqual(0);
+    }
   });
 });
 
@@ -443,5 +470,8 @@ describe(`Uno's describeMove() logic`, () => {
   });
   it("Should describe a card correctly while the game hasn't been won", () => {
     expect(unoLogic.describeMove(ex14, ex15, [0], 0)).toEqual(` Player 1 played a wild +4 card `);
+  });
+  it("Should describe when a player draws a card", () => {
+    expect(unoLogic.describeMove(ex1, drawEx1, [-1], 1)).toEqual(` Player 2 drew a card `);
   });
 });

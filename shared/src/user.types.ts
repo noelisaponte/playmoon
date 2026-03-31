@@ -16,6 +16,29 @@ export interface SafeUserInfo {
   achievements: AchievementInfo[];
 }
 
+/**
+ * Relationship between the viewer and a profile owner
+ */
+export interface FollowState {
+  isSelf: boolean;
+  isFollowing: boolean;
+  followsYou: boolean;
+  isBlocked: boolean;
+  hasBlockedYou: boolean;
+}
+
+/**
+ * Following details shown on a user's profile page
+ */
+export interface UserFollowingInfo {
+  user: SafeUserInfo;
+  followers: SafeUserInfo[];
+  following: SafeUserInfo[];
+  blocked?: SafeUserInfo[];
+  relationship: FollowState;
+  friends?: SafeUserInfo[];
+}
+
 export interface SafeUserAuth extends SafeUserInfo {
   accessToken: string;
   refreshToken: string;
@@ -31,6 +54,12 @@ export const zUserUpdateRequest = z.object({
   password: z.string().optional(),
   display: z.string().optional(),
 });
+
+/**
+ * Used to get following/profile information for a data
+ */
+export type FollowingLookupRequest = z.infer<typeof zFollowingLookupRequest>;
+export const zFollowingLookupRequest = z.object({});
 
 export type TokenPair = z.infer<typeof zTokenPair>;
 export const zTokenPair = z.object({

@@ -53,7 +53,7 @@ export default function GamePanel({
         }
         {
           // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
-          userPlayerIndex >= 0 && !view && players.length >= minPlayers && (
+          userPlayerIndex >= 0 && !view && (players.length >= minPlayers || type === "uno") && (
             <button className="primary narrow" onClick={startGame}>
               Start Game
             </button>
