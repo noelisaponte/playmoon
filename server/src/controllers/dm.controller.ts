@@ -4,9 +4,11 @@ import { z } from "zod";
 import {
   createDM,
   getDMById,
-  addParticipantToDM,
   getDMsForUser,
   addMessageToDM,
+  addParticipantToDM,
+  acceptDM,
+  declineDM,
   leaveDM,
 } from "../services/dm.service.ts";
 import { getUserByUsername, enforceAuth } from "../services/auth.service.ts";
@@ -22,6 +24,7 @@ const zDMAddParticipantPayload = z.object({
   conversationId: z.string(),
   username: z.string(),
 });
+
 /**
  *
  * socket Handle a socket request to create a DM
@@ -99,6 +102,7 @@ export const socketSendMessage: SocketAPI = (socket, io) => async (body) => {
     logSocketError(socket, err);
   }
 };
+
 /**
  * Handles a socket request to add a participant to a DM
  */
@@ -148,6 +152,50 @@ export const socketLeaveDM: SocketAPI = (socket) => async (body) => {
     await leaveDM(conversationId, user);
     await socket.leave(conversationId);
     socket.emit("dmLeft", { conversationId });
+  } catch (err) {
+    logSocketError(socket, err);
+  }
+};
+
+/**
+ * Handle a socket request to accept a pending DM conversation.
+ * Changes the user's status from "pending" to "accepted",
+ * allowing them to see and send messages.
+ */
+export const socketAcceptDM: SocketAPI = (socket, io) => async (body) => {
+  try {
+    const { auth, payload: conversationId } = withAuth(z.string()).parse(body);
+    const user = await enforceAuth(auth);
+
+    const conversation = await acceptDM(conversationId, user);
+
+    // Join the room now that they've accepted
+    await socket.join(conversationId);
+
+    // Send the full conversation (with messages) back to the user
+    socket.emit("dmAccepted", conversation);
+
+    // Notify others that this user accepted
+    socket.to(conversationId).emit("dmParticipantAccepted", {
+      conversationId,
+      username: user.username,
+    });
+  } catch (err) {
+    logSocketError(socket, err);
+  }
+};
+
+/**
+ * Handle a socket request to decline a pending DM conversation.
+ * Removes the user from the conversation entirely.
+ */
+export const socketDeclineDM: SocketAPI = (socket) => async (body) => {
+  try {
+    const { auth, payload: conversationId } = withAuth(z.string()).parse(body);
+    const user = await enforceAuth(auth);
+
+    await declineDM(conversationId, user);
+    socket.emit("dmDeclined", { conversationId });
   } catch (err) {
     logSocketError(socket, err);
   }

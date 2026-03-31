@@ -23,7 +23,7 @@ export default function useAddToConversation() {
 
     const handleList = (payload: DMConversationInfo[]) => {
       const eligible = payload.filter(
-        (convo) => !convo.participants.some((p) => p.username === excludeUsername),
+        (convo) => !convo.participants.some((p) => p.user.username === excludeUsername),
       );
       setConversations(eligible);
       socket.off("dmListResult", handleList);
@@ -111,6 +111,43 @@ export default function useAddToConversation() {
       socket.emit("dmLeaveDM", { auth, payload: conversationId });
     });
   }
+
+    /**
+   * Accept a pending DM conversation.
+   * Resolves with the full conversation (including messages) once accepted.
+   */
+  function acceptConversation(conversationId: string): Promise<DMConversationInfo> {
+    return new Promise((resolve) => {
+      const handleAccepted = (convo: DMConversationInfo) => {
+        if (convo.conversationId === conversationId) {
+          socket.off("dmAccepted", handleAccepted);
+          resolve(convo);
+        }
+      };
+
+      socket.on("dmAccepted", handleAccepted);
+      socket.emit("dmAcceptDM", { auth, payload: conversationId });
+    });
+  }
+
+  /**
+   * Decline a pending DM conversation.
+   * Removes you from the conversation entirely.
+   * Resolves when the server confirms.
+   */
+  function declineConversation(conversationId: string): Promise<void> {
+    return new Promise((resolve) => {
+      const handleDeclined = (payload: { conversationId: string }) => {
+        if (payload.conversationId === conversationId) {
+          socket.off("dmDeclined", handleDeclined);
+          resolve();
+        }
+      };
+
+      socket.on("dmDeclined", handleDeclined);
+      socket.emit("dmDeclineDM", { auth, payload: conversationId });
+    });
+  }
   return {
     conversations,
     fetchConversations,
@@ -118,5 +155,7 @@ export default function useAddToConversation() {
     createAndAdd,
     createConversation,
     leaveConversation,
+    acceptConversation,
+    declineConversation,
   };
 }
