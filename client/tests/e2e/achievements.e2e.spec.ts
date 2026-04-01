@@ -29,7 +29,7 @@ test.describe("Achievements", () => {
     await page1.getByLabel("Password", { exact: true }).fill(password);
     await page1.getByLabel("Confirm Password").fill(password);
     await page1.getByRole("button", { name: "Sign Up" }).click();
-    await page1.waitForURL("/");
+    await page1.waitForURL("/addtotp");
     await page1.getByRole("link", { name: "Achievements" }).click();
     await expect(page1.getByRole("heading", { name: "Achievements" })).toBeVisible();
     await expect(page1.getByText("Play a game of nim")).toBeVisible();

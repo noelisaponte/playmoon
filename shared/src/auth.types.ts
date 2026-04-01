@@ -9,8 +9,16 @@ export const zUserAuth = z.object({
   password: z.string(),
   accessToken: z.string().optional(),
   refreshToken: z.string().optional(),
+  totpCode: z.string().optional(),
 });
 
+export type TotpAuth = z.infer<typeof zTotpAuth>;
+export const zTotpAuth = z.object({
+  username: z.string(),
+  password: z.string(),
+  secret: z.string().optional(),
+  totpCode: z.string().optional(),
+});
 /**
  * If `zT` is the zod representation of type `T`, then `withAuth(zT)` is the
  * zod representation of the type `WithAuth<T>` that is used to validate

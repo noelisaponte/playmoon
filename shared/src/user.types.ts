@@ -66,3 +66,8 @@ export const zTokenPair = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
 });
+
+export interface TotpUri {
+  uri: string;
+  secret: string;
+}

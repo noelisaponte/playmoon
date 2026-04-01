@@ -23,6 +23,7 @@ export type DateISO = string;
 export interface AuthRecord {
   userId: RecordId; // References User models
   password: string;
+  totpSecret?: string;
   salt: string; // Salt used for hashing the password
 }
 
