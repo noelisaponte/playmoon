@@ -1,8 +1,10 @@
+import { useParams } from "react-router-dom";
 import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
 import useConnectionList from "../hooks/useConnectionList.ts";
 
 export default function FriendList() {
-  const friendList = useConnectionList("friends");
+  const { username } = useParams();
+  const friendList = useConnectionList(username!, "friends");
 
   return (
     <div className="content">
@@ -14,7 +16,7 @@ export default function FriendList() {
           ) : (
             <div className="dottedList">
               {friendList.map((friend) => (
-                <ConnectionSummaryView {...friend} />
+                <ConnectionSummaryView key={friend.username} {...friend} />
               ))}
             </div>
           )}
