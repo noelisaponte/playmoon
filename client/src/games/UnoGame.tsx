@@ -97,9 +97,18 @@ export default function UnoGame({
           }}
         >
           <p
-            style={{ padding: "1rem", textAlign: "center", fontSize: "1.5rem", fontWeight: "bold" }}
+            style={{
+              padding: "1rem",
+              textAlign: "center",
+              fontSize: "1.7rem",
+              fontWeight: "bold",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
           >
-            {players[view.winner].display} wins!
+            <p style={{ color: "aquamarine" }}>{players[view.winner].display}</p> wins!
           </p>
           <div
             style={{
