@@ -138,7 +138,7 @@ export const postSignup: RestAPI<SafeUserAuth> = async (req, res) => {
     return;
   }
 
-  res.send(await createUser(userAuth.data.username, userAuth.data.password, new Date()));
+  res.send(await createUser(userAuth.data.username, userAuth.data.password, new Date(), [], false));
 };
 
 /**
