@@ -122,6 +122,15 @@ export const addFirstTimeTOTP = async (auth: UserAuth): APIResponse<TotpUri> => 
           // this is given by axios, so we cannot enforce the eslint rules for that package
           // eslint-disable-next-line @typescript-eslint/naming-convention
           Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
 export const getUserSocialInfo = async (username: string): APIResponse<UserFollowingInfo> => {
   try {
     const res = await api.get<UserFollowingInfo | ErrorMsg>(
@@ -241,6 +250,15 @@ export const verifyFirstTimeTOTP = async (
           // this is given by axios, so we cannot enforce the eslint rules for that package
           // eslint-disable-next-line @typescript-eslint/naming-convention
           Authorization: "Bearer " + userAuth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
 export const blockFollower = async (
   auth: UserAuth,
   username: string,
@@ -280,6 +298,14 @@ export const verifyTOTPCode = async (
           // this is given by axios, so we cannot enforce the eslint rules for that package
           // eslint-disable-next-line @typescript-eslint/naming-convention
           Authorization: "Bearer " + userAuth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
 export const unblockFollower = async (
   auth: UserAuth,
   username: string,

@@ -36,7 +36,7 @@ import {
   getSecretByUsername,
   verifyTOTP,
 } from "../services/auth.service.ts";
-import { generateSecret, verify, generateURI } from "otplib";
+import { generateURI, generateSecret, verify } from "otplib";
 
 /**
  * Handles user login by validating credentials.
