@@ -21,13 +21,18 @@ export default function AddTotp() {
         <div>
           <p>Scan this QR code with your authenticator app:</p>
           <div style={{ marginTop: "20px", display: "inline-block" }}>
-            <QRCode value={"uri" in uri ? uri.uri : ""} size={256} />
+            <QRCode
+              bgColor="transparent"
+              fgColor="rgba(243, 255, 72, 0.8)"
+              value={"uri" in uri ? uri.uri : ""}
+              size={256}
+            />
           </div>
         </div>
       ) : (
         <p>Loading QR code...</p>
       )}
-      <h2>Enter authentication code</h2>
+      <h2 style={{ margin: "0.5rem", marginTop: "1rem" }}>Enter authentication code</h2>
       {err && <p className="error-message centered">{err}</p>}
       <input
         type="text"
@@ -36,41 +41,53 @@ export default function AddTotp() {
         placeholder="TOTP"
         className="widefill"
       />
-      <button
-        onClick={async (e) => {
-          e.preventDefault();
-
-          const userAuth = {
-            username: userInfo.username,
-            password: userInfo.password,
-            accessToken: user.accessToken,
-            refreshToken: user.refreshToken,
-          };
-          if ("message" in uri) {
-            return;
-          }
-          const tokenAuth = {
-            username: userInfo.username,
-            password: pass,
-            secret: uri.secret,
-            totpCode: totpCode,
-          };
-
-          const result = await verifyFirstTimeTOTP(userAuth, tokenAuth);
-
-          if ("error" in result) {
-            setErr(result.error);
-          } else if (!result.success) {
-            setErr("invalid code");
-          } else {
-            navigate("/");
-          }
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: "0.5rem",
         }}
       >
-        Verify code
-      </button>
+        <button
+          className="narrowcenter primary"
+          style={{ marginInline: 0 }}
+          onClick={async (e) => {
+            e.preventDefault();
 
-      <button onClick={() => navigate("/login")}>Back to login</button>
+            const userAuth = {
+              username: userInfo.username,
+              password: userInfo.password,
+              accessToken: user.accessToken,
+              refreshToken: user.refreshToken,
+            };
+            if ("message" in uri) {
+              return;
+            }
+            const tokenAuth = {
+              username: userInfo.username,
+              password: pass,
+              secret: uri.secret,
+              totpCode: totpCode,
+            };
+
+            const result = await verifyFirstTimeTOTP(userAuth, tokenAuth);
+
+            if ("error" in result) {
+              setErr(result.error);
+            } else if (!result.success) {
+              setErr("invalid code");
+            } else {
+              navigate("/");
+            }
+          }}
+        >
+          Verify code
+        </button>
+
+        <button className="narrowcenter primary" style={{ marginInline: 0 }} onClick={() => navigate("/login")}>
+          Back to login
+        </button>
+      </div>
     </div>
   );
 }

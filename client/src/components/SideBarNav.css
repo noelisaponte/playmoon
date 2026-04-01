@@ -5,7 +5,7 @@
   width: 200px;
   gap: 1rem;
   padding-block: 1rem;
-  background-color: var(--gray-background);
+  background-color: var(--bg);
   grid-area: sidebar;
 }
 
@@ -15,11 +15,25 @@
   align-items: center;
   min-height: 2.5rem;
   width: 100%;
+  padding-inline: 0.75rem;
   border-radius: 0.5rem;
-  color: cornflowerblue;
+
+  color: oklch(91.129% 0.05698 309.319);
+
+  letter-spacing: 0.02em;
   text-decoration: none;
+
+  transition: all 0.05s ease-in-out;
+}
+
+.menu_button:hover {
+  background: oklch(26.649% 0.1074 305.525 / 0.5);
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3), -1px -1px 3px rgba(255, 255, 255, 0.1);
 }
 
 .menu_selected {
-  background: #cccccc;
+  background: oklch(26.649% 0.1074 305.525 / 0.9);
+  border-radius: 0.5rem;
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.3), inset -1px -1px 3px rgba(227, 197, 255, 0.4);
+  color: oklch(95% 0.03 309);
 }

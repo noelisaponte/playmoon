@@ -12,5 +12,9 @@ export default function UserLink({ user, capitalize }: UserLinkProps) {
   if (user.username === loggedInUser.user.username) {
     return capitalize ? "You" : "you";
   }
-  return <NavLink to={`/profile/${user.username}`}>{user.display}</NavLink>;
+  return (
+    <NavLink style={{ color: "white" }} to={`/profile/${user.username}`}>
+      {user.display}
+    </NavLink>
+  );
 }

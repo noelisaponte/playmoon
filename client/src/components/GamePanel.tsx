@@ -6,6 +6,7 @@ import GameDispatch from "../games/GameDispatch.tsx";
 import useSocketsForGame from "../hooks/useSocketsForGame.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
+import ShareGameButton from "./ShareGameButton.tsx";
 
 /**
  * A game panel allows viewing the status and players of a live game
@@ -43,22 +44,25 @@ export default function GamePanel({
             </div>
           ))}
         </div>
-        {
-          // If the game hasn't started and user hasn't joined, they can join
-          userPlayerIndex < 0 && !view && (
-            <button className="primary narrow" onClick={joinGame}>
-              Join Game
-            </button>
-          )
-        }
-        {
-          // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
-          userPlayerIndex >= 0 && !view && (players.length >= minPlayers || type === "uno") && (
-            <button className="primary narrow" onClick={startGame}>
-              Start Game
-            </button>
-          )
-        }
+        <div style={{ display: "flex", gap: "1rem" }}>
+          <ShareGameButton gameId={gameId} />
+          {
+            // If the game hasn't started and user hasn't joined, they can join
+            userPlayerIndex < 0 && !view && (
+              <button className="primary narrow" onClick={joinGame}>
+                Join Game
+              </button>
+            )
+          }
+          {
+            // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
+            userPlayerIndex >= 0 && !view && (players.length >= minPlayers || type === "uno") && (
+              <button className="primary narrow" onClick={startGame}>
+                Start Game
+              </button>
+            )
+          }
+        </div>
       </div>
       {view ? (
         <div className="gameFrame">

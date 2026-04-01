@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
+import { MoveLeft, MoveUp } from "lucide-react";
 
 export default function DirectConversation() {
   const { conversationId } = useParams<{ conversationId: string }>();
@@ -48,7 +49,7 @@ export default function DirectConversation() {
     <div className="dm-page">
       <div className="dm-header">
         <button className="dm-back-btn" onClick={() => navigate("/dm")}>
-          ←
+          <MoveLeft />
         </button>
         <div className="dm-header-info">
           <div className="dm-header-name">{headerTitle}</div>
@@ -93,7 +94,7 @@ export default function DirectConversation() {
           className={`dm-send-btn ${input.trim() ? "active" : ""}`}
           disabled={!input.trim()}
         >
-          ↑
+          <MoveUp />
         </button>
       </div>
     </div>

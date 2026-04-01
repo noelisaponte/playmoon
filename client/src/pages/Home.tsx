@@ -6,7 +6,7 @@ import GameSummaryView from "../components/GameSummaryView.tsx";
 
 export default function Home() {
   const threadList = useThreadList(4);
-  const gameList = useGameList(4);
+  const gameList = useGameList(6);
   const navigate = useNavigate();
 
   return (
@@ -23,7 +23,11 @@ export default function Home() {
           </div>
         )}
         <div>
-          <button className="primary narrow" onClick={() => navigate("/game/new")}>
+          <button
+            style={{ margin: "0" }}
+            className="primary narrow"
+            onClick={() => navigate("/game/new")}
+          >
             Create New Game
           </button>
         </div>
@@ -40,7 +44,11 @@ export default function Home() {
           </div>
         )}
         <div>
-          <button className="primary narrow" onClick={() => navigate("/forum/post/new")}>
+          <button
+            style={{ margin: "0" }}
+            className="primary narrow"
+            onClick={() => navigate("/forum/post/new")}
+          >
             Create New Post
           </button>
         </div>

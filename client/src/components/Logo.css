@@ -2,12 +2,12 @@
 
 .logo {
   position: relative;
+  width: fit-content;
   padding-right: 18px;
   padding-bottom: 18px;
 }
 
 .logo-text {
-  display: block;
   font-size: 2.5rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -20,7 +20,7 @@
 .logo-moon {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: 6px;
   color: #ffffff;
   filter: drop-shadow(2px 3px 6px rgba(255, 239, 100, 0.6)) drop-shadow(0 0 2px #fff);
 }

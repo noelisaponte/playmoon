@@ -1,0 +1,31 @@
+.gameListHolder {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1; 
+  gap: 1.5rem;
+}
+.gameItem:hover {
+    box-shadow: 0px 0px 10px var(--highlight-text);
+}
+
+
+.gameItem {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px dashed black;
+  color: var(--primary);
+  border: solid 2px rgba(0,0,0,0.5);
+  box-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+  padding: 1rem;
+  border-radius: 1rem;
+  align-items: center;
+  background: var(--background-gradient);
+  gap: 0.5rem;
+  width: 400px;
+  transition: all 0.5s;
+}
+
+.gameItemTitle {
+  color: var(--highlight-text);
+  font-size: 34px;
+}

@@ -37,7 +37,7 @@ function StarCanvas() {
       kind: "white" | "purple" | "blue";
     };
 
-    const stars: Star[] = Array.from({ length: 320 }, () => {
+    const stars: Star[] = Array.from({ length: 620 }, () => {
       const maxDim = Math.max(window.innerWidth, window.innerHeight);
       const kind = Math.random() < 0.25 ? "purple" : Math.random() < 0.45 ? "blue" : "white";
       return {
@@ -64,7 +64,7 @@ function StarCanvas() {
       }
 
       // very transparent fill — creates the long-exposure trailing effect
-      ctx.fillStyle = "rgba(26, 8, 48, 0.04)";
+      ctx.fillStyle = "rgba(26, 8, 48, 0.1)";
       ctx.fillRect(0, 0, w, h);
 
       const cx = w * 0.5;

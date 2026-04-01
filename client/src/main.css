@@ -1,8 +1,14 @@
 /* Styles used across the site */
 
 /** Core fonts **/
+
+@font-face {
+  font-family: Comfortaa;
+  src: url("/Comfortaa.ttf");
+}
+
 * {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Comfortaa, Helvetica, sans-serif;
   --gray-background: #f7f7f7;
   --gray-foreground: #555;
 }
@@ -166,7 +172,10 @@ hr {
 }
 
 .dottedList {
-  border-bottom: #000000 1px dashed;
+  display: flex; 
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2rem;
 }
 
 .notTooWide {
@@ -190,6 +199,7 @@ hr {
 
 body {
   background: var(--background-gradient);
+  color: var(--primary-text);
 }
 
 :root {
@@ -198,7 +208,8 @@ body {
     radial-gradient(ellipse at 62% 28%, rgba(109, 40, 217, 0.28) 0%, transparent 52%),
     radial-gradient(ellipse at 30% 72%, rgba(88, 28, 135, 0.2) 0%, transparent 48%),
     linear-gradient(155deg, #0f0628 0%, #080118 55%, #030009 100%);
-  --bg: rgba(42, 20, 62, 0.9);
+  --bg: oklch(24.649% 0.07874 305.525 / 0.9);
   --input-bg: rgba(42, 20, 62, 0.9);
   --primary-text: oklch(0.9 0 0);
+  --highlight-text: rgba(243, 255, 72, 0.8);
 }
