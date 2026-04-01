@@ -1,20 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
 import { useNavigate } from "react-router-dom";
-//import useAuth from "../hooks/useAuth";
-//import { getUserById, updateUser } from "../services/userService";
+import useAuth from "../hooks/useAuth";
+import { getUserById, updateUser } from "../services/userService";
+import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
+import { type SafeUserInfo } from "@gamenite/shared";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
-  //const userAuth = useAuth();
+  const userAuth = useAuth();
   const timeSince = useTimeSince();
   const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
-  //const [showAchievements, setShowAchievements] = useState(false);
+  const [userInfo, setUserInfo] = useState<SafeUserInfo | null>(null);
+  useEffect(() => {
+    getUserById(userAuth, userAuth.username).then((res) => {
+      if (!("error" in res)) {
+        setUserInfo(res);
+      }
+    });
+  }, [userAuth]);
+  const earnedNames = new Set(userInfo?.achievements?.map((a) => a.achievementName) ?? []);
+  const showAchievements = userInfo?.showAchievements ?? false;
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
@@ -26,35 +37,6 @@ export default function UpdateProfile() {
           <li>Account created {timeSince(user.createdAt)}</li>
         </ul>
       </div>
-      {/* <hr />
-      <div className="spacedSection">
-        <h3>Achievements</h3>
-        <button
-          onClick={async (e) => {
-            e.preventDefault();
-
-            const userInfo = await getUserById(userAuth, userAuth.username);
-            if ("error" in userInfo) {
-              return 0;
-            }
-            if (userInfo.showAchievements) {
-              return 1;
-            } // display users achievements
-          }}
-        />
-        <div className="labeled-section">
-          <input
-            type="checkbox"
-            id="showAchievementsToggle"
-            checked={showAchievements}
-            onChange={async () => {
-              setShowAchievements((prevShowAchievements) => !prevShowAchievements);
-              await updateUser(userAuth, { showAchievements: showAchievements });
-            }}
-          />
-          <label htmlFor="showAchievementsToggle">Show Achievements</label>
-        </div>
-      </div> */}
       <hr />
       <div className="spacedSection">
         <h3>Display name</h3>
@@ -130,6 +112,47 @@ export default function UpdateProfile() {
           <button onClick={() => navigate(`/profile/${user.username}/friends`)}>Friends</button>
           <button onClick={() => navigate(`/profile/${user.username}/followers`)}>Followers</button>
           <button onClick={() => navigate(`/profile/${user.username}/following`)}>Following</button>
+        </div>
+      </div>
+      <hr />
+      <div className="labeled-section">
+        <input
+          type="checkbox"
+          id="showAchievementsToggle"
+          checked={showAchievements}
+          onChange={async () => {
+            const newValue = !showAchievements;
+            await updateUser(userAuth, { showAchievements: newValue });
+
+            const res = await getUserById(userAuth, userAuth.username);
+            if (!("error" in res)) {
+              setUserInfo(res);
+            }
+          }}
+        />
+        <label htmlFor="showAchievementsToggle"> Make achievements public </label>
+      </div>
+      <hr />
+      <div className="content">
+        <div className="spacedSection">
+          <h3>Achievements</h3>
+          {userInfo === null ? (
+            <div>Loading...</div>
+          ) : (
+            <div className="achievement-list" role="list">
+              {ALL_ACHIEVEMENT_LIST?.map((achievement) => {
+                const earned = earnedNames.has(achievement.achievementName);
+                return (
+                  <div className="achievement-row" key={achievement.achievementName}>
+                    <div className={`achievement-bubble ${earned ? "earned" : "not-earned"}`} />
+                    <span className={`achievement-name ${earned ? "" : "dimmed"}`}>
+                      {achievement.achievementName}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </form>
