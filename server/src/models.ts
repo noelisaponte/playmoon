@@ -1,4 +1,5 @@
 import type { GameKey } from "@gamenite/shared";
+import type { AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 
 /**
  * Record identifiers used to look up keys in a database. This type
@@ -23,6 +24,7 @@ export interface AuthRecord {
   userId: RecordId; // References User models
   password: string;
   totpSecret?: string;
+  salt: string; // Salt used for hashing the password
 }
 
 /**
@@ -115,11 +117,49 @@ export interface ThreadRecord {
  * - `password`: user's password
  * - `display`: A display name
  * - `createdAt`: when this user registered.
+ *  - 'achievements' : user acheivements
  */
 export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
+  achievements: AchievementInfo[];
   accessToken?: string;
   refreshToken?: string;
+  loginRequestTimestamps: DateISO[];
+}
+/**
+ * Represents the database record of DMs
+ *  - `participants`:the participants of the DM conversation
+ *  - `messages`: the messages of the conversation
+ *  - `createdAt`: when the conversation was created
+ *  - `lastMessageAt`: when the last message was sent
+ */
+export interface DMConversationRecord {
+  participants: DMParticipant[];
+  messages: RecordId[];
+  createdAt: DateISO;
+  lastMessageAt: DateISO;
+}
+/**
+ * Represents the participant for a DM
+ *  - 'userId' the user who is the participant
+ *  - 'status' a flag that says whether or not a user has
+ * accepted a dm request or not
+ */
+export interface DMParticipant {
+  userId: RecordId;
+  status: "pending" | "accepted";
+}
+
+/**
+ * Represents a user's following history
+ * -`followers`:users who follow this user
+ * -`following`:users this user follows
+ * -`blocked`:users blocked by this user
+ */
+export interface FollowingRecord {
+  followers: RecordId[];
+  following: RecordId[];
+  blocked: RecordId[];
 }

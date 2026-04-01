@@ -30,6 +30,12 @@ export default function SideBarNav() {
       <NavLink to="/forum" className={navClass}>
         Forum
       </NavLink>
+      <NavLink to="/dm" className={navClass}>
+        Direct Messages
+      </NavLink>
+      <NavLink to="/achievements" className={navClass}>
+        Achievements
+      </NavLink>
       <NavLink
         to={`/profile/${username}`}
         id="menu_user"

@@ -10,6 +10,7 @@ import * as user from "./controllers/user.controller.ts";
 import * as thread from "./controllers/thread.controller.ts";
 import { type GameServer } from "./types.ts";
 import { authenticateJWT } from "./middleware.ts";
+import * as dm from "./controllers/dm.controller.ts";
 
 export const app = express();
 export const httpServer = http.createServer(app);
@@ -41,13 +42,21 @@ app.use(
     )
     .use(
       "/user",
-      Router() // Any concrete routes here should be disallowed as usernames
+      Router()
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
         .use(authenticateJWT) // login and signup don't require auth, but everything else does
         .post("/addtotp", user.postFirstTimeTotp)
         .post("/verifytotp", user.postFirstTimeTotpWithVerifiedSecret)
         .post("/verifytotp-login", user.postTotpLogin)
+        .get("/:username/following", user.getUserSocial)
+        .use(authenticateJWT)
+        .post("/:username/follow", user.postFollowByUsername)
+        .post("/:username/unfollow", user.postUnFollowByUsername)
+        .post("/:username/following", user.postUserSocial)
+        .post("/:username/followers/:followerUsername/block", user.postBlockFollower)
+        .post("/:username/followers/:followerUsername/unblock", user.postUnblockFollower)
+        .post("/:username/followers/:followerUsername/remove", user.postRemoveFollower)
         .post("/logout", user.postLogout)
         .post("/list", user.postList)
         .post("/:username", user.postByUsername)
@@ -71,6 +80,16 @@ io.on("connection", (socket) => {
   socket.on("gameMakeMove", game.socketMakeMove(socket, io));
   socket.on("gameStart", game.socketStart(socket, io));
   socket.on("gameWatch", game.socketWatch(socket, io));
+
+  socket.on("dmCreate", dm.socketCreate(socket, io));
+  socket.on("dmOpen", dm.socketOpen(socket, io));
+  socket.on("dmClose", dm.socketClose(socket, io));
+  socket.on("dmSendMessage", dm.socketSendMessage(socket, io));
+  socket.on("dmList", dm.socketList(socket, io));
+  socket.on("dmAddParticipant", dm.socketAddParticipant(socket, io));
+  socket.on("dmLeaveDM", dm.socketLeaveDM(socket, io));
+  socket.on("dmAcceptDM", dm.socketAcceptDM(socket, io));
+  socket.on("dmDeclineDM", dm.socketDeclineDM(socket, io));
 
   socket.onAny((name, payload) => {
     const zPayload = z.object({ auth: z.object({ username: z.string() }), payload: z.any() });

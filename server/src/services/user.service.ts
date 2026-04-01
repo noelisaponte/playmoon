@@ -4,9 +4,38 @@ import { UserRepo } from "../repository.ts";
 import type { UserWithId } from "../types.ts";
 import { SignJWT } from "jose";
 import dotenv from "dotenv";
+import type { AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 dotenv.config();
 
-const disallowedUsernames = new Set(["login", "signup", "list"]);
+const disallowedUsernames = new Set(["login", "signup", "list", "logout"]);
+
+export type BotId = "botBlippy" | "botWonky" | "botBloopy";
+
+// for all purposes, the username and the userId are the same for bots
+export const botUsers: Record<BotId, SafeUserInfo> = {
+  botBlippy: {
+    username: "botBlippy",
+    display: "Bot Blippy",
+    createdAt: new Date(0),
+    achievements: [],
+  },
+  botWonky: {
+    username: "botWonky",
+    display: "Bot Wonky",
+    createdAt: new Date(0),
+    achievements: [],
+  },
+  botBloopy: {
+    username: "botBloopy",
+    display: "Bot Bloopy",
+    createdAt: new Date(0),
+    achievements: [],
+  },
+};
+
+export function isBotId(username: string): username is BotId {
+  return username in botUsers;
+}
 
 /**
  * Retrieves a single user from the database.
@@ -15,11 +44,15 @@ const disallowedUsernames = new Set(["login", "signup", "list"]);
  * @returns the found user object (without the password).
  */
 export async function populateSafeUserInfo(userId: string): Promise<SafeUserInfo> {
+  if (isBotId(userId)) {
+    return botUsers[userId];
+  }
   const record = await UserRepo.get(userId);
   return Promise.resolve({
     username: record.username,
     display: record.display,
     createdAt: new Date(record.createdAt),
+    achievements: record.achievements,
   });
 }
 
@@ -33,6 +66,7 @@ export async function createUser(
   username: string,
   password: string,
   createdAt: Date,
+  achievements: AchievementInfo[] = [],
 ): Promise<SafeUserAuth | { error: string }> {
   if ((await getUserByUsername(username)) !== null) {
     return { error: "User already exists" };
@@ -44,6 +78,8 @@ export async function createUser(
     username,
     createdAt: createdAt.toISOString(),
     display: username,
+    achievements,
+    loginRequestTimestamps: [],
   });
   await updateAuth(username, password, id);
   const tokens = await createAndStoreSession({ userId: id, username });
@@ -51,6 +87,7 @@ export async function createUser(
     username,
     createdAt,
     display: username,
+    achievements,
     ...tokens,
   });
 }
@@ -136,3 +173,39 @@ export const invalidateSession = async (userId: string): Promise<void> => {
     refreshToken: undefined,
   });
 };
+
+/**
+ * Updates the login request timestamps for a user to the current time.
+ * @param username the user to update the timestamps for
+ * @returns a promise that resolves when the update is complete
+ */
+export async function updateLoginRequestTimestamps(username: string) {
+  const user = await getUserByUsername(username);
+  if (!user) return;
+  const userData = await UserRepo.find(user.userId);
+  if (!userData) return;
+  await UserRepo.set(user.userId, {
+    ...userData,
+    loginRequestTimestamps: [
+      ...userData.loginRequestTimestamps,
+      new Date(Date.now()).toISOString(),
+    ],
+  });
+}
+
+/**
+ * Checks if a user is on cooldown. This is determined by the number of login attempts in the last 5 minutes, and checking if there are more than 5.
+ * @param username the username to check if they are on cooldown
+ * @returns a promise with a boolean indicating whether the user is on cooldown or not
+ */
+export async function checkIfUserOnCooldown(username: string): Promise<boolean> {
+  const user = await getUserByUsername(username);
+  if (!user) return false;
+  const userData = await UserRepo.find(user.userId);
+  if (!userData) return false;
+  const now = Date.now();
+  const recentAttempts = (
+    Array.isArray(userData.loginRequestTimestamps) ? (userData.loginRequestTimestamps ?? []) : []
+  ).filter((timestamp) => now - new Date(timestamp).getTime() < 5 * 60 * 1000);
+  return recentAttempts.length >= 5;
+}

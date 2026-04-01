@@ -1,40 +1,151 @@
 import type { SafeUserInfo } from "@gamenite/shared";
+import type { DMParticipantInfo } from "@gamenite/shared/src/dm.types.ts";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
-import { getUserById } from "../services/userService";
+import {
+  blockFollower,
+  followUser,
+  getUserById,
+  getUserSocialInfoForViewer,
+  unblockFollower,
+  unfollowUser,
+} from "../services/userService";
 import useAuth from "../hooks/useAuth";
+import { useNavigate } from "react-router-dom";
+import useAddToConversation from "../hooks/useAddToConversation";
+import useLoginContext from "../hooks/useLoginContext";
 
 interface ViewProfileProps {
   username: string;
 }
+
 export default function ViewProfile({ username }: ViewProfileProps) {
   const [componentState, setComponentState] = useState<
-    { type: "waiting" } | { type: "error"; msg: string } | { type: "profile"; user: SafeUserInfo }
+    | { type: "waiting" }
+    | { type: "error"; msg: string }
+    | {
+        type: "profile";
+        user: SafeUserInfo;
+        isFollowing: boolean;
+        isBlocked: boolean;
+        hasBlockedYou: boolean;
+      }
   >({ type: "waiting" });
+  const [followState, setFollowState] = useState<{
+    status: "idle" | "submitting" | "error";
+    action?: "follow" | "unfollow" | "block" | "unblock";
+    msg?: string;
+  }>({ status: "idle" });
   const timeSince = useTimeSince();
   const auth = useAuth();
+  const isOwnProfile = auth.username === username;
+  const { user } = useLoginContext();
+  const navigate = useNavigate();
+  const { conversations, fetchConversations, addToExisting, createAndAdd } = useAddToConversation();
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [selectedConvoId, setSelectedConvoId] = useState<string>("new");
 
   useEffect(() => {
     let cancel = false;
-
-    getUserById(auth, username)
-      .then((response) => {
+    Promise.all([getUserById(auth, username), getUserSocialInfoForViewer(auth, username)])
+      .then(([profileResponse, socialResponse]) => {
         if (cancel) return;
-        if ("error" in response) {
-          setComponentState({ type: "error", msg: response.error });
-        } else {
-          setComponentState({ type: "profile", user: response });
+        if ("error" in profileResponse) {
+          setComponentState({ type: "error", msg: profileResponse.error });
+          return;
         }
+        if ("error" in socialResponse) {
+          setComponentState({ type: "error", msg: socialResponse.error });
+          return;
+        }
+        setComponentState({
+          type: "profile",
+          user: profileResponse,
+          isFollowing: socialResponse.relationship.isFollowing,
+          isBlocked: socialResponse.relationship.isBlocked,
+          hasBlockedYou: socialResponse.relationship.hasBlockedYou,
+        });
       })
       .catch((err) => {
         if (cancel) return;
         setComponentState({ type: "error", msg: `${err}` });
       });
-
     return () => {
       cancel = true;
     };
   }, [username, auth]);
+
+  async function handleFollowToggle() {
+    if (componentState.type !== "profile") return;
+    const nextAction = componentState.isFollowing ? "unfollow" : "follow";
+    setFollowState({ status: "submitting", action: nextAction });
+    const response = componentState.isFollowing
+      ? await unfollowUser(auth, username)
+      : await followUser(auth, username);
+    if ("error" in response) {
+      setFollowState({ status: "error", action: nextAction, msg: response.error });
+      return;
+    }
+
+    setComponentState((current) =>
+      current.type === "profile"
+        ? {
+            ...current,
+            isFollowing: response.relationship.isFollowing,
+            isBlocked: response.relationship.isBlocked,
+            hasBlockedYou: response.relationship.hasBlockedYou,
+          }
+        : current,
+    );
+    setFollowState({ status: "idle" });
+  }
+
+  async function handleBlockToggle() {
+    if (componentState.type !== "profile") return;
+    const nextAction = componentState.isBlocked ? "unblock" : "block";
+    setFollowState({ status: "submitting", action: nextAction });
+    const response = componentState.isBlocked
+      ? await unblockFollower(auth, auth.username, username)
+      : await blockFollower(auth, auth.username, username);
+    if ("error" in response) {
+      setFollowState({ status: "error", action: nextAction, msg: response.error });
+      return;
+    }
+
+    setComponentState((current) =>
+      current.type === "profile"
+        ? {
+            ...current,
+            isFollowing: response.relationship.isFollowing,
+            isBlocked: response.relationship.isBlocked,
+            hasBlockedYou: response.relationship.hasBlockedYou,
+          }
+        : current,
+    );
+    setFollowState({ status: "idle" });
+  }
+
+  function handleShowDropdown() {
+    setShowDropdown(true);
+    setSelectedConvoId("new");
+    fetchConversations(username);
+  }
+
+  function handleAdd() {
+    const promise =
+      selectedConvoId === "new" ? createAndAdd(username) : addToExisting(selectedConvoId, username);
+
+    promise.then((convId) => {
+      setShowDropdown(false);
+      navigate(`/dm/${convId}`);
+    });
+  }
+
+  function convoDisplayName(convo: { participants: DMParticipantInfo[] }): string {
+    const others = convo.participants.filter((p) => p.user.username !== user.username);
+    if (others.length === 0) return "Just you";
+    return others.map((p) => p.user.username).join(", ");
+  }
 
   switch (componentState.type) {
     case "error":
@@ -51,6 +162,87 @@ export default function ViewProfile({ username }: ViewProfileProps) {
               <li>Account created {timeSince(componentState.user.createdAt)}</li>
             </ul>
           </div>
+          {!isOwnProfile && (
+            <div className="horizontalSection">
+              <button
+                className="secondary narrow"
+                disabled={
+                  followState.status === "submitting" ||
+                  componentState.isBlocked ||
+                  componentState.hasBlockedYou
+                }
+                onClick={(e) => {
+                  e.preventDefault();
+                  void handleFollowToggle();
+                }}
+              >
+                {followState.status === "submitting" && followState.action === "follow"
+                  ? "Following..."
+                  : followState.status === "submitting" && followState.action === "unfollow"
+                    ? "Unfollowing..."
+                    : componentState.isFollowing
+                      ? "Unfollow"
+                      : "Follow"}
+              </button>
+              <button
+                className="danger narrow"
+                disabled={followState.status === "submitting"}
+                onClick={(e) => {
+                  e.preventDefault();
+                  void handleBlockToggle();
+                }}
+              >
+                {followState.status === "submitting" && followState.action === "block"
+                  ? "Blocking..."
+                  : followState.status === "submitting" && followState.action === "unblock"
+                    ? "Unblocking..."
+                    : componentState.isBlocked
+                      ? "Unblock"
+                      : "Block"}
+              </button>
+            </div>
+          )}
+          {followState.status === "error" && followState.msg && (
+            <p className="error-message">{followState.msg}</p>
+          )}
+          {componentState.hasBlockedYou && (
+            <p className="smallAndGray">This user has blocked you, so you cannot follow them.</p>
+          )}
+          {username !== user.username && (
+            <div>
+              {!showDropdown ? (
+                <button className="primary narrow" onClick={handleShowDropdown}>
+                  Add to Conversation
+                </button>
+              ) : (
+                <div>
+                  {conversations === null ? (
+                    <span>Loading...</span>
+                  ) : (
+                    <>
+                      <select
+                        value={selectedConvoId}
+                        onChange={(e) => setSelectedConvoId(e.target.value)}
+                      >
+                        <option value="new">Create new conversation</option>
+                        {conversations.map((convo) => (
+                          <option key={convo.conversationId} value={convo.conversationId}>
+                            {convoDisplayName(convo)}
+                          </option>
+                        ))}
+                      </select>
+                      <button style={{ marginLeft: 8 }} onClick={handleAdd}>
+                        Add
+                      </button>
+                      <button style={{ marginLeft: 4 }} onClick={() => setShowDropdown(false)}>
+                        Cancel
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </>
       );
   }

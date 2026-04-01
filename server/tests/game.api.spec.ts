@@ -58,6 +58,7 @@ describe("POST /api/game/create", () => {
       createdBy: {
         username: "user3",
         display: "Frau Drei",
+        achievements: [],
         createdAt: expect.anything(),
       },
       createdAt: expect.anything(),
@@ -66,6 +67,7 @@ describe("POST /api/game/create", () => {
         {
           username: "user3",
           display: "Frau Drei",
+          achievements: [],
           createdAt: expect.anything(),
         },
       ],

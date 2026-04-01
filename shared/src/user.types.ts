@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AchievementInfo } from "./achievement.types.ts";
 
 /**
  * Represents a "safe" user object that excludes sensitive information like
@@ -6,11 +7,36 @@ import { z } from "zod";
  * - `username`: unique username of the user
  * - `display`: A display name
  * - `createdAt`: when this when the user registered.
+ *  - 'achievements': how many achievements this user has
  */
 export interface SafeUserInfo {
   username: string;
   display: string;
   createdAt: Date;
+  achievements: AchievementInfo[];
+}
+
+/**
+ * Relationship between the viewer and a profile owner
+ */
+export interface FollowState {
+  isSelf: boolean;
+  isFollowing: boolean;
+  followsYou: boolean;
+  isBlocked: boolean;
+  hasBlockedYou: boolean;
+}
+
+/**
+ * Following details shown on a user's profile page
+ */
+export interface UserFollowingInfo {
+  user: SafeUserInfo;
+  followers: SafeUserInfo[];
+  following: SafeUserInfo[];
+  blocked?: SafeUserInfo[];
+  relationship: FollowState;
+  friends?: SafeUserInfo[];
 }
 
 export interface SafeUserAuth extends SafeUserInfo {
@@ -28,6 +54,12 @@ export const zUserUpdateRequest = z.object({
   password: z.string().optional(),
   display: z.string().optional(),
 });
+
+/**
+ * Used to get following/profile information for a data
+ */
+export type FollowingLookupRequest = z.infer<typeof zFollowingLookupRequest>;
+export const zFollowingLookupRequest = z.object({});
 
 export type TokenPair = z.infer<typeof zTokenPair>;
 export const zTokenPair = z.object({

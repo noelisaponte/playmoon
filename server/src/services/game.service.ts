@@ -1,12 +1,15 @@
 import { type GameInfo, type GameKey, type TaggedGameView } from "@gamenite/shared";
 import { createChat } from "./chat.service.ts";
-import { populateSafeUserInfo } from "./user.service.ts";
+import { botUsers, populateSafeUserInfo } from "./user.service.ts";
 import { type GameServicer } from "../games/gameServiceManager.ts";
 import { nimGameService } from "../games/nim.ts";
 import { guessGameService } from "../games/guess.ts";
 import { unoGameService } from "../games/uno.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
-import { GameRepo } from "../repository.ts";
+import { GameRepo, UserRepo } from "../repository.ts";
+import { type AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
+import { gameAchievementHandlers } from "../games/achievementManager.ts";
+import { z } from "zod";
 
 /**
  * The service interface for individual games
@@ -120,8 +123,12 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
   }
 
   const key: GameKey = game.type;
-
-  if (game.players.length < gameServices[key].minPlayers) {
+  if (game.players.length < gameServices[key].minPlayers && key === "uno") {
+    const neededBots = gameServices[key].minPlayers - game.players.length;
+    for (let i = 0; i < neededBots; i++) {
+      game.players = [...game.players, Object.values(botUsers)[i].username];
+    }
+  } else if (game.players.length < gameServices[key].minPlayers) {
     throw new Error(`user ${user.username} starting underpopulated game`);
   }
   if (!game.players.some((userId) => userId === user.userId)) {
@@ -170,6 +177,7 @@ export async function updateGame(
   gameId: string,
   user: UserWithId,
   move: unknown,
+  onBotMove?: (result: GameUpdateResult, botUser: UserWithId) => void,
 ): Promise<GameUpdateResult> {
   const game = await GameRepo.find(gameId);
   if (!game) throw new Error(`user ${user.username} acted on an invalid game`);
@@ -180,12 +188,54 @@ export async function updateGame(
   if (playerIndex < 0) {
     throw new Error(`user ${user.username} made a move in a game they weren't playing`);
   }
+
   const result = gameServices[game.type].update(game.state, move, playerIndex, game.players);
   if (!result) throw new Error(`user ${user.username} made an invalid move in ${game.type}`);
+  for (let i = 0; i < game.players.length; i++) {
+    const userId = game.players[i];
+    if (userId in botUsers) continue; // don't award achievements to bots
+    const newAchievements = gameAchievementHandlers[game.type].obtainedAchievements(
+      game.state,
+      move,
+      i,
+      playerIndex,
+    );
+    if (newAchievements.length > 0) {
+      const userRecord = await UserRepo.get(userId);
+      const existing = userRecord.achievements ?? [];
+      const existingNames = new Set(existing.map((a: AchievementInfo) => a.achievementName));
 
+      const toAdd = newAchievements.filter((a) => !existingNames.has(a.achievementName));
+
+      if (toAdd.length > 0) {
+        userRecord.achievements = [...existing, ...toAdd];
+        await UserRepo.set(userId, userRecord);
+      }
+    }
+  }
   game.state = result.state;
   game.done = game.done || result.done;
   await GameRepo.set(gameId, game);
+
+  const nextPlayerIndexValidate = z.object({ nextPlayer: z.number() }).safeParse(game.state);
+  if (nextPlayerIndexValidate.success) {
+    const nextPlayerIndex = nextPlayerIndexValidate.data.nextPlayer;
+    if (!game.done && game.players[nextPlayerIndex] in botUsers) {
+      const nextUserId = game.players[nextPlayerIndex];
+      const botUser: UserWithId = { userId: nextUserId, username: nextUserId };
+
+      void (async () => {
+        await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+        const botMoveResult = await updateGame(
+          gameId,
+          botUser,
+          gameServices[game.type].botMove(game.state, nextPlayerIndex),
+          onBotMove,
+        );
+        onBotMove?.(botMoveResult, botUser);
+      })();
+    }
+  }
 
   return {
     views: result.views,

@@ -77,7 +77,7 @@ export default function UnoGame({
   ];
 
   return (
-    <div className="content spacedSection unoBoard" style={{ position: "relative" }}>
+    <div className="unoBoard" style={{ position: "relative" }}>
       {/* Show game state if game is over */}
       {view.winner !== null && (
         <div
@@ -88,7 +88,18 @@ export default function UnoGame({
       )}
 
       {/* Turn indicator */}
-      <div style={{ textAlign: "center", marginBottom: "1rem" }}>
+      <div
+        style={{
+          textAlign: "center",
+          position: "absolute",
+          left: "0",
+          top: "-1px",
+          border: "white solid 3px",
+          borderRadius: "0 0 16px 0",
+          background: "rgba(55, 55, 74, 0.5)",
+          padding: "0.7rem",
+        }}
+      >
         <strong>
           {isMyTurn
             ? "Your turn! Current color: " + view.color
@@ -96,28 +107,10 @@ export default function UnoGame({
         </strong>
       </div>
 
-      {/* Top player (player at index rotatedPlayers[0]) */}
-      {rotatedPlayers.length > 0 && (
-        <div className="horizontalSection flexCenter scrollableX">
-          {(() => {
-            const info = getPlayerInfo(rotatedPlayers[0]);
-            return (
-              <div style={{ textAlign: "center" }}>
-                {info.isCurrentPlayer && "👉 "}
-                <strong>{info.player.display}</strong>
-                {info.isCurrentPlayer && " 👈"}
-                <div>Cards: {info.cardCount}</div>
-                {info.isWinner && "👑"}
-              </div>
-            );
-          })()}
-        </div>
-      )}
-
-      {/* Middle row with board */}
+      {/* Players */}
       <div
         className="horizontalSection flexCenter scrollableX"
-        style={{ gap: "8rem", minHeight: "200px" }}
+        style={{ gap: "8rem", marginTop: "2%" }}
       >
         {/* Left player */}
         {rotatedPlayers.length > 1 && (
@@ -126,9 +119,8 @@ export default function UnoGame({
               const info = getPlayerInfo(rotatedPlayers[1]);
               return (
                 <div style={{ textAlign: "center" }}>
-                  {info.isCurrentPlayer && "👉 "}
                   <strong>{info.player.display}</strong>
-                  {info.isCurrentPlayer && " 👈"}
+
                   <div>Cards: {info.cardCount}</div>
                   {info.isWinner && "👑"}
                 </div>
@@ -136,39 +128,21 @@ export default function UnoGame({
             })()}
           </div>
         )}
+        {rotatedPlayers.length > 0 && (
+          <div className="verticalSection flexCenter scrollableX">
+            {(() => {
+              const info = getPlayerInfo(rotatedPlayers[0]);
+              return (
+                <div style={{ textAlign: "center" }}>
+                  <strong>{info.player.display}</strong>
 
-        {/* Center board */}
-        <div className="verticalSection flexCenter" style={{ gap: "2rem" }}>
-          {/* Draw pile */}
-          <div style={{ cursor: isMyTurn ? "pointer" : "default" }} onClick={handleDraw}>
-            <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}>Draw Pile</div>
-            <div
-              style={{
-                width: "80px",
-                height: "120px",
-                background: "#ccc",
-                border: "2px solid #999",
-                borderRadius: "8px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: "bold",
-                opacity: isMyTurn ? 1 : 0.6,
-              }}
-            >
-              {view.drawPile.length}
-            </div>
+                  <div>Cards: {info.cardCount}</div>
+                  {info.isWinner && "👑"}
+                </div>
+              );
+            })()}
           </div>
-
-          {/* Discard pile */}
-          {topCard && (
-            <div>
-              <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}>Discard Pile</div>
-              <UnoCard card={topCard} />
-            </div>
-          )}
-        </div>
-
+        )}
         {/* Right player */}
         {rotatedPlayers.length > 2 && (
           <div className="verticalSection flexCenter" style={{ minWidth: "150px" }}>
@@ -176,14 +150,31 @@ export default function UnoGame({
               const info = getPlayerInfo(rotatedPlayers[2]);
               return (
                 <div style={{ textAlign: "center" }}>
-                  {info.isCurrentPlayer && "👉 "}
                   <strong>{info.player.display}</strong>
-                  {info.isCurrentPlayer && " 👈"}
+
                   <div>Cards: {info.cardCount}</div>
                   {info.isWinner && "👑"}
                 </div>
               );
             })()}
+          </div>
+        )}
+      </div>
+
+      {/* Middle row with board */}
+      {/* Center board */}
+      <div className="horizontalSection flexCenter" style={{ gap: "2rem" }}>
+        {/* Draw pile */}
+        <div style={{ cursor: isMyTurn ? "pointer" : "default" }} onClick={handleDraw}>
+          <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}>Draw Pile</div>
+          <UnoCard card={null} />
+        </div>
+
+        {/* Discard pile */}
+        {topCard && (
+          <div>
+            <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}>Discard Pile</div>
+            <UnoCard card={topCard} />
           </div>
         )}
       </div>
@@ -194,10 +185,11 @@ export default function UnoGame({
           style={{
             textAlign: "center",
             padding: "1rem",
-            background: "#f0f0f0",
+            background: "#102813",
             borderRadius: "8px",
             position: "absolute",
-            top: "50%",
+            border: "solid 4px #ccc",
+            top: "30%",
             left: "50%",
             transform: "translate(-50%, -50%)",
             zIndex: 100,
@@ -252,9 +244,6 @@ export default function UnoGame({
 
       {/* Your hand */}
       <div>
-        <div style={{ textAlign: "center", marginBottom: "1rem" }}>
-          <strong>Your Cards {!isMyTurn && "(Waiting...)"}</strong>
-        </div>
         <div
           style={{
             position: "relative",
@@ -279,7 +268,7 @@ export default function UnoGame({
                   filter: canPlay && isMyTurn ? "none" : "brightness(50%)",
                   cursor: canPlay && isMyTurn ? "pointer" : "default",
                   transform: `rotate(${cardRotation}deg)`,
-                  transformOrigin: "center 550px",
+                  transformOrigin: "center clamp(350px, 30vw, 650px)",
                   transition: "translate 0.2s, transform 0.2s",
                   position: "absolute",
                 }}
