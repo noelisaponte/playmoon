@@ -14,6 +14,7 @@ import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import useAddToConversation from "../hooks/useAddToConversation";
 import useLoginContext from "../hooks/useLoginContext";
+import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
 
 interface ViewProfileProps {
   username: string;
@@ -44,6 +45,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
   const { conversations, fetchConversations, addToExisting, createAndAdd } = useAddToConversation();
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedConvoId, setSelectedConvoId] = useState<string>("new");
+  const profileUser = componentState.type === "profile" ? componentState.user : null;
+  const earnedNames = new Set(profileUser?.achievements?.map((a) => a.achievementName) ?? []);
 
   useEffect(() => {
     let cancel = false;
@@ -243,6 +246,40 @@ export default function ViewProfile({ username }: ViewProfileProps) {
               )}
             </div>
           )}
+          {profileUser?.showAchievements ? (
+            <div className="content">
+              <div className="spacedSection">
+                <h3>Achievements</h3>
+                {profileUser === null ? (
+                  <div>Loading...</div>
+                ) : (
+                  <div className="achievement-list" role="list">
+                    {/* {ALL_ACHIEVEMENT_LIST?.map((achievement) => {
+                      const earned = earnedNames.has(achievement.achievementName);
+                      return (
+                        <div className="achievement-row" key={achievement.achievementName}>
+                          <div
+                            className={`achievement-bubble ${earned ? "earned" : "not-earned"}`}
+                          />
+                          <span className={`achievement-name ${earned ? "" : "dimmed"}`}>
+                            {achievement.achievementName}
+                          </span>
+                        </div>
+                      );
+                    })} */}
+                    {ALL_ACHIEVEMENT_LIST?.filter((achievement) =>
+                      earnedNames.has(achievement.achievementName),
+                    ).map((achievement) => (
+                      <div className="achievement-row" key={achievement.achievementName}>
+                        <div className="achievement-bubble earned" />
+                        <span className="achievement-name">{achievement.achievementName}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : null}
         </>
       );
   }

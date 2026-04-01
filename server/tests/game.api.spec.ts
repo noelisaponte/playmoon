@@ -60,6 +60,7 @@ describe("POST /api/game/create", () => {
         display: "Frau Drei",
         achievements: [],
         createdAt: expect.anything(),
+        showAchievements: false,
       },
       createdAt: expect.anything(),
       minPlayers: 2,
@@ -69,6 +70,7 @@ describe("POST /api/game/create", () => {
           display: "Frau Drei",
           achievements: [],
           createdAt: expect.anything(),
+          showAchievements: false,
         },
       ],
     });

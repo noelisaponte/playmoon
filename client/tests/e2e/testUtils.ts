@@ -47,7 +47,8 @@ export async function createAndLoadGame(
   await page1.getByLabel("Password", { exact: true }).fill(password1);
   await page1.getByLabel("Confirm Password").fill(password1);
   await page1.getByRole("button", { name: "Sign Up" }).click();
-  await page1.waitForURL("/");
+  await page1.waitForURL("/addtotp");
+  await page1.getByRole("link", { name: "Home" }).click();
 
   // User 1 creates a new game
   await page1.getByRole("button", { name: "Create New Game" }).click();

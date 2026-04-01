@@ -49,7 +49,7 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
    * Handles changes in input fields and updates the corresponding state.
    *
    * @param e - The input change event.
-   * @param field - The field being updated ('username', 'password', or 'confirm').
+   * @param field - The field being updated ('username', 'password', 'totp' or 'confirm').
    */
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement>,
@@ -86,6 +86,11 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
     }
 
     if ("error" in user) {
+      if (user.error === "needs code") {
+        navigate("/verifytotp-login", {
+          state: { username, password },
+        });
+      }
       setErr(user.error);
     } else {
       setAuth({
@@ -103,7 +108,11 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
           setAuth(null);
         },
       });
-      navigate("/");
+      if (mode === "signup") {
+        navigate("/addtotp");
+      } else {
+        navigate("/");
+      }
     }
   };
 

@@ -41,6 +41,7 @@ describe("GET /api/thread/list", () => {
         createdAt: expect.anything(),
         display: "Yāo",
         username: "user1",
+        showAchievements: false,
       },
     });
   });
@@ -69,6 +70,7 @@ describe("GET /api/thread/:id", () => {
         username: "user1",
         display: "Yāo",
         createdAt: expect.anything(),
+        showAchievements: false,
       },
       createdAt: new Date("2025-04-02").toISOString(),
     });
@@ -111,6 +113,7 @@ describe("POST /api/thread/create", () => {
         username: "user2",
         display: expect.any(String),
         createdAt: expect.anything(),
+        showAchievements: false,
       },
       comments: [],
     });
@@ -160,6 +163,7 @@ describe("POST /api/thread/:id/comment", () => {
           username: "user2",
           display: "Sénior Dos",
           createdAt: expect.anything(),
+          showAchievements: false,
         },
       },
     ]);
