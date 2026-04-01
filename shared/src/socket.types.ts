@@ -34,6 +34,8 @@ export interface ClientToServerEvents {
   dmSendMessage: (payload: WithAuth<DMSendMessagePayload>) => void;
   dmList: (payload: WithAuth<void>) => void;
   dmLeaveDM: (payload: WithAuth<string>) => void;
+  dmAcceptDM: (payload: WithAuth<string>) => void;
+  dmDeclineDM: (payload: WithAuth<string>) => void;
 }
 
 /**
@@ -59,4 +61,7 @@ export interface ServerToClientEvents {
     username: string;
     conversation: DMConversationInfo;
   }) => void;
+  dmAccepted: (payload: DMConversationInfo) => void;
+  dmParticipantAccepted: (payload: { conversationId: string; username: string }) => void;
+  dmDeclined: (payload: { conversationId: string }) => void;
 }
