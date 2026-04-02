@@ -1,3 +1,4 @@
+import type { UnoCard as UnoCardType } from "@gamenite/shared";
 import UnoCard from "../components/UnoCard.tsx";
 import useNewGameForm from "../hooks/useNewGameForm.ts";
 import { gameNames } from "../util/consts.ts";
@@ -7,7 +8,7 @@ import "./NewGame.css";
 export default function NewGame() {
   const { gameKey, handleInputChange, err, handleSubmit } = useNewGameForm();
 
-  const unoHand = [
+  const unoHand: (UnoCardType | null)[] = [
     null,
     {
       type: "wild +4",
@@ -22,18 +23,13 @@ export default function NewGame() {
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
       <h2>Create new game</h2>
-      <div>
-        <select value={gameKey} aria-label="Game selection" onChange={(e) => handleInputChange(e)}>
-          <option value="">— Select a game —</option>
-          {Object.entries(gameNames).map(([key, name]) => (
-            <option key={key} value={key}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
       <div className="gameListHolder">
-        <div className="gameItem">
+        <div
+          className={`gameItem ${gameKey === "uno" ? "gameItemSelected" : ""}`}
+          onClick={() => {
+            handleInputChange("uno");
+          }}
+        >
           <p className="gameItemTitle">Uno</p>
           <div
             style={{
@@ -71,7 +67,12 @@ export default function NewGame() {
             })}
           </div>
         </div>
-        <div className="gameItem">
+        <div
+          className={`gameItem ${gameKey === "nim" ? "gameItemSelected" : ""}`}
+          onClick={() => {
+            handleInputChange("nim");
+          }}
+        >
           <p className="gameItemTitle">Nim</p>
           <div
             style={{
@@ -117,7 +118,12 @@ export default function NewGame() {
             })}
           </div>
         </div>
-        <div className="gameItem">
+        <div
+          className={`gameItem ${gameKey === "guess" ? "gameItemSelected" : ""}`}
+          onClick={() => {
+            handleInputChange("guess");
+          }}
+        >
           <p className="gameItemTitle">Number Guesser</p>
           <div
             style={{

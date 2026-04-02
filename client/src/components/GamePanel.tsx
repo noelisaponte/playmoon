@@ -29,22 +29,25 @@ export default function GamePanel({
   return hasWatched ? (
     <div className="gamePanel">
       <div className="gameRoster">
-        <h2>{gameNames[type]}</h2>
-        <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
-        <div className="dottedList" role="list">
-          {players.map((player, index) => (
-            <div className="dottedListItem" role="listitem" key={player.username}>
-              {player.username === user.username ? (
-                `you are player #${index + 1}`
-              ) : (
-                <span>
-                  Player #{index + 1} is <UserLink user={player} />
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
         <div style={{ display: "flex", gap: "1rem" }}>
+          <div>
+            <h2>{gameNames[type]}</h2>
+            <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
+            <div className="dottedList" role="list">
+              {players.map((player, index) => (
+                <div className="dottedListItem" role="listitem" key={player.username}>
+                  {player.username === user.username ? (
+                    `you are player #${index + 1}`
+                  ) : (
+                    <span>
+                      Player #{index + 1} is <UserLink user={player} />
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
           <ShareGameButton gameId={gameId} />
           {
             // If the game hasn't started and user hasn't joined, they can join

@@ -4,8 +4,8 @@
   flex-grow: 1; 
   gap: 1.5rem;
 }
-.gameItem:hover {
-    box-shadow: 0px 0px 10px var(--highlight-text);
+.gameItemSelected {
+    box-shadow: 0px 0px 10px var(--highlight-text) !important;
 }
 
 

@@ -18,12 +18,12 @@ export default function useNewGameForm() {
   const auth = useAuth();
   const navigate = useNavigate();
 
-  const handleInputChange = (e: ChangeEvent<HTMLSelectElement>) => {
+  const handleInputChange = (game: GameKey) => {
     setErr(null);
 
     // type assertion is safe because NewGame.tsx only allows selection of
     // valid game keys
-    setGameKey(e.target.value as GameKey | "");
+    setGameKey(game);
   };
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
