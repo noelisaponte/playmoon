@@ -18,7 +18,7 @@ export default function NewThread() {
         <div className="smallAndGray">Post contents</div>
         <textarea
           className="notTooWide"
-          style={{ minHeight: "10rem" }}
+          style={{ minHeight: "10rem", background: "var(--input-bg)", color: "var(--primary)" }}
           value={contents}
           onChange={(e) => handleInputChange(e, "contents")}
         ></textarea>

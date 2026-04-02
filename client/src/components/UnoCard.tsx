@@ -16,13 +16,13 @@ export default function UnoCard(props: { card: UnoCard | null }) {
       ) : props.card.type === "wild +4" ? (
         "+4"
       ) : props.card.type === "wild" ? (
-        <Shuffle className="iconShadow" />
+        <Shuffle className="iconShadow" size={48} />
       ) : props.card.type === "reverse" ? (
-        <Undo2 className="iconShadow" />
+        <Undo2 className="iconShadow" size={48} />
       ) : props.card.type === "+2" ? (
         "+2"
       ) : props.card.type === "skip" ? (
-        <Rabbit className="iconShadow" />
+        <Rabbit className="iconShadow" size={48} />
       ) : (
         ""
       )}
@@ -38,7 +38,7 @@ export default function UnoCard(props: { card: UnoCard | null }) {
       <div
         style={{
           display: "flex",
-          transform: "rotate(-0.125turn) scale(0.8, 0.8)",
+          transform: "rotate(-0.125turn) scale(0.7, 0.7)",
           paddingRight: "6px",
           paddingTop: "-15px",
           textAlign: "center",

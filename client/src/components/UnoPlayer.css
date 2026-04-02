@@ -1,0 +1,6 @@
+.unoPlayerItem {
+    border: 2px solid white;
+    border-radius: 8px;
+    padding: 0.5rem;
+    background: rgba(50,50,50,0.5);
+}
