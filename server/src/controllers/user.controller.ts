@@ -23,6 +23,7 @@ import {
   unblockFollower,
   removeFollower,
   getUserFollowingInfo,
+  getFriends,
 } from "../services/following.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
@@ -239,6 +240,15 @@ async function handleRemoveFollowerChange(
 
 export const getUserSocial: RestAPI<UserFollowingInfo, { username: string }> = async (req, res) => {
   const user = await getUserFollowingInfo(req.params.username, req.params.username);
+  if (!user) {
+    res.status(404).send({ error: "User not found" });
+    return;
+  }
+  res.send(user);
+};
+
+export const getUserFriends: RestAPI<SafeUserInfo[], { username: string }> = async (req, res) => {
+  const user = await getFriends(req.params.username);
   if (!user) {
     res.status(404).send({ error: "User not found" });
     return;

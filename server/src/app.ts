@@ -45,6 +45,7 @@ app.use(
       Router()
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
+        .get("/:username/friends", user.getUserFriends)
         .get("/:username/following", user.getUserSocial)
         .use(authenticateJWT)
         .post("/:username/follow", user.postFollowByUsername)
@@ -84,8 +85,6 @@ io.on("connection", (socket) => {
   socket.on("dmList", dm.socketList(socket, io));
   socket.on("dmAddParticipant", dm.socketAddParticipant(socket, io));
   socket.on("dmLeaveDM", dm.socketLeaveDM(socket, io));
-  socket.on("dmAcceptDM", dm.socketAcceptDM(socket, io));
-  socket.on("dmDeclineDM", dm.socketDeclineDM(socket, io));
 
   socket.onAny((name, payload) => {
     const zPayload = z.object({ auth: z.object({ username: z.string() }), payload: z.any() });
