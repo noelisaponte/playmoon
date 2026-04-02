@@ -213,3 +213,18 @@ body {
   --primary-text: oklch(0.9 0 0);
   --highlight-text: rgba(243, 255, 72, 0.8);
 }
+@keyframes bounce-rotate {
+  25% {
+    transform: translateY(-25%) rotate(-10deg);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  75% {
+    transform: translateY(-25%) rotate(10deg);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  0%,
+  50% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
