@@ -2,6 +2,6 @@ form.messageCreation textarea {
   width: calc(100% - 2rem);
   margin: 1rem;
   border: 1px solid #836a6c;
-  background: rgba(0,0,0, 0.4);
+  background: rgba(0, 0, 0, 0.4);
   color: var(--primary);
 }

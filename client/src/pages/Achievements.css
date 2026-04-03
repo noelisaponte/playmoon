@@ -12,10 +12,10 @@
 
 .achievement-bubble.not-earned {
   background: radial-gradient(circle at 30% 30%, #374151, #111827 70%);
-  box-shadow: 
-    inset -4px -6px 10px rgba(0, 0, 0, 0.8),   /* shadowed side */
-    inset 2px 3px 6px rgba(255, 255, 255, 0.05); /* faint surface variation */
-  
+  box-shadow:
+    inset -4px -6px 10px rgba(0, 0, 0, 0.8),
+    /* shadowed side */ inset 2px 3px 6px rgba(255, 255, 255, 0.05); /* faint surface variation */
+
   filter: none; /* remove glow */
 }
 
