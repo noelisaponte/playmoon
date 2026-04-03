@@ -45,13 +45,13 @@
 //   await page.waitForURL("/");
 // }
 
-// async function logInUser(page: Page, user: { username: string; password: string }) {
-//   await page.goto("/login");
-//   await page.getByLabel("Username").fill(user.username);
-//   await page.getByLabel("Password", { exact: true }).fill(user.password);
-//   await page.getByRole("button", { name: "Log In" }).click();
-//   await page.waitForURL("/");
-// }
+// // async function logInUser(page: Page, user: { username: string; password: string }) {
+// //   await page.goto("/login");
+// //   await page.getByLabel("Username").fill(user.username);
+// //   await page.getByLabel("Password", { exact: true }).fill(user.password);
+// //   await page.getByRole("button", { name: "Log In" }).click();
+// //   await page.waitForURL("/");
+// // }
 // /**
 //  * helper function to log a user out after completing the test
 //  */
@@ -108,8 +108,8 @@
 //     await signUpUser(page, viewer);
 //     await navigateInApp(page, `/profile/${profileOwner.username}`);
 //     await expect(
-//         page.getByRole("heading", { name: `Profile for ${profileOwner.username}` }),
-//       ).toBeVisible();
+//       page.getByRole("heading", { name: `Profile for ${profileOwner.username}` }),
+//     ).toBeVisible();
 //     await page1.getByRole("link", { name: "Direct Messages" }).click();
 //     await page1.getByRole("button", { name: "Create New Conversation" }).click();
 //     await expect(page1.getByPlaceholder("Type a message...")).toBeVisible();

@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
+import AutoLink from "../components/AutoLink.tsx";
 
 export default function DirectConversation() {
   const { conversationId } = useParams<{ conversationId: string }>();
@@ -70,7 +71,9 @@ export default function DirectConversation() {
               <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
                 {!isOwn && <div className="dm-message-sender">{msg.createdBy.username}</div>}
                 <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
-                  <div className="dm-bubble-content">{msg.text}</div>
+                  <div className="dm-bubble-content">
+                    <AutoLink text={msg.text} />
+                  </div>
                 </div>
               </div>
             );

@@ -24,6 +24,7 @@ import {
   removeFollower,
   getUserFollowingInfo,
 } from "../services/following.service.ts";
+import { deleteUserAccount } from "../services/deleteUser.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
 import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
@@ -291,3 +292,20 @@ export const postUnblockFollower: RestAPI<
   UserFollowingInfo,
   { username: string; followerUsername: string }
 > = async (req, res) => handleRemoveFollowerChange(req, res, unblockFollower);
+
+export const postDeleteAccount: RestAPI<{ success: boolean }> = async (req, res) => {
+  const body = zUserAuth.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const user = await checkAuth(body.data);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+
+  await deleteUserAccount(user);
+  res.send({ success: true });
+};

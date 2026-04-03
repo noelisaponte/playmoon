@@ -55,6 +55,7 @@ app.use(
         .post("/:username/followers/:followerUsername/remove", user.postRemoveFollower)
         .post("/logout", user.postLogout)
         .post("/list", user.postList)
+        .post("/delete-account", user.postDeleteAccount)
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),
     ),

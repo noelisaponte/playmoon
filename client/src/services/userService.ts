@@ -259,3 +259,21 @@ export const unblockFollower = async (
     return exceptionToErrorMsg(error);
   }
 };
+
+export const deleteAccount = async (auth: UserAuth): APIResponse<{ success: boolean }> => {
+  try {
+    const res = await api.post<{ success: boolean } | ErrorMsg>(
+      `${USER_API_URL}/delete-account`,
+      auth,
+      {
+        headers: {
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          Authorization: "Bearer " + auth.accessToken,
+        },
+      },
+    );
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
