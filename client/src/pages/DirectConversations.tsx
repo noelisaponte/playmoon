@@ -5,6 +5,7 @@ import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
 import { MoveLeft, MoveUp } from "lucide-react";
+import AutoLink from "../components/AutoLink.tsx";
 
 export default function DirectConversation() {
   const { conversationId } = useParams<{ conversationId: string }>();

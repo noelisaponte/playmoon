@@ -175,3 +175,16 @@
   margin-left: 0px;
   margin-right: 14px;
 }
+
+.dm-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.dm-bubble.own .dm-link {
+  color: #fff;
+}
+
+.dm-bubble.other .dm-link {
+  color: #2563eb;
+}

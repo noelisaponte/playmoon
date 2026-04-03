@@ -4,7 +4,7 @@ import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
-import { getUserById, updateUser } from "../services/userService";
+import { getUserById, updateUser, deleteAccount } from "../services/userService";
 import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
 import { type SafeUserInfo } from "@gamenite/shared";
 
@@ -14,8 +14,19 @@ export default function UpdateProfile() {
   const timeSince = useTimeSince();
   const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
+  function handleDeleteAccount() {
+    deleteAccount(userAuth).then((result) => {
+      if ("error" in result) {
+        setDeleteError(result.error);
+        return;
+      }
+      navigate("/login");
+    });
+  }
   const [userInfo, setUserInfo] = useState<SafeUserInfo | null>(null);
   useEffect(() => {
     getUserById(userAuth, userAuth.username).then((res) => {
@@ -115,6 +126,47 @@ export default function UpdateProfile() {
         </div>
       </div>
       <hr />
+      <div className="spacedSection">
+        <h3>Delete Account</h3>
+        {deleteError && <p className="error-message">{deleteError}</p>}
+        {!confirmDelete ? (
+          <button
+            className="danger narrow"
+            onClick={(e) => {
+              e.preventDefault();
+              setConfirmDelete(true);
+            }}
+          >
+            Delete Account
+          </button>
+        ) : (
+          <div>
+            <p style={{ color: "#ef4444" }}>
+              Are you sure? This will permanently delete your account and all your data.
+            </p>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button
+                className="danger narrow"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleDeleteAccount();
+                }}
+              >
+                Yes, Delete My Account
+              </button>
+              <button
+                className="secondary narrow"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setConfirmDelete(false);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
       <div className="labeled-section">
         <input
           type="checkbox"
