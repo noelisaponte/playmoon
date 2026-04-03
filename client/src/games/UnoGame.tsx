@@ -3,6 +3,7 @@ import UnoCard from "../components/UnoCard";
 import type { GameProps } from "../util/types";
 import { useState } from "react";
 import "./UnoGame.css";
+import UnoPlayer from "../components/UnoPlayer";
 
 export default function UnoGame({
   view,
@@ -156,67 +157,27 @@ export default function UnoGame({
       {/* Players */}
       <div
         className="horizontalSection flexCenter scrollableX"
-        style={{ gap: "8rem", marginTop: "2%" }}
+        style={{ gap: "8rem", marginTop: "5%" }}
       >
-        {/* Left player */}
-        {rotatedPlayers.length > 1 && (
-          <div className="verticalSection flexCenter" style={{ minWidth: "150px" }}>
-            {(() => {
-              const info = getPlayerInfo(rotatedPlayers[1]);
-              return (
-                <div style={{ textAlign: "center" }}>
-                  <strong>{info.player.display}</strong>
-
-                  <div>Cards: {info.cardCount}</div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-        {rotatedPlayers.length > 0 && (
-          <div className="verticalSection flexCenter scrollableX">
-            {(() => {
-              const info = getPlayerInfo(rotatedPlayers[0]);
-              return (
-                <div style={{ textAlign: "center" }}>
-                  <strong>{info.player.display}</strong>
-
-                  <div>Cards: {info.cardCount}</div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-        {/* Right player */}
-        {rotatedPlayers.length > 2 && (
-          <div className="verticalSection flexCenter" style={{ minWidth: "150px" }}>
-            {(() => {
-              const info = getPlayerInfo(rotatedPlayers[2]);
-              return (
-                <div style={{ textAlign: "center" }}>
-                  <strong>{info.player.display}</strong>
-
-                  <div>Cards: {info.cardCount}</div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
+        {rotatedPlayers.length > 1 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[0])} />}
+        {rotatedPlayers.length > 0 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[1])} />}
+        {rotatedPlayers.length > 2 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[2])} />}
       </div>
 
       {/* Middle row with board */}
       {/* Center board */}
-      <div className="horizontalSection flexCenter" style={{ gap: "2rem" }}>
+      <div
+        className="horizontalSection flexCenter"
+        style={{ gap: "2rem", transform: "scale(1.2,1.2)", marginTop: "2rem" }}
+      >
         {/* Draw pile */}
         <div style={{ cursor: isMyTurn ? "pointer" : "default" }} onClick={handleDraw}>
-          <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}>Draw Pile</div>
           <UnoCard card={null} />
         </div>
 
         {/* Discard pile */}
         {topCard && (
           <div>
-            <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem" }}>Discard Pile</div>
             <UnoCard card={topCard} />
           </div>
         )}
@@ -227,7 +188,7 @@ export default function UnoGame({
         <div
           style={{
             textAlign: "center",
-            padding: "1rem",
+            padding: "2rem",
             background: "#102813",
             borderRadius: "8px",
             position: "absolute",

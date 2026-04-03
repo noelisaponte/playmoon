@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
+import { MoveLeft, MoveUp } from "lucide-react";
 import AutoLink from "../components/AutoLink.tsx";
 
 export default function DirectConversation() {
@@ -17,7 +18,7 @@ export default function DirectConversation() {
   const otherParticipants = conversation?.participants.filter(
     (p) => p.user.username !== user.username,
   );
-  const headerTitle = otherParticipants?.map((p) => p.user.username).join(", ") ?? "Conversation";
+  const headerTitle = otherParticipants?.map((p) => p.user.display).join(", ") ?? "Conversation";
 
   useEffect(() => {
     if (!conversationId) {
@@ -49,7 +50,7 @@ export default function DirectConversation() {
     <div className="dm-page">
       <div className="dm-header">
         <button className="dm-back-btn" onClick={() => navigate("/dm")}>
-          ←
+          <MoveLeft />
         </button>
         <div className="dm-header-info">
           <div className="dm-header-name">{headerTitle}</div>
@@ -68,13 +69,15 @@ export default function DirectConversation() {
           messages.map((msg) => {
             const isOwn = msg.createdBy.username === user.username;
             return (
-              <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
-                {!isOwn && <div className="dm-message-sender">{msg.createdBy.username}</div>}
-                <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
-                  <div className="dm-bubble-content">
-                    <AutoLink text={msg.text} />
+              <div>
+                <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
+                  <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
+                    <div className="dm-bubble-content">
+                      <AutoLink text={msg.text} />
+                    </div>
                   </div>
                 </div>
+                {!isOwn && <div className="dm-message-sender">{msg.createdBy.display}</div>}
               </div>
             );
           })
@@ -96,7 +99,7 @@ export default function DirectConversation() {
           className={`dm-send-btn ${input.trim() ? "active" : ""}`}
           disabled={!input.trim()}
         >
-          ↑
+          <MoveUp />
         </button>
       </div>
     </div>

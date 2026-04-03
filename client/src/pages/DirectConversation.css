@@ -4,7 +4,7 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: #ffffff00;
 }
 
 .dm-header {
@@ -21,7 +21,7 @@
   font-size: 22px;
   cursor: pointer;
   padding: 4px 8px;
-  color: #2563eb;
+  color: rgba(200, 200, 100, 0.8);
   line-height: 1;
   transition: opacity 0.15s;
 }
@@ -38,7 +38,7 @@
 .dm-header-name {
   font-weight: 600;
   font-size: 15px;
-  color: #111;
+  color: #fff;
 }
 
 .dm-header-status {
@@ -53,7 +53,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: #f9fafb;
+  background: #f9fafb10;
 }
 
 .dm-message-row {
@@ -75,14 +75,15 @@
 }
 
 .dm-bubble.own {
-  background: #2563eb;
+  background: rgba(153, 124, 200, 0.3);
   color: #fff;
+  border: 1px solid #e5e7eb;
   border-bottom-right-radius: 4px;
 }
 
 .dm-bubble.other {
-  background: #fff;
-  color: #111;
+  background: #111;
+  color: #fff;
   border: 1px solid #e5e7eb;
   border-bottom-left-radius: 4px;
 }
@@ -106,7 +107,7 @@
   border-top: 1px solid #e5e7eb;
   display: flex;
   gap: 8px;
-  background: #fff;
+  background: #ffffff00;
 }
 
 .dm-input {
@@ -116,16 +117,16 @@
   border: 1px solid #d1d5db;
   font-size: 14px;
   outline: none;
-  background: #f9fafb;
+  background: #fff;
   transition: border-color 0.15s;
 }
 
 .dm-input:focus {
-  border-color: #2563eb;
+  border-color: oklch(26.649% 0.1074 305.525 / 0.9);
 }
 
 .dm-send-btn {
-  background: #93c5fd;
+  background: rgba(227, 197, 255, 0.515);
   color: #fff;
   border: none;
   border-radius: 50%;
@@ -141,37 +142,38 @@
 }
 
 .dm-send-btn.active {
-  background: #2563eb;
+  background: rgba(153, 124, 200, 0.3);
   cursor: pointer;
 }
 
 .dm-send-btn.active:hover {
-  background: #1d4ed8;
+  background: rgba(108, 80, 154, 0.3);
 }
 
 .dm-empty {
   text-align: center;
-  color: #9ca3af;
+  color: #fff;
   padding: 32px 0;
   font-size: 14px;
 }
 
 .dm-leave-btn {
   background: none;
-  border: 1px solid #d1d5db;
+  border: 1px solid rgba(200, 200, 100, 0.8);
   border-radius: 6px;
   padding: 4px 12px;
   font-size: 12px;
-  color: #6b7280;
+  color: #fff;
   cursor: pointer;
   margin-left: auto;
 }
 
 .dm-message-sender {
   font-size: 11px;
-  color: #6b7280;
-  margin-bottom: 2px;
-  margin-left: 14px;
+  color: #fff;
+  margin-top: 2px;
+  margin-left: 0px;
+  margin-right: 14px;
 }
 
 .dm-link {

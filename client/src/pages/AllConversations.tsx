@@ -40,6 +40,7 @@ export default function DMList() {
       <div className="spacedSection">
         <h2>All Conversations</h2>
         <p>Please go to another user's profile to create and add them to a conversation.</p>
+        <hr className="spacer" />
         {pending.length > 0 && (
           <>
             <h3>Pending Requests</h3>
@@ -66,6 +67,7 @@ export default function DMList() {
             </div>
           </>
         )}
+        <hr className="spacer" />
         <h3>Conversations</h3>
         {accepted.length === 0 ? (
           <div>No conversations</div>

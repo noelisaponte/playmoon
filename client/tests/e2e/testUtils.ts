@@ -53,7 +53,8 @@ export async function createAndLoadGame(
   // User 1 creates a new game
   await page1.getByRole("button", { name: "Create New Game" }).click();
   await page1.waitForURL("/game/new");
-  await page1.getByLabel("Game selection").selectOption(gameId);
+  // await page1.getByLabel("Game selection").selectOption(gameId);
+  await page1.locator(`[data-game="${gameId}"]`).click();
   await page1.getByRole("button", { name: "Create New Game" }).click();
 
   // Causes Playwright to auto-wait for for game to be enabled
@@ -77,14 +78,14 @@ export async function createAndLoadGame(
       page2
         .getByRole("listitem")
         .filter({ hasText: username1 })
-        .getByRole("link", { name: /^A game of .+/ }),
+        .getByRole("link", { name: /^(Nim|Number Guesser|Uno)$/ }),
     ).toHaveCount(1);
   }
 
   await page2
     .getByRole("listitem")
     .filter({ hasText: username1 })
-    .getByRole("link", { name: /^A game of .+/ })
+    .getByRole("link", { name: /^(Nim|Number Guesser|Uno)$/ })
     .click();
 
   if (doAssess) {

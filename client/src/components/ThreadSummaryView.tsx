@@ -19,12 +19,12 @@ export default function ThreadSummaryView({
 
   return (
     <div className="threadSummary" role="listitem">
-      <div className="postStats" onClick={() => navigate(`/forum/post/${threadId}`)}>
-        {comments} {comments === 1 ? "reply" : "replies"}
-      </div>
       <NavLink to={`/forum/post/${threadId}`} className="mid">
         {title}
       </NavLink>
+      <div className="postStats" onClick={() => navigate(`/forum/post/${threadId}`)}>
+        {comments} {comments === 1 ? "reply" : "replies"}
+      </div>
       <div className="lastActivity">
         <UserLink user={createdBy} capitalize /> posted {timeSince(createdAt)}
       </div>

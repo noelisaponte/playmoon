@@ -16,26 +16,26 @@ export default function DMSummaryView({ conversation }: DMListProps) {
       displayName = "Unknown";
       break;
     case 1:
-      displayName = otherUsersList[0].user.username;
+      displayName = otherUsersList[0].user.display;
       break;
     case 2:
-      displayName = otherUsersList[0].user.username + ", " + otherUsersList[1].user.username;
+      displayName = otherUsersList[0].user.display + ", " + otherUsersList[1].user.display;
       break;
     case 3:
       displayName =
-        otherUsersList[0].user.username +
+        otherUsersList[0].user.display +
         ", " +
-        otherUsersList[1].user.username +
+        otherUsersList[1].user.display +
         ", " +
-        otherUsersList[2].user.username;
+        otherUsersList[2].user.display;
       break;
     default:
       displayName =
-        otherUsersList[0].user.username +
+        otherUsersList[0].user.display +
         ", " +
-        otherUsersList[1].user.username +
+        otherUsersList[1].user.display +
         ", " +
-        otherUsersList[2].user.username +
+        otherUsersList[2].user.display +
         ", ...";
   }
   function handleClick() {
