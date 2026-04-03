@@ -17,7 +17,7 @@ export default function DirectConversation() {
   const otherParticipants = conversation?.participants.filter(
     (p) => p.user.username !== user.username,
   );
-  const headerTitle = otherParticipants?.map((p) => p.user.username).join(", ") ?? "Conversation";
+  const headerTitle = otherParticipants?.map((p) => p.user.display).join(", ") ?? "Conversation";
 
   useEffect(() => {
     if (!conversationId) {
@@ -68,10 +68,12 @@ export default function DirectConversation() {
           messages.map((msg) => {
             const isOwn = msg.createdBy.username === user.username;
             return (
-              <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
-                {!isOwn && <div className="dm-message-sender">{msg.createdBy.username}</div>}
-                <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
-                  <div className="dm-bubble-content">{msg.text}</div>
+              <div>
+                {!isOwn && <div className="dm-message-sender">{msg.createdBy.display}</div>}
+                <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
+                  <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
+                    <div className="dm-bubble-content">{msg.text}</div>
+                  </div>
                 </div>
               </div>
             );

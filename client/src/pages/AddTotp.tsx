@@ -84,7 +84,11 @@ export default function AddTotp() {
           Verify code
         </button>
 
-        <button className="narrowcenter primary" style={{ marginInline: 0 }} onClick={() => navigate("/login")}>
+        <button
+          className="narrowcenter primary"
+          style={{ marginInline: 0 }}
+          onClick={() => navigate("/login")}
+        >
           Back to login
         </button>
       </div>

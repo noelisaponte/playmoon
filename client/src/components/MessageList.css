@@ -46,7 +46,7 @@ div.chatScroller .chatContent {
   padding-block: 0.5rem;
   padding-inline: 0.75rem;
   border-radius: 0.5rem;
-  background-color: oklch(31.099% 0.10835 239.788);;
+  background-color: oklch(31.099% 0.10835 239.788);
 }
 
 div.chatScroller .chatMe .chatContent {

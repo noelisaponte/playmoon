@@ -1,7 +1,7 @@
 import type { UnoCard as UnoCardType } from "@gamenite/shared";
 import UnoCard from "../components/UnoCard.tsx";
 import useNewGameForm from "../hooks/useNewGameForm.ts";
-import { gameNames } from "../util/consts.ts";
+//import { gameNames } from "../util/consts.ts";
 
 import "./NewGame.css";
 

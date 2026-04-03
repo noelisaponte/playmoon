@@ -6,20 +6,26 @@
 }
 
 .achievement-bubble.earned {
-  background: #22c55e;
+  background: #ffffff;
+  filter: drop-shadow(2px 3px 6px rgba(255, 239, 100, 0.6)) drop-shadow(0 0 2px #fff);
 }
 
 .achievement-bubble.not-earned {
-  background: #ef4444;
+  background: radial-gradient(circle at 30% 30%, #374151, #111827 70%);
+  box-shadow: 
+    inset -4px -6px 10px rgba(0, 0, 0, 0.8),   /* shadowed side */
+    inset 2px 3px 6px rgba(255, 255, 255, 0.05); /* faint surface variation */
+  
+  filter: none; /* remove glow */
 }
 
 .achievement-name {
   font-size: 14px;
-  color: #111;
+  color: #fff;
 }
 .dimmed {
   font-size: 14px;
-  color: #111;
+  color: #fff;
 }
 
 .achievement-row {
@@ -28,5 +34,5 @@
   flex-direction: row;
   gap: 1rem;
   align-items: center;
-  color: #111;
+  color: #fff;
 }

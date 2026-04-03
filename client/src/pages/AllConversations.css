@@ -31,7 +31,7 @@
   margin: 0;
   font-size: 22px;
   font-weight: 700;
-  color: #111;
+  color: #fff;
 }
 
 .conversations-list {
@@ -69,9 +69,9 @@
 }
 
 .dm-accept-btn {
-  background: #22c55e;
+  background: var(--background-gradient);
   color: #fff;
-  border: none;
+  border: 1px solid #fff;
   border-radius: 6px;
   padding: 6px 12px;
   font-size: 12px;
@@ -79,13 +79,13 @@
 }
 
 .dm-accept-btn:hover {
-  background: #16a34a;
+  background: var(--primary);
 }
 
 .dm-decline-btn {
-  background: #9ca3af;
+  background: rgba(227, 197, 255, 0.515);
   color: #fff;
-  border: none;
+  border: 1px solid #fff;
   border-radius: 6px;
   padding: 6px 12px;
   font-size: 12px;
@@ -93,13 +93,13 @@
 }
 
 .dm-decline-btn:hover {
-  background: #6b7280;
+  background: rgba(153, 124, 200, 0.3);
 }
 
 .dm-delete-btn {
-  background: #ef4444;
+  background: #111;
   color: #fff;
-  border: none;
+  border: 1px solid #fff;
   border-radius: 6px;
   padding: 6px 12px;
   font-size: 12px;
@@ -108,5 +108,11 @@
 }
 
 .dm-delete-btn:hover {
-  background: #dc2626;
+  background: #111;
+}
+
+.spacer {
+  border: none;
+  height: 1rem;
+  margin: 0;
 }
