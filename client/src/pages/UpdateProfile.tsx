@@ -4,10 +4,9 @@ import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
-import { getUserById, updateUser } from "../services/userService";
+import { getUserById, updateUser, deleteAccount } from "../services/userService";
 import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
 import { type SafeUserInfo } from "@gamenite/shared";
-import { deleteAccount } from "../services/userService";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
@@ -20,7 +19,7 @@ export default function UpdateProfile() {
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
   function handleDeleteAccount() {
-    deleteAccount(auth).then((result) => {
+    deleteAccount(userAuth).then((result) => {
       if ("error" in result) {
         setDeleteError(result.error);
         return;
@@ -167,6 +166,7 @@ export default function UpdateProfile() {
             </div>
           </div>
         )}
+      </div>
       <div className="labeled-section">
         <input
           type="checkbox"
