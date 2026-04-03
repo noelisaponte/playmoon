@@ -69,12 +69,12 @@ export default function DirectConversation() {
             const isOwn = msg.createdBy.username === user.username;
             return (
               <div>
-                {!isOwn && <div className="dm-message-sender">{msg.createdBy.display}</div>}
                 <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
                   <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
                     <div className="dm-bubble-content">{msg.text}</div>
                   </div>
                 </div>
+                {!isOwn && <div className="dm-message-sender">{msg.createdBy.display}</div>}
               </div>
             );
           })
