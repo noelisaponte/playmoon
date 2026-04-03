@@ -25,6 +25,7 @@ export default function NewGame() {
       <h2>Create new game</h2>
       <div className="gameListHolder">
         <div
+          data-game="uno"
           className={`gameItem ${gameKey === "uno" ? "gameItemSelected" : ""}`}
           onClick={() => {
             handleInputChange("uno");
@@ -68,6 +69,7 @@ export default function NewGame() {
           </div>
         </div>
         <div
+          data-game="nim"
           className={`gameItem ${gameKey === "nim" ? "gameItemSelected" : ""}`}
           onClick={() => {
             handleInputChange("nim");
@@ -119,6 +121,7 @@ export default function NewGame() {
           </div>
         </div>
         <div
+          data-game="guess"
           className={`gameItem ${gameKey === "guess" ? "gameItemSelected" : ""}`}
           onClick={() => {
             handleInputChange("guess");

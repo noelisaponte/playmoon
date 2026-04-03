@@ -72,7 +72,9 @@ export default function DirectConversation() {
               <div>
                 <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
                   <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
-                    <div className="dm-bubble-content">{msg.text}</div>
+                    <div className="dm-bubble-content">
+                      <AutoLink text={msg.text} />
+                    </div>
                   </div>
                 </div>
                 {!isOwn && <div className="dm-message-sender">{msg.createdBy.display}</div>}
