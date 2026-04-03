@@ -23,6 +23,7 @@ export type DateISO = string;
 export interface AuthRecord {
   userId: RecordId; // References User models
   password: string;
+  totpSecret?: string;
   salt: string; // Salt used for hashing the password
 }
 
@@ -116,13 +117,15 @@ export interface ThreadRecord {
  * - `password`: user's password
  * - `display`: A display name
  * - `createdAt`: when this user registered.
- *  - 'achievements' : user acheivements
+ * - 'achievements' : user acheivements
+ * - 'showAchievements' : user wants to show achievements (or not)
  */
 export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
   achievements: AchievementInfo[];
+  showAchievements: boolean;
   accessToken?: string;
   refreshToken?: string;
   loginRequestTimestamps: DateISO[];

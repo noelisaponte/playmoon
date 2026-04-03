@@ -81,9 +81,55 @@ export default function UnoGame({
       {/* Show game state if game is over */}
       {view.winner !== null && (
         <div
-          style={{ padding: "1rem", textAlign: "center", fontSize: "1.5rem", fontWeight: "bold" }}
+          style={{
+            position: "absolute",
+            top: "25%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            background: "#102813",
+            borderRadius: "8px",
+            border: "solid 4px #ccc",
+            zIndex: 100,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "1rem",
+          }}
         >
-          🎉 {players[view.winner].display} wins! 🎉
+          <p
+            style={{
+              padding: "1rem",
+              textAlign: "center",
+              fontSize: "1.7rem",
+              fontWeight: "bold",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "0.5rem",
+            }}
+          >
+            <p style={{ color: "aquamarine" }}>{players[view.winner].display}</p> wins!
+          </p>
+          <div
+            style={{
+              display: "flex",
+              marginTop: "4rem",
+              gap: "2rem",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ animation: "3s bounce-rotate infinite" }}>
+              <UnoCard card={null} />
+            </div>
+            <img
+              src="/rabbitAndMoon.png"
+              style={{ width: "100px", height: "100px", animation: "3s bounce-rotate infinite" }}
+            />
+            <div style={{ animation: "3s bounce-rotate infinite" }}>
+              <UnoCard card={null} />
+            </div>
+          </div>
         </div>
       )}
 
@@ -122,7 +168,6 @@ export default function UnoGame({
                   <strong>{info.player.display}</strong>
 
                   <div>Cards: {info.cardCount}</div>
-                  {info.isWinner && "👑"}
                 </div>
               );
             })()}
@@ -137,7 +182,6 @@ export default function UnoGame({
                   <strong>{info.player.display}</strong>
 
                   <div>Cards: {info.cardCount}</div>
-                  {info.isWinner && "👑"}
                 </div>
               );
             })()}
@@ -153,7 +197,6 @@ export default function UnoGame({
                   <strong>{info.player.display}</strong>
 
                   <div>Cards: {info.cardCount}</div>
-                  {info.isWinner && "👑"}
                 </div>
               );
             })()}

@@ -19,9 +19,11 @@
     "axios": "^1.13.1",
     "dayjs": "^1.11.19",
     "lucide-react": "^0.577.0",
+    "qrcodejs": "^1.0.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-error-boundary": "^6.0.0",
+    "react-qr-code": "^2.0.18",
     "react-router-dom": "^7.9.5",
     "socket.io-client": "^4.8.1"
   },
