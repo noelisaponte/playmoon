@@ -33,6 +33,22 @@
     -1px -1px 3px rgba(255, 255, 255, 0.1);
 }
 
+.new-follower-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c084fc;
+  margin-left: auto;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px 2px rgba(192, 132, 252, 0.7);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { box-shadow: 0 0 6px 2px rgba(192, 132, 252, 0.7); }
+  50% { box-shadow: 0 0 10px 4px rgba(192, 132, 252, 0.4); }
+}
+
 .menu_selected {
   background: oklch(26.649% 0.1074 305.525 / 0.9);
   border-radius: 0.5rem;

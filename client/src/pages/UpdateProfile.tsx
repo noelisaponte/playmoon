@@ -7,6 +7,8 @@ import useAuth from "../hooks/useAuth";
 import { getUserById, updateUser, deleteAccount } from "../services/userService";
 import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
 import { type SafeUserInfo } from "@gamenite/shared";
+import "./UpdateProfile.css";
+import Connections from "./Connections.tsx";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
@@ -110,99 +112,75 @@ export default function UpdateProfile() {
           />
         </div>
       </div>
-      <hr />
       {err && <p className="error-message">{err}</p>}
       <div>
         <button className="primary narrow">Submit</button>
       </div>
       <div className="smallAndGray">After updating your profile, you will be logged out</div>
+
       <hr />
-      <div className="spacedSection">
-        <h3>Connections</h3>
-        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
-          <button onClick={() => navigate(`/profile/${user.username}/friends`)}>Friends</button>
-          <button onClick={() => navigate(`/profile/${user.username}/followers`)}>Followers</button>
-          <button onClick={() => navigate(`/profile/${user.username}/following`)}>Following</button>
-        </div>
-      </div>
+      <Connections username={user.username} />
+      <hr />
+      {/* achievements */}
+      <label className="toggle-row" htmlFor="showAchievementsToggle">
+        <span className="toggle-label">Make achievements public</span>
+        <span className={`toggle-track ${showAchievements ? "on" : ""}`}>
+          <input
+            type="checkbox"
+            id="showAchievementsToggle"
+            checked={showAchievements}
+            style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
+            onChange={async () => {
+              const newValue = !showAchievements;
+              await updateUser(userAuth, { showAchievements: newValue });
+              const res = await getUserById(userAuth, userAuth.username);
+              if (!("error" in res)) setUserInfo(res);
+            }}
+          />
+          <span className="toggle-thumb" />
+        </span>
+      </label>
       <hr />
       <div className="spacedSection">
         <h3>Delete Account</h3>
         {deleteError && <p className="error-message">{deleteError}</p>}
-        {!confirmDelete ? (
-          <button
-            className="danger narrow"
-            onClick={(e) => {
-              e.preventDefault();
-              setConfirmDelete(true);
-            }}
-          >
-            Delete Account
-          </button>
-        ) : (
-          <div>
-            <p style={{ color: "#ef4444" }}>
-              Are you sure? This will permanently delete your account and all your data.
-            </p>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-              <button
-                className="danger narrow"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleDeleteAccount();
-                }}
-              >
-                Yes, Delete My Account
-              </button>
-              <button
-                className="secondary narrow"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setConfirmDelete(false);
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-      <div className="labeled-section">
-        <input
-          type="checkbox"
-          id="showAchievementsToggle"
-          checked={showAchievements}
-          onChange={async () => {
-            const newValue = !showAchievements;
-            await updateUser(userAuth, { showAchievements: newValue });
-
-            const res = await getUserById(userAuth, userAuth.username);
-            if (!("error" in res)) {
-              setUserInfo(res);
-            }
-          }}
-        />
-        <label htmlFor="showAchievementsToggle"> Make achievements public </label>
-      </div>
-      <hr />
-      <div className="content">
-        <div className="spacedSection">
-          <h3>Achievements</h3>
-          {userInfo === null ? (
-            <div>Loading...</div>
+        <div>
+          {" "}
+          {!confirmDelete ? (
+            <button
+              className="danger narrow"
+              onClick={(e) => {
+                e.preventDefault();
+                setConfirmDelete(true);
+              }}
+            >
+              Delete Account
+            </button>
           ) : (
-            <div className="achievement-list" role="list">
-              {ALL_ACHIEVEMENT_LIST?.map((achievement) => {
-                const earned = earnedNames.has(achievement.achievementName);
-                return (
-                  <div className="achievement-row" key={achievement.achievementName}>
-                    <div className={`achievement-bubble ${earned ? "earned" : "not-earned"}`} />
-                    <span className={`achievement-name ${earned ? "" : "dimmed"}`}>
-                      {achievement.achievementName}
-                    </span>
-                  </div>
-                );
-              })}
+            <div>
+              <p style={{ color: "#ef4444" }}>
+                Are you sure? This will permanently delete your account and all your data.
+              </p>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button
+                  className="danger narrow"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleDeleteAccount();
+                  }}
+                >
+                  Yes, Delete My Account
+                </button>
+                <button
+                  className="secondary narrow"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setConfirmDelete(false);
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           )}
         </div>

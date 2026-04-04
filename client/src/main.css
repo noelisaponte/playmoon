@@ -16,7 +16,6 @@
 /** Buttons **/
 button {
   cursor: pointer;
-  margin: 2%;
 }
 
 button.widefill {
@@ -199,6 +198,32 @@ hr {
 
 body {
   background: var(--background-gradient);
+  color: var(--primary-text);
+}
+
+select {
+  background: rgba(20, 8, 48, 0.8);
+  color: var(--primary-text);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.4rem 2.25rem 0.4rem 0.75rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23c084fc' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+select:focus {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+select option {
+  background: #130a2e;
   color: var(--primary-text);
 }
 
