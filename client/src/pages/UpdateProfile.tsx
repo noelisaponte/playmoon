@@ -41,85 +41,89 @@ export default function UpdateProfile() {
   const showAchievements = userInfo?.showAchievements ?? false;
 
   return (
-    <form className="content spacedSection" onSubmit={handleSubmit}>
-      <h2>Profile</h2>
-      <div>
-        <h3>General information</h3>
-        <ul>
-          <li>Username: {user.username}</li>
-          <li>Account created {timeSince(user.createdAt)}</li>
-        </ul>
-      </div>
-      <hr />
-      <div className="spacedSection">
-        <h3>Display name</h3>
-        <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
-          <input
-            className="widefill notTooWide"
-            value={display}
-            onChange={(e) => setDisplay(e.target.value)}
-          />
-          <button
-            className="secondary narrow"
-            onClick={(e) => {
-              e.preventDefault();
-              setDisplay(user.display);
-            }}
-          >
-            Reset
-          </button>
+    <div className="content spacedSection">
+      {" "}
+      <form className=" spacedSection" onSubmit={handleSubmit}>
+        <h2>Profile</h2>
+        <div>
+          <h3>General information</h3>
+          <ul>
+            <li>Username: {user.username}</li>
+            <li>Account created {timeSince(user.createdAt)}</li>
+          </ul>
         </div>
-      </div>
-      <hr />
-      <div className="spacedSection">
-        <h3>Reset password</h3>
-        <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
-          <input
-            type={showPass ? "input" : "password"}
-            className="widefill notTooWide"
-            placeholder="New password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <button
-            className="secondary narrow"
-            onClick={(e) => {
-              e.preventDefault();
-              setPassword("");
-              setConfirm("");
-            }}
-          >
-            Reset
-          </button>
-          <button
-            className="secondary narrow"
-            aria-label="Toggle show password"
-            onClick={(e) => {
-              e.preventDefault();
-              setShowPass((v) => !v);
-            }}
-          >
-            {showPass ? "Hide" : "Reveal"}
-          </button>
+        <hr />
+        <div className="spacedSection">
+          <h3>Display name</h3>
+          <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+            <input
+              className="widefill notTooWide"
+              value={display}
+              onChange={(e) => setDisplay(e.target.value)}
+            />
+            <button
+              className="secondary narrow"
+              onClick={(e) => {
+                e.preventDefault();
+                setDisplay(user.display);
+              }}
+            >
+              Reset
+            </button>
+          </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
-          <input
-            type={showPass ? "input" : "password"}
-            className="widefill notTooWide"
-            placeholder="Confirm new password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-          />
+        <hr />
+        <div className="spacedSection">
+          <h3>Reset password</h3>
+          <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+            <input
+              type={showPass ? "input" : "password"}
+              className="widefill notTooWide"
+              placeholder="New password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              className="secondary narrow"
+              onClick={(e) => {
+                e.preventDefault();
+                setPassword("");
+                setConfirm("");
+              }}
+            >
+              Reset
+            </button>
+            <button
+              className="secondary narrow"
+              aria-label="Toggle show password"
+              onClick={(e) => {
+                e.preventDefault();
+                setShowPass((v) => !v);
+              }}
+            >
+              {showPass ? "Hide" : "Reveal"}
+            </button>
+          </div>
+          <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+            <input
+              type={showPass ? "input" : "password"}
+              className="widefill notTooWide"
+              placeholder="Confirm new password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+          </div>
         </div>
-      </div>
-      {err && <p className="error-message">{err}</p>}
-      <div>
-        <button className="primary narrow">Submit</button>
-      </div>
-      <div className="smallAndGray">After updating your profile, you will be logged out</div>
-
+        {err && <p className="error-message">{err}</p>}
+        <div>
+          <button className="primary narrow">Submit</button>
+        </div>
+        <div className="smallAndGray">After updating your profile, you will be logged out</div>
+      </form>
       <hr />
-      <Connections username={user.username} />
+      <div style={{ margin: "-2%" }}>
+        <Connections />
+      </div>
       <hr />
       {/* achievements */}
       <label className="toggle-row" htmlFor="showAchievementsToggle">
@@ -185,6 +189,6 @@ export default function UpdateProfile() {
           )}
         </div>
       </div>
-    </form>
+    </div>
   );
 }

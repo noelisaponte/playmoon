@@ -57,7 +57,7 @@
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--purple-light);
+  color: var(--highlight-text);
   border-bottom: 1px solid rgba(168, 85, 247, 0.15);
   background: rgba(109, 40, 217, 0.1);
 }
