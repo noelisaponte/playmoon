@@ -1,90 +1,100 @@
 import "./AllConversations.css";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import useSocketsForDMList from "../hooks/useSocketsForDMList.ts";
+import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
-import DMSummaryView from "../components/DMSummaryView.tsx";
 import useLoginContext from "../hooks/useLoginContext.ts";
+import { MoveUp } from "lucide-react";
+import AutoLink from "../components/AutoLink.tsx";
+import DirectConversation from "../components/DirectConversations.tsx";
+import type { ConvoSummary } from "../util/types.ts";
+import ConversationItem from "../components/ConversationItem.tsx";
 
-export default function DMList() {
+export default function AllConversations() {
   const { conversations } = useSocketsForDMList();
-  const { acceptConversation, declineConversation, leaveConversation } = useAddToConversation();
-  const navigate = useNavigate();
+  const { acceptConversation, declineConversation } = useAddToConversation();
   const { user } = useLoginContext();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const pending =
-    conversations?.filter((convo) =>
-      convo.participants.some((p) => p.user.username === user.username && p.status === "pending"),
+    (conversations as ConvoSummary[] | null)?.filter((c) =>
+      c.participants.some((p) => p.user.username === user.username && p.status === "pending"),
     ) ?? [];
 
   const accepted =
-    conversations?.filter((convo) =>
-      convo.participants.some((p) => p.user.username === user.username && p.status === "accepted"),
+    (conversations as ConvoSummary[] | null)?.filter((c) =>
+      c.participants.some((p) => p.user.username === user.username && p.status === "accepted"),
     ) ?? [];
 
-  function handleDelete(conversationId: string) {
-    leaveConversation(conversationId);
-  }
-
   function handleAccept(conversationId: string) {
-    acceptConversation(conversationId).then(() => {
-      navigate(`/dm/${conversationId}`);
-    });
-  }
-
-  function handleDecline(conversationId: string) {
-    declineConversation(conversationId);
+    acceptConversation(conversationId).then(() => setSelectedId(conversationId));
   }
 
   return (
-    <div className="content">
-      <div className="spacedSection">
-        <h2>All Conversations</h2>
-        <p>Please go to another user's profile to create and add them to a conversation.</p>
-        <hr className="spacer" />
-        {pending.length > 0 && (
+    <div className="dm-split">
+      {/* Left: conversation list */}
+      <div className="dm-split-list">
+        <div className="dm-split-list-header">Direct Messages</div>
+
+        {conversations === null ? (
+          <div className="dm-loading">Loading…</div>
+        ) : (
           <>
-            <h3>Pending Requests</h3>
-            <div className="dottedList" role="list">
-              {pending.map((convo) => (
-                <div key={convo.conversationId} className="dm-list-row">
-                  <DMSummaryView conversation={convo} />
-                  <div className="dm-list-actions">
-                    <button
-                      className="dm-accept-btn"
-                      onClick={() => handleAccept(convo.conversationId)}
-                    >
-                      Accept
-                    </button>
-                    <button
-                      className="dm-decline-btn"
-                      onClick={() => handleDecline(convo.conversationId)}
-                    >
-                      Decline
-                    </button>
+            {pending.length > 0 && (
+              <div className="dm-pending-section">
+                <div className="dm-section-label">Pending</div>
+                {pending.map((c) => (
+                  <div key={c.conversationId} className="dm-pending-item">
+                    <ConversationItem
+                      conversation={c}
+                      selected={false}
+                      currentUsername={user.username}
+                      onClick={() => {}}
+                    />
+                    <div className="dm-pending-actions">
+                      <button
+                        className="dm-accept-btn"
+                        onClick={() => handleAccept(c.conversationId)}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        className="dm-decline-btn"
+                        onClick={() => declineConversation(c.conversationId)}
+                      >
+                        Decline
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
+
+            {accepted.length === 0 ? (
+              <div className="dm-list-empty">No conversations yet.</div>
+            ) : (
+              <div className="dm-convo-list">
+                {accepted.map((c) => (
+                  <ConversationItem
+                    key={c.conversationId}
+                    conversation={c}
+                    selected={selectedId === c.conversationId}
+                    currentUsername={user.username}
+                    onClick={() => setSelectedId(c.conversationId)}
+                  />
+                ))}
+              </div>
+            )}
           </>
         )}
-        <hr className="spacer" />
-        <h3>Conversations</h3>
-        {accepted.length === 0 ? (
-          <div>No conversations</div>
+      </div>
+
+      {/* Right: DM panel */}
+      <div className="dm-split-panel">
+        {selectedId ? (
+          <DirectConversation conversationId={selectedId} onLeave={() => setSelectedId(null)} />
         ) : (
-          <div className="dottedList" role="list">
-            {accepted.map((convo) => (
-              <div key={convo.conversationId} className="dm-list-row">
-                <DMSummaryView conversation={convo} />
-                <button
-                  className="dm-delete-btn"
-                  onClick={() => handleDelete(convo.conversationId)}
-                >
-                  Delete
-                </button>
-              </div>
-            ))}
-          </div>
+          <div className="dm-split-placeholder">Select a conversation to see it here</div>
         )}
       </div>
     </div>

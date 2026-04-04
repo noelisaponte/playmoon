@@ -1,0 +1,65 @@
+.dm-convo-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+}
+
+.dm-convo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+  text-align: left;
+  width: 100%;
+  border-radius: 0;
+  transition: background 0.1s;
+}
+
+.dm-convo-item:hover {
+  background: oklch(26.649% 0.1074 305.525 / 0.4);
+}
+
+.dm-convo-item.selected {
+  background: oklch(26.649% 0.1074 305.525 / 0.8);
+}
+
+.dm-convo-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: oklch(36% 0.12 305);
+  color: var(--primary-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.dm-convo-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.dm-convo-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-convo-preview {
+  font-size: 0.75rem;
+  color: oklch(70% 0.04 309);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

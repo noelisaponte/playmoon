@@ -152,6 +152,10 @@ export const socketLeaveDM: SocketAPI = (socket) => async (body) => {
     await leaveDM(conversationId, user);
     await socket.leave(conversationId);
     socket.emit("dmLeft", { conversationId });
+
+    // Refresh the conversation list for this user
+    const updatedList = await getDMsForUser(user);
+    socket.emit("dmListUpdated", updatedList);
   } catch (err) {
     logSocketError(socket, err);
   }
@@ -175,6 +179,10 @@ export const socketAcceptDM: SocketAPI = (socket, io) => async (body) => {
     // Send the full conversation (with messages) back to the user
     socket.emit("dmAccepted", conversation);
 
+    // Refresh the conversation list for this user
+    const updatedList = await getDMsForUser(user);
+    socket.emit("dmListUpdated", updatedList);
+
     // Notify others that this user accepted
     socket.to(conversationId).emit("dmParticipantAccepted", {
       conversationId,
@@ -196,6 +204,10 @@ export const socketDeclineDM: SocketAPI = (socket) => async (body) => {
 
     await declineDM(conversationId, user);
     socket.emit("dmDeclined", { conversationId });
+
+    // Refresh the conversation list for this user
+    const updatedList = await getDMsForUser(user);
+    socket.emit("dmListUpdated", updatedList);
   } catch (err) {
     logSocketError(socket, err);
   }

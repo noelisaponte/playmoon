@@ -3,7 +3,7 @@ import useConnectionList from "../hooks/useConnectionList.ts";
 import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
 import useAuth from "../hooks/useAuth.ts";
 import type { SafeUserInfo } from "@gamenite/shared";
-import { detectNewFollowers, markFollowersSeen } from "../hooks/useNewFollowers.ts";
+import { markFollowersSeen } from "../hooks/useNewFollowers.ts";
 import "./Connections.css";
 
 type Tab = "friends" | "followers" | "following";
@@ -25,16 +25,6 @@ export default function Connections() {
   const friends = useConnectionList(user.username, "friends");
   const followers = useConnectionList(user.username, "followers");
   const following = useConnectionList(user.username, "following");
-
-  // Detect new followers whenever the list loads
-  useEffect(() => {
-    if (!("message" in followers)) {
-      detectNewFollowers(
-        user.username,
-        followers.map((f) => f.username),
-      );
-    }
-  }, [followers, user.username]);
 
   function handleTabClick(key: Tab) {
     setActiveTab(key);

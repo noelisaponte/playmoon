@@ -25,7 +25,7 @@ import FollowerList from "./pages/FollowerList.tsx";
 import FollowingList from "./pages/FollowingList.tsx";
 import FriendList from "./pages/FriendList.tsx";
 import DMList from "./pages/AllConversations.tsx";
-import DirectConversation from "./pages/DirectConversations.tsx";
+import DirectConversation from "./components/DirectConversations.tsx";
 import AchievementList from "./pages/Achievements.tsx";
 import Connections from "./pages/Connections.tsx";
 

@@ -1,30 +1,28 @@
 import "./DirectConversation.css";
 import { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
 import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
-import { MoveLeft, MoveUp } from "lucide-react";
-import AutoLink from "../components/AutoLink.tsx";
+import AutoLink from "./AutoLink.tsx";
+import { MoveUp } from "lucide-react";
 
-export default function DirectConversation() {
-  const { conversationId } = useParams<{ conversationId: string }>();
-  const navigate = useNavigate();
+export default function DirectConversation({
+  conversationId,
+  onLeave,
+}: {
+  conversationId: string;
+  onLeave: () => void;
+}) {
   const { user } = useLoginContext();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [input, setInput] = useState("");
-  const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId ?? "");
   const { leaveConversation } = useAddToConversation();
+  const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId);
+  const [input, setInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
   const otherParticipants = conversation?.participants.filter(
     (p) => p.user.username !== user.username,
   );
   const headerTitle = otherParticipants?.map((p) => p.user.display).join(", ") ?? "Conversation";
-
-  useEffect(() => {
-    if (!conversationId) {
-      navigate("/dm");
-    }
-  }, [conversationId, navigate]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -37,40 +35,30 @@ export default function DirectConversation() {
     setInput("");
   }
 
-  if (!conversationId) {
-    return null;
-  }
-
   function handleLeave() {
-    if (!conversationId) return;
-    leaveConversation(conversationId).then(() => navigate("/dm"));
+    leaveConversation(conversationId).then(() => onLeave());
   }
 
   return (
-    <div className="dm-page">
-      <div className="dm-header">
-        <button className="dm-back-btn" onClick={() => navigate("/dm")}>
-          <MoveLeft />
-        </button>
-        <div className="dm-header-info">
-          <div className="dm-header-name">{headerTitle}</div>
-        </div>
+    <div className="dm-panel">
+      <div className="dm-panel-header">
+        <div className="dm-panel-header-name">{headerTitle}</div>
         <button className="dm-leave-btn" onClick={handleLeave}>
           Leave
         </button>
       </div>
 
-      <div className="dm-messages">
+      <div className="dm-panel-messages">
         {messages === null ? (
-          <div className="dm-loading">Loading...</div>
+          <div className="dm-loading">Loading…</div>
         ) : messages.length === 0 ? (
           <div className="dm-empty">No messages yet. Say hello!</div>
         ) : (
           messages.map((msg) => {
             const isOwn = msg.createdBy.username === user.username;
             return (
-              <div>
-                <div key={msg.messageId} className={`dm-message-row ${isOwn ? "own" : "other"}`}>
+              <div key={msg.messageId}>
+                <div className={`dm-message-row ${isOwn ? "own" : "other"}`}>
                   <div className={`dm-bubble ${isOwn ? "own" : "other"}`}>
                     <div className="dm-bubble-content">
                       <AutoLink text={msg.text} />
@@ -91,7 +79,7 @@ export default function DirectConversation() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
-          placeholder="Type a message..."
+          placeholder="Type a message…"
           className="dm-input"
         />
         <button

@@ -184,7 +184,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
                   void handleFollowToggle();
                 }}
               >
-                {isSubmitting && (followState.action === "follow" || followState.action === "unfollow")
+                {isSubmitting &&
+                (followState.action === "follow" || followState.action === "unfollow")
                   ? followState.action === "follow"
                     ? "Following..."
                     : "Unfollowing..."
@@ -201,7 +202,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
                   void handleBlockToggle();
                 }}
               >
-                {isSubmitting && (followState.action === "block" || followState.action === "unblock")
+                {isSubmitting &&
+                (followState.action === "block" || followState.action === "unblock")
                   ? followState.action === "block"
                     ? "Blocking..."
                     : "Unblocking..."
@@ -247,9 +249,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           {followState.status === "error" && followState.msg && (
             <p className="error-message">{followState.msg}</p>
           )}
-          {hasBlockedYou && (
-            <div className="vp-blocked-notice">This user has blocked you.</div>
-          )}
+          {hasBlockedYou && <div className="vp-blocked-notice">This user has blocked you.</div>}
 
           {/* Achievements */}
           {profileUser?.showAchievements && (
