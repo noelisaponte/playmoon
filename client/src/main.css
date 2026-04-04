@@ -212,6 +212,7 @@ body {
   --input-bg: rgba(42, 20, 62, 0.9);
   --primary-text: oklch(0.9 0 0);
   --highlight-text: rgba(243, 255, 72, 0.8);
+  --purple-light: #c084fc;
 }
 @keyframes bounce-rotate {
   25% {
