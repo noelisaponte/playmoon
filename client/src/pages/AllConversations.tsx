@@ -1,20 +1,19 @@
 import "./AllConversations.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import useSocketsForDMList from "../hooks/useSocketsForDMList.ts";
-import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
-import { MoveUp } from "lucide-react";
-import AutoLink from "../components/AutoLink.tsx";
 import DirectConversation from "../components/DirectConversations.tsx";
 import type { ConvoSummary } from "../util/types.ts";
 import ConversationItem from "../components/ConversationItem.tsx";
+import { useParams } from "react-router-dom";
 
 export default function AllConversations() {
   const { conversations } = useSocketsForDMList();
   const { acceptConversation, declineConversation } = useAddToConversation();
   const { user } = useLoginContext();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { id } = useParams();
+  const [selectedId, setSelectedId] = useState<string | null>(id ?? null);
 
   const pending =
     (conversations as ConvoSummary[] | null)?.filter((c) =>
