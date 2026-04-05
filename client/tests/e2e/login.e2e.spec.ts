@@ -83,7 +83,7 @@ test.describe("The login page", () => {
 
     await page.getByLabel("Username", { exact: true }).fill(randUsername);
     await page.getByRole("button", { name: "Sign Up" }).click();
-    await page.waitForURL("/");
+    await page.waitForURL("/addtotp");
     await expect(page.getByText(`signed in as ${randUsername}`)).toBeVisible();
   });
 });

@@ -1,8 +1,15 @@
 .threadSummary {
   display: flex;
-  flex-direction: row;
-  border-top: 1px dashed black;
-  color: var(--gray-foreground);
+  flex-direction: column;
+  color: var(--primary);
+  border: solid 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+  padding: 1rem;
+  border-radius: 1rem;
+  align-items: center;
+  background: var(--background-gradient);
+  flex-grow: 1;
+  gap: 0.5rem;
 }
 
 .threadSummary div {
@@ -18,5 +25,5 @@
 
 .threadSummary .mid {
   flex-grow: 1;
-  color: cornflowerblue;
+  color: var(--highlight-text);
 }

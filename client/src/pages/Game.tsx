@@ -6,7 +6,6 @@ import type { GameInfo } from "@gamenite/shared";
 import ChatPanel from "../components/ChatPanel.tsx";
 import GamePanel from "../components/GamePanel.tsx";
 import useAuth from "../hooks/useAuth.ts";
-import ShareGameButton from "../components/ShareGameButton.tsx";
 
 export default function Game() {
   const { gameId } = useParams();
@@ -30,7 +29,6 @@ export default function Game() {
   return (
     game && (
       <>
-        <ShareGameButton gameId={game.gameId} />
         <div className="gameContainer">
           <GamePanel {...game} />
           <ChatPanel chatId={game.chat} />

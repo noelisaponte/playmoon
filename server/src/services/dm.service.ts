@@ -51,11 +51,11 @@ async function populateDMConversationInfo(
 }
 
 /**
- * Find an existing conversation between two users, or create a new one.
+ * Create a new DM conversation with the creator as the only participant.
+ * The creator is automatically accepted.
  *
- * @param user - The authenticated user opening the conversation
- * @param targetUsername - The username of the other participant
- * @returns the conversation info
+ * @param user - The authenticated user creating the conversation
+ * @returns the new conversation info
  */
 export async function createDM(user: UserWithId): Promise<DMConversationInfo> {
   const now = new Date().toISOString();
@@ -65,8 +65,9 @@ export async function createDM(user: UserWithId): Promise<DMConversationInfo> {
     createdAt: now,
     lastMessageAt: now,
   });
-  return populateDMConversationInfo(conversationId);
+  return populateDMConversationInfo(conversationId, user.userId);
 }
+
 /**
  * Add a participant to the DM, and sets their status to pending
  * @param conversationId the ID of the conversation

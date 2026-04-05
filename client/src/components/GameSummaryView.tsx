@@ -21,13 +21,14 @@ export default function GameSummaryView({
   const numPlayers = players.length;
   return (
     <div className="gameSummary" role="listitem">
+      <NavLink to={`/game/${gameId}`} className="mid">
+        {gameNames[type]}
+      </NavLink>
       <div className="stats" onClick={() => navigate(`/game/${gameId}`)}>
         {status}
         {status !== "done" && `, ${numPlayers} player${numPlayers === 1 ? "" : "s"}`}
       </div>
-      <NavLink to={`/game/${gameId}`} className="mid">
-        A game of {gameNames[type]}
-      </NavLink>
+
       <div className="lastActivity">
         <UserLink user={createdBy} capitalize /> created {timeSince(createdAt)}
       </div>

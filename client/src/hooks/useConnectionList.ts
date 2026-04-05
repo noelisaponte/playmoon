@@ -1,6 +1,6 @@
 import type { ErrorMsg, SafeUserInfo } from "@gamenite/shared";
 import { useEffect, useState } from "react";
-import { getUserSocialInfo } from "../services/userService.ts";
+import { getUserSocialInfoForViewer } from "../services/userService.ts";
 import useAuth from "./useAuth.ts";
 
 /**
@@ -9,6 +9,7 @@ import useAuth from "./useAuth.ts";
  * @returns A message to display to the user (Loading... or an error message), or a list
  */
 export default function useConnectionList(
+  username: string,
   connectionType: string,
 ): { message: string } | SafeUserInfo[] {
   const [connections, setConnections] = useState<SafeUserInfo[] | ErrorMsg | null>(null);
@@ -16,7 +17,7 @@ export default function useConnectionList(
 
   useEffect(() => {
     const fetchConnections = async () => {
-      const userSocialInfo = await getUserSocialInfo(userAuth.username);
+      const userSocialInfo = await getUserSocialInfoForViewer(userAuth, username);
 
       if ("error" in userSocialInfo) {
         setConnections(userSocialInfo);
@@ -37,7 +38,7 @@ export default function useConnectionList(
     };
 
     fetchConnections();
-  }, [userAuth.username, connectionType]);
+  }, [username, connectionType, userAuth]);
 
   if (!connections) return { message: "Loading..." };
   if ("error" in connections) return { message: `Error: ${connections.error}` };

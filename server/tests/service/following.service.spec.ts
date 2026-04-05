@@ -18,11 +18,11 @@ import type { FollowingRecord } from "../../src/models.ts";
 
 beforeEach(async () => {
   await FollowersRepo.clear();
-  await createUser("kaelynn", "pass", new Date());
-  await createUser("julia", "passs", new Date());
-  await createUser("grace", "passs", new Date());
-  await createUser("drake", "drakepassword", new Date());
-  await createUser("christi", "rocky", new Date());
+  await createUser("drake", "drakepassword", new Date(),[], false);
+  await createUser("christi", "rocky", new Date(),[], false);
+  await createUser("kaelynn", "pass", new Date(), [], false);
+  await createUser("julia", "passs", new Date(), [], false);
+  await createUser("grace", "passs", new Date(), [], false);
 });
 
 describe("saveFollowingRecord", () => {

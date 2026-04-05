@@ -2,7 +2,9 @@ import {
   type UserFollowingInfo,
   type SafeUserAuth,
   type SafeUserInfo,
+  type TotpUri,
   withAuth,
+  zTotpAuth,
   zUserAuth,
   zUserUpdateRequest,
 } from "@gamenite/shared";
@@ -25,9 +27,18 @@ import {
   getUserFollowingInfo,
   getFriends,
 } from "../services/following.service.ts";
+import { deleteUserAccount } from "../services/deleteUser.service.ts";
 import { type RestAPI } from "../types.ts";
 import { z } from "zod";
-import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
+import {
+  checkAuth,
+  getUserByUsername,
+  updateTotp,
+  checkUserHasTOTPSetup,
+  getSecretByUsername,
+  verifyTOTP,
+} from "../services/auth.service.ts";
+import { generateURI, generateSecret, verify } from "otplib";
 
 /**
  * Handles user login by validating credentials.
@@ -52,6 +63,21 @@ export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
     await updateLoginRequestTimestamps(userAuth.data.username);
     res.send({ error: "Invalid username or password" });
     return;
+  }
+
+  const totpSetUp = await checkUserHasTOTPSetup(userAuth.data.username);
+
+  if (totpSetUp) {
+    if (!userAuth.data.totpCode) {
+      res.send({ error: "needs code" });
+      return;
+    }
+    const validTOTP = await verifyTOTP(userAuth.data);
+
+    if (!validTOTP) {
+      res.send({ error: "Invalid TOTP" });
+      return;
+    }
   }
 
   const tokens = await createAndStoreSession(user);
@@ -114,7 +140,7 @@ export const postSignup: RestAPI<SafeUserAuth> = async (req, res) => {
     return;
   }
 
-  res.send(await createUser(userAuth.data.username, userAuth.data.password, new Date()));
+  res.send(await createUser(userAuth.data.username, userAuth.data.password, new Date(), [], false));
 };
 
 /**
@@ -152,6 +178,78 @@ export const postList: RestAPI<SafeUserInfo[]> = async (req, res) => {
   res.send(users);
 };
 
+export const postFirstTimeTotp: RestAPI<TotpUri | { error: string }> = async (req, res) => {
+  const userAuth = zUserAuth.safeParse(req.body);
+  if (!userAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await getUserByUsername(userAuth.data.username);
+
+  const secret = generateSecret();
+  const uri = generateURI({
+    issuer: "gamenite",
+    label: `${user?.username} at gamenite`,
+    secret,
+  });
+
+  res.send({ uri, secret });
+};
+
+export const postFirstTimeTotpWithVerifiedSecret: RestAPI<
+  { success: boolean } | { error: string }
+> = async (req, res) => {
+  const totpAuth = zTotpAuth.safeParse(req.body);
+  if (!totpAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await getUserByUsername(totpAuth.data.username);
+  if (!user || !totpAuth.data.secret || !totpAuth.data.totpCode) {
+    res.status(401);
+    return;
+  }
+
+  const verifyObj = await verify({ secret: totpAuth.data.secret, token: totpAuth.data.totpCode });
+
+  if (verifyObj.valid) {
+    await updateTotp(user.username, totpAuth.data.secret);
+    res.send({ success: true });
+  } else {
+    res.status(401).send({ error: "bad secret or totp" });
+  }
+};
+
+export const postTotpLogin: RestAPI<{ success: boolean } | { error: string }> = async (
+  req,
+  res,
+) => {
+  const totpAuth = zTotpAuth.safeParse(req.body);
+  if (!totpAuth.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await getUserByUsername(totpAuth.data.username);
+  if (!user || !totpAuth.data.totpCode) {
+    res.status(401);
+    return;
+  }
+
+  const secret = await getSecretByUsername(totpAuth.data.username);
+
+  if (!secret) {
+    res.status(401);
+    return;
+  }
+
+  const verifyObj = await verify({ secret: secret, token: totpAuth.data.totpCode });
+
+  if (verifyObj.valid) {
+    res.send({ success: true });
+  } else {
+    res.status(401).send({ error: "bad totp" });
+  }
+};
 /**
  * Follows or unfollows a user.
  */
@@ -301,3 +399,20 @@ export const postUnblockFollower: RestAPI<
   UserFollowingInfo,
   { username: string; followerUsername: string }
 > = async (req, res) => handleRemoveFollowerChange(req, res, unblockFollower);
+
+export const postDeleteAccount: RestAPI<{ success: boolean }> = async (req, res) => {
+  const body = zUserAuth.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const user = await checkAuth(body.data);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+
+  await deleteUserAccount(user);
+  res.send({ success: true });
+};
