@@ -58,6 +58,7 @@ app.use(
         .post("/list", user.postList)
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),
+      
     ),
 );
 
@@ -85,6 +86,8 @@ io.on("connection", (socket) => {
   socket.on("dmList", dm.socketList(socket, io));
   socket.on("dmAddParticipant", dm.socketAddParticipant(socket, io));
   socket.on("dmLeaveDM", dm.socketLeaveDM(socket, io));
+  socket.on("dmAcceptDM", dm.socketAcceptDM(socket, io));
+  socket.on("dmDeclineDM", dm.socketDeclineDM(socket, io));
 
   socket.onAny((name, payload) => {
     const zPayload = z.object({ auth: z.object({ username: z.string() }), payload: z.any() });
