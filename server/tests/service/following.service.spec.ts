@@ -46,10 +46,11 @@ describe("getFriends", () => {
     const friendInfo = await populateSafeUserInfo(friendID.userId);
     expect(isFriends).toEqual([
       {
-        username: friendInfo.username,
-        display: "julia",
-        createdAt: friendInfo.createdAt,
         achievements: [],
+        createdAt: friendInfo.createdAt,
+        display: "julia",
+        showAchievements: false,
+        username: friendInfo.username,
       },
     ]);
   });
