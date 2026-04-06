@@ -45,8 +45,13 @@
 }
 
 @keyframes dot-pulse {
-  0%, 100% { box-shadow: 0 0 6px 2px rgba(192, 132, 252, 0.7); }
-  50% { box-shadow: 0 0 10px 4px rgba(192, 132, 252, 0.4); }
+  0%,
+  100% {
+    box-shadow: 0 0 6px 2px rgba(192, 132, 252, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 10px 4px rgba(192, 132, 252, 0.4);
+  }
 }
 
 .menu_selected {

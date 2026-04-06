@@ -44,7 +44,9 @@ export default function AddToConversationModal({
   function filterList(list: ReturnType<typeof useConnectionList>) {
     if ("message" in list) return list;
     const filtered = list.filter((u) => !existingSet.has(u.username));
-    return filtered.length === 0 ? { message: "Everyone is already in this conversation." } : filtered;
+    return filtered.length === 0
+      ? { message: "Everyone is already in this conversation." }
+      : filtered;
   }
 
   const lists = {
@@ -93,9 +95,7 @@ export default function AddToConversationModal({
                 onClick={() => setActiveTab(key)}
               >
                 {label}
-                {count !== null && (
-                  <span className="connections-tab-count">{count}</span>
-                )}
+                {count !== null && <span className="connections-tab-count">{count}</span>}
               </button>
             );
           })}

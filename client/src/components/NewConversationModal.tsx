@@ -75,9 +75,7 @@ export default function NewConversationModal({ onClose, onCreated }: Props) {
                 onClick={() => setActiveTab(key)}
               >
                 {label}
-                {count !== null && (
-                  <span className="connections-tab-count">{count}</span>
-                )}
+                {count !== null && <span className="connections-tab-count">{count}</span>}
               </button>
             );
           })}

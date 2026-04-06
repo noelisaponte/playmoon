@@ -1,5 +1,5 @@
 import "./AllConversations.css";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useSocketsForDMList from "../hooks/useSocketsForDMList.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";

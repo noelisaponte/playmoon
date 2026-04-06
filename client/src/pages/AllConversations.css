@@ -140,7 +140,10 @@
   cursor: pointer;
   margin: 0;
   min-height: unset;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .dm-new-convo-btn:hover {

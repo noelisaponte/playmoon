@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useConnectionList from "../hooks/useConnectionList.ts";
 import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
 import useAuth from "../hooks/useAuth.ts";

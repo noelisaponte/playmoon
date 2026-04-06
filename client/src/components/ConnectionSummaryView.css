@@ -67,7 +67,10 @@
   margin: 0;
   padding: 0;
   min-height: unset;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .connection-follow-btn:hover {
@@ -108,7 +111,9 @@
   margin: 0;
   padding: 0;
   min-height: unset;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .connection-select-btn:hover {

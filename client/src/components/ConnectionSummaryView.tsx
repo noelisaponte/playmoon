@@ -47,20 +47,27 @@ export default function ConnectionSummaryView({
       {!isSelf && onSelect !== undefined ? (
         <button
           className={`connection-select-btn ${selected ? "selected" : ""}`}
-          onClick={(e) => { e.preventDefault(); onSelect(); }}
+          onClick={(e) => {
+            e.preventDefault();
+            onSelect();
+          }}
           title={selected ? "Remove" : "Add"}
         >
           {selected && <Check size={14} />}
         </button>
-      ) : !isSelf && allowFollow && isFollowing !== null && (
-        <button
-          className={`connection-follow-btn ${isFollowing ? "following" : ""}`}
-          onClick={(e) => void handleToggle(e)}
-          disabled={submitting}
-          title={isFollowing ? "Unfollow" : "Follow"}
-        >
-          {isFollowing ? <UserMinus size={14} /> : <UserPlus size={14} />}
-        </button>
+      ) : (
+        !isSelf &&
+        allowFollow &&
+        isFollowing !== null && (
+          <button
+            className={`connection-follow-btn ${isFollowing ? "following" : ""}`}
+            onClick={(e) => void handleToggle(e)}
+            disabled={submitting}
+            title={isFollowing ? "Unfollow" : "Follow"}
+          >
+            {isFollowing ? <UserMinus size={14} /> : <UserPlus size={14} />}
+          </button>
+        )
       )}
     </NavLink>
   );

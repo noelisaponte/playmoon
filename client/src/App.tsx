@@ -21,9 +21,6 @@ import NewThread from "./pages/NewThread.tsx";
 import TimeContextKeeper from "./components/UpdatingTimeContext.tsx";
 import AddTotp from "./pages/AddTotp.tsx";
 import VerifyTotpLogin from "./pages/VerifyTotpLogin.tsx";
-import FollowerList from "./pages/FollowerList.tsx";
-import FollowingList from "./pages/FollowingList.tsx";
-import FriendList from "./pages/FriendList.tsx";
 import DMList from "./pages/AllConversations.tsx";
 import AchievementList from "./pages/Achievements.tsx";
 import Connections from "./pages/Connections.tsx";
@@ -82,9 +79,6 @@ export default function App() {
             <Route path="/game/:gameId" element={<Game />} />
             <Route path="/profile/:username" element={<Profile />} />
             <Route path="/addtotp" element={<AddTotp />} />
-            <Route path="/profile/:username/followers" element={<FollowerList />} />
-            <Route path="/profile/:username/following" element={<FollowingList />} />
-            <Route path="/profile/:username/friends" element={<FriendList />} />
             <Route path="/dm/:id?" element={<DMList />} />
             <Route path="/achievements" element={<AchievementList />} />
             <Route path="/connections" element={<Connections />} />

@@ -5,10 +5,8 @@ import useEditProfileForm from "../hooks/useEditProfileForm";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { getUserById, updateUser, deleteAccount } from "../services/userService";
-import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
 import { type SafeUserInfo } from "@gamenite/shared";
 import "./UpdateProfile.css";
-import Connections from "./Connections.tsx";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
@@ -37,7 +35,6 @@ export default function UpdateProfile() {
       }
     });
   }, [userAuth]);
-  const earnedNames = new Set(userInfo?.achievements?.map((a) => a.achievementName) ?? []);
   const showAchievements = userInfo?.showAchievements ?? false;
 
   return (
