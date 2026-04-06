@@ -10,7 +10,6 @@ import {
   unFollowUser,
   getUserFollowingInfo,
   saveFollowingRecord,
-  getFollowingRecord
 } from "../../src/services/following.service.ts";
 import { createUser, populateSafeUserInfo } from "../../src/services/user.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
@@ -18,11 +17,11 @@ import type { FollowingRecord } from "../../src/models.ts";
 
 beforeEach(async () => {
   await FollowersRepo.clear();
-  await createUser("kaelynn", "pass", new Date());
-  await createUser("julia", "passs", new Date());
-  await createUser("grace", "passs", new Date());
-  await createUser("drake", "drakepassword", new Date());
-  await createUser("christi", "rocky", new Date());
+  await createUser("kaelynn", "pass", new Date(), [], false);
+  await createUser("julia", "passs", new Date(), [], false);
+  await createUser("grace", "passs", new Date(), [], false);
+  await createUser("drake", "drakepassword", new Date(), [], false);
+  await createUser("christi", "rocky", new Date(), [], false);
 });
 
 describe("saveFollowingRecord", () => {
@@ -42,16 +41,22 @@ describe("getFriends", () => {
   it("should return a user's friend list", async () => {
     await followUser("kaelynn", "julia");
     await followUser("julia", "kaelynn");
-    const isFriends=await getFriends("kaelynn");
-    const friendID=(await getUserByUsername("julia"))!;
-    const friendInfo= await populateSafeUserInfo(friendID.userId);
-    expect(isFriends).toEqual([{username: friendInfo.username, display: "julia",createdAt:friendInfo.createdAt, achievements: []}]);
+    const isFriends = await getFriends("kaelynn");
+    const friendID = (await getUserByUsername("julia"))!;
+    const friendInfo = await populateSafeUserInfo(friendID.userId);
+    expect(isFriends).toEqual([
+      {
+        username: friendInfo.username,
+        display: "julia",
+        createdAt: friendInfo.createdAt,
+        achievements: [],
+      },
+    ]);
   });
   it("should throw an error for an unknown user", async () => {
     await expect(getFriends("rando")).rejects.toThrow("User not found");
   });
 });
-
 
 describe("followUser", () => {
   it("should update following and followers list", async () => {
