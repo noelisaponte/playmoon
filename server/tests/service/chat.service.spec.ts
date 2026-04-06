@@ -3,10 +3,11 @@ import { createChat } from "../../src/services/chat.service.ts";
 
 describe("createChat", () => {
   it("should create a chat with the given information", async () => {
-    const chat = await createChat(new Date());
+    const dateValue: Date = new Date();
+    const chat = await createChat(dateValue);
     expect(chat).toStrictEqual({
       chatId: chat.chatId,
-      createdAt: new Date(),
+      createdAt: dateValue,
       messages: [],
       moveLog: [],
     });
