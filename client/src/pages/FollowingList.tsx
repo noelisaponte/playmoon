@@ -1,8 +1,12 @@
 import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
 import useConnectionList from "../hooks/useConnectionList.ts";
+import { useParams } from "react-router-dom";
 
 export default function FollowingList() {
-  const followingList = useConnectionList("following");
+  //const followingList = useConnectionList("following");
+  const { username } = useParams();
+
+  const followingList = useConnectionList(username!, "following");
 
   return (
     <div className="content">
@@ -14,7 +18,7 @@ export default function FollowingList() {
           ) : (
             <div className="dottedList">
               {followingList.map((following) => (
-                <ConnectionSummaryView {...following} />
+                <ConnectionSummaryView key={following.username} {...following} />
               ))}
             </div>
           )}

@@ -27,7 +27,7 @@ async function signUpUser(page: Page, user: { username: string; password: string
   await page.getByLabel("Password", { exact: true }).fill(user.password);
   await page.getByLabel("Confirm Password").fill(user.password);
   await page.getByRole("button", { name: "Sign Up" }).click();
-  await page.waitForURL("/");
+  await page.waitForURL("/addtotp");
 }
 
 async function logInUser(page: Page, user: { username: string; password: string }) {

@@ -1,23 +1,18 @@
-/* Container is the base class for the login page */
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
-  background-color: var(--gray-background);
-  padding: 20px;
-  padding-top: 6rem;
-}
-
 form.login {
   width: 300px;
   padding: 1rem;
   border-radius: 1.5rem;
-  background-color: #fff;
+  background: var(--background-gradient);
   display: flex;
   flex-direction: column;
   gap: 10px;
   box-shadow: 0 0 5px #000;
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--border-color);
+  color: var(--primary-text);
+  align-items: center;
+  box-shadow: 2px 2px 12px rgba(60, 0, 100, 0.5);
 }
 
 form.login .intertext {
@@ -30,4 +25,32 @@ form.login .labeled-section {
   display: flex;
   flex-direction: row;
   gap: 0.5rem;
+}
+
+.login-root {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star-canvas {
+  position: absolute;
+  z-index: 0;
+  display: block;
+}
+
+.login-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.login-warning {
+  color: var(--primary-text);
 }

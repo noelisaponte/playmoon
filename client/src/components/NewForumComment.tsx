@@ -22,6 +22,7 @@ export default function NewForumComment({ threadId, firstPost, setThread }: NewF
     <form className="newForumComment" onSubmit={handleSubmit}>
       <textarea
         className="notTooWide"
+        style={{ background: "var(--input-bg)", color: "var(--primary)" }}
         placeholder={firstPost ? "Be the first to comment" : "Share your thoughts"}
         value={comment}
         onChange={handleInputChange}

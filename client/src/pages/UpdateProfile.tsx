@@ -1,19 +1,42 @@
-// import { useState, useEffect } from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
-// import type { UserFollowingInfo } from "@gamenite/shared";
-// import { getUserSocialInfo } from "../services/userService";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
+import { getUserById, updateUser, deleteAccount } from "../services/userService";
+import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
+import { type SafeUserInfo } from "@gamenite/shared";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
+  const userAuth = useAuth();
   const timeSince = useTimeSince();
   const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const { display, setDisplay, password, setPassword, confirm, setConfirm, err, handleSubmit } =
     useEditProfileForm();
+  function handleDeleteAccount() {
+    deleteAccount(userAuth).then((result) => {
+      if ("error" in result) {
+        setDeleteError(result.error);
+        return;
+      }
+      navigate("/login");
+    });
+  }
+  const [userInfo, setUserInfo] = useState<SafeUserInfo | null>(null);
+  useEffect(() => {
+    getUserById(userAuth, userAuth.username).then((res) => {
+      if (!("error" in res)) {
+        setUserInfo(res);
+      }
+    });
+  }, [userAuth]);
+  const earnedNames = new Set(userInfo?.achievements?.map((a) => a.achievementName) ?? []);
+  const showAchievements = userInfo?.showAchievements ?? false;
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
@@ -100,6 +123,88 @@ export default function UpdateProfile() {
           <button onClick={() => navigate(`/profile/${user.username}/friends`)}>Friends</button>
           <button onClick={() => navigate(`/profile/${user.username}/followers`)}>Followers</button>
           <button onClick={() => navigate(`/profile/${user.username}/following`)}>Following</button>
+        </div>
+      </div>
+      <hr />
+      <div className="spacedSection">
+        <h3>Delete Account</h3>
+        {deleteError && <p className="error-message">{deleteError}</p>}
+        {!confirmDelete ? (
+          <button
+            className="danger narrow"
+            onClick={(e) => {
+              e.preventDefault();
+              setConfirmDelete(true);
+            }}
+          >
+            Delete Account
+          </button>
+        ) : (
+          <div>
+            <p style={{ color: "#ef4444" }}>
+              Are you sure? This will permanently delete your account and all your data.
+            </p>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button
+                className="danger narrow"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleDeleteAccount();
+                }}
+              >
+                Yes, Delete My Account
+              </button>
+              <button
+                className="secondary narrow"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setConfirmDelete(false);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="labeled-section">
+        <input
+          type="checkbox"
+          id="showAchievementsToggle"
+          checked={showAchievements}
+          onChange={async () => {
+            const newValue = !showAchievements;
+            await updateUser(userAuth, { showAchievements: newValue });
+
+            const res = await getUserById(userAuth, userAuth.username);
+            if (!("error" in res)) {
+              setUserInfo(res);
+            }
+          }}
+        />
+        <label htmlFor="showAchievementsToggle"> Make achievements public </label>
+      </div>
+      <hr />
+      <div className="content">
+        <div className="spacedSection">
+          <h3>Achievements</h3>
+          {userInfo === null ? (
+            <div>Loading...</div>
+          ) : (
+            <div className="achievement-list" role="list">
+              {ALL_ACHIEVEMENT_LIST?.map((achievement) => {
+                const earned = earnedNames.has(achievement.achievementName);
+                return (
+                  <div className="achievement-row" key={achievement.achievementName}>
+                    <div className={`achievement-bubble ${earned ? "earned" : "not-earned"}`} />
+                    <span className={`achievement-name ${earned ? "" : "dimmed"}`}>
+                      {achievement.achievementName}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </form>

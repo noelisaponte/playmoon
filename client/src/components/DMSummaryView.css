@@ -3,9 +3,9 @@
 }
 
 .dm-summary-avatar {
-  background: #2563eb;
+  background: var(--background-gradient);
   color: #fff;
-  border: none;
+  border: 1px solid #fff;
   border-radius: 20px;
   padding: 8px 16px;
   font-size: 14px;
@@ -14,23 +14,27 @@
   transition: background 0.15s;
 }
 
+.dm-summary-avatar:hover {
+  background: var(--primary);
+}
+
 .dm-summary-content {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
-  color: #111;
+  color: #fff;
 }
 
 .dm-summary-top {
   position: relative;
   font-size: 22px;
   font-weight: 700;
-  color: #111;
+  color: #fff;
 }
 
 .dm-summary-name {
   position: relative;
   font-size: 22px;
   font-weight: 700;
-  color: #111;
+  color: #fff;
 }

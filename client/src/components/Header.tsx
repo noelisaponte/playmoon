@@ -1,6 +1,7 @@
 import useLoginContext from "../hooks/useLoginContext.ts";
 import "./Header.css";
 import { useNavigate } from "react-router-dom";
+import Logo from "./Logo.tsx";
 
 /**
  * Header component that renders the main title.
@@ -11,7 +12,7 @@ export default function Header() {
 
   return (
     <div id="header" className="header">
-      <div className="title">GameNite!</div>
+      <Logo />
       signed in as {user.display}
       <button
         className="narrowcenter secondary"
