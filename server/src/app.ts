@@ -63,7 +63,6 @@ app.use(
         .post("/delete-account", user.postDeleteAccount)
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),
-      
     ),
 );
 
