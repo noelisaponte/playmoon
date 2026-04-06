@@ -22,6 +22,32 @@
   flex: 1;
 }
 
+.dm-panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dm-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid oklch(50% 0.08 305 / 0.7);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: oklch(75% 0.06 309);
+  cursor: pointer;
+  margin: 0;
+  min-height: unset;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.dm-add-btn:hover {
+  border-color: rgba(192, 132, 252, 0.6);
+  color: #c084fc;
+}
+
 .dm-leave-btn {
   background: none;
   border: 1px solid oklch(50% 0.08 305 / 0.7);

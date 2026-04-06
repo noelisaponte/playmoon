@@ -37,5 +37,9 @@ export default function useSocketsForDMList() {
     };
   }, [socket, auth]);
 
-  return { conversations };
+  function refresh() {
+    socket.emit("dmList", { auth, payload: undefined });
+  }
+
+  return { conversations, refresh };
 }

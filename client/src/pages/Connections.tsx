@@ -65,7 +65,7 @@ export default function Connections() {
         ) : (
           <div className="connections-list" role="list">
             {activeList.map((u) => (
-              <ConnectionSummaryView key={u.username} {...u} />
+              <ConnectionSummaryView key={u.username} {...u} allowFollow={true} />
             ))}
           </div>
         )}

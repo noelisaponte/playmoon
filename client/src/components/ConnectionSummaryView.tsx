@@ -2,14 +2,20 @@ import "./ConnectionSummaryView.css";
 import type { SafeUserInfo } from "@gamenite/shared";
 import { NavLink } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { UserPlus, UserMinus } from "lucide-react";
+import { UserPlus, UserMinus, Check } from "lucide-react";
 import useAuth from "../hooks/useAuth.ts";
 import { followUser, unfollowUser, getUserSocialInfoForViewer } from "../services/userService.ts";
 
 /**
  * Summarizes information for a single account connected with the user
  */
-export default function ConnectionSummaryView({ username, display }: SafeUserInfo) {
+export default function ConnectionSummaryView({
+  username,
+  display,
+  allowFollow,
+  onSelect,
+  selected,
+}: SafeUserInfo & { allowFollow: boolean; onSelect?: () => void; selected?: boolean }) {
   const auth = useAuth();
   const isSelf = auth.username === username;
   const [isFollowing, setIsFollowing] = useState<boolean | null>(false);
@@ -38,7 +44,15 @@ export default function ConnectionSummaryView({ username, display }: SafeUserInf
         <span className="connection-display">{display}</span>
         <span className="connection-username">@{username}</span>
       </div>
-      {!isSelf && isFollowing !== null && (
+      {!isSelf && onSelect !== undefined ? (
+        <button
+          className={`connection-select-btn ${selected ? "selected" : ""}`}
+          onClick={(e) => { e.preventDefault(); onSelect(); }}
+          title={selected ? "Remove" : "Add"}
+        >
+          {selected && <Check size={14} />}
+        </button>
+      ) : !isSelf && allowFollow && isFollowing !== null && (
         <button
           className={`connection-follow-btn ${isFollowing ? "following" : ""}`}
           onClick={(e) => void handleToggle(e)}

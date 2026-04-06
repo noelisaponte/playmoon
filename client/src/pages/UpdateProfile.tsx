@@ -121,10 +121,6 @@ export default function UpdateProfile() {
         <div className="smallAndGray">After updating your profile, you will be logged out</div>
       </form>
       <hr />
-      <div style={{ margin: "-2%" }}>
-        <Connections />
-      </div>
-      <hr />
       {/* achievements */}
       <label className="toggle-row" htmlFor="showAchievementsToggle">
         <span className="toggle-label">Make achievements public</span>

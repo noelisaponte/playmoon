@@ -4,7 +4,8 @@ import useSocketsForDM from "../hooks/useSocketsForDM.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAddToConversation from "../hooks/useAddToConversation.ts";
 import AutoLink from "./AutoLink.tsx";
-import { MoveUp } from "lucide-react";
+import { MoveUp, UserPlus } from "lucide-react";
+import AddToConversationModal from "./AddToConversationModal.tsx";
 
 export default function DirectConversation({
   conversationId,
@@ -17,6 +18,7 @@ export default function DirectConversation({
   const { leaveConversation } = useAddToConversation();
   const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId);
   const [input, setInput] = useState("");
+  const [showAddModal, setShowAddModal] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const otherParticipants = conversation?.participants.filter(
@@ -43,10 +45,24 @@ export default function DirectConversation({
     <div className="dm-panel">
       <div className="dm-panel-header">
         <div className="dm-panel-header-name">{headerTitle}</div>
-        <button className="dm-leave-btn" onClick={handleLeave}>
-          Leave
-        </button>
+        <div className="dm-panel-header-actions">
+          <button className="dm-add-btn" onClick={() => setShowAddModal(true)} title="Add people">
+            <UserPlus size={15} />
+          </button>
+          <button className="dm-leave-btn" onClick={handleLeave}>
+            Leave
+          </button>
+        </div>
       </div>
+
+      {showAddModal && (
+        <AddToConversationModal
+          conversationId={conversationId}
+          existingUsernames={conversation?.participants.map((p) => p.user.username) ?? []}
+          onClose={() => setShowAddModal(false)}
+          onAdded={() => setShowAddModal(false)}
+        />
+      )}
 
       <div className="dm-panel-messages">
         {messages === null ? (

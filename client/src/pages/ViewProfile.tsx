@@ -1,6 +1,8 @@
 import "./ViewProfile.css";
+import "./Connections.css";
 import type { SafeUserInfo } from "@gamenite/shared";
 import type { DMParticipantInfo } from "@gamenite/shared/src/dm.types.ts";
+import ConnectionSummaryView from "../components/ConnectionSummaryView";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
 import {
@@ -31,6 +33,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
         isFollowing: boolean;
         isBlocked: boolean;
         hasBlockedYou: boolean;
+        followers: SafeUserInfo[];
+        following: SafeUserInfo[];
       }
   >({ type: "waiting" });
   const [followState, setFollowState] = useState<{
@@ -45,6 +49,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
   const navigate = useNavigate();
   const { conversations, fetchConversations, addToExisting, createAndAdd } = useAddToConversation();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [connectionsTab, setConnectionsTab] = useState<"followers" | "following">("followers");
   const [selectedConvoId, setSelectedConvoId] = useState<string>("new");
   const profileUser = componentState.type === "profile" ? componentState.user : null;
   const earnedNames = new Set(profileUser?.achievements?.map((a) => a.achievementName) ?? []);
@@ -68,6 +73,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           isFollowing: socialResponse.relationship.isFollowing,
           isBlocked: socialResponse.relationship.isBlocked,
           hasBlockedYou: socialResponse.relationship.hasBlockedYou,
+          followers: socialResponse.followers,
+          following: socialResponse.following,
         });
       })
       .catch((err) => {
@@ -91,16 +98,20 @@ export default function ViewProfile({ username }: ViewProfileProps) {
       return;
     }
 
-    setComponentState((current) =>
-      current.type === "profile"
-        ? {
-            ...current,
-            isFollowing: response.relationship.isFollowing,
-            isBlocked: response.relationship.isBlocked,
-            hasBlockedYou: response.relationship.hasBlockedYou,
-          }
-        : current,
-    );
+    setComponentState((current) => {
+      if (current.type !== "profile") return current;
+      const nowFollowing = response.relationship.isFollowing;
+      const updatedFollowers = nowFollowing
+        ? [...current.followers, user]
+        : current.followers.filter((f) => f.username !== user.username);
+      return {
+        ...current,
+        isFollowing: response.relationship.isFollowing,
+        isBlocked: response.relationship.isBlocked,
+        hasBlockedYou: response.relationship.hasBlockedYou,
+        followers: updatedFollowers,
+      };
+    });
     setFollowState({ status: "idle" });
   }
 
@@ -157,7 +168,14 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     case "waiting":
       return <div className="smallAndGray">Loading...</div>;
     case "profile": {
-      const { user: profileData, isFollowing, isBlocked, hasBlockedYou } = componentState;
+      const {
+        user: profileData,
+        isFollowing,
+        isBlocked,
+        hasBlockedYou,
+        followers,
+        following,
+      } = componentState;
       const initials = (profileData.display ?? profileData.username).charAt(0).toUpperCase();
       const isSubmitting = followState.status === "submitting";
 
@@ -267,6 +285,38 @@ export default function ViewProfile({ username }: ViewProfileProps) {
               </div>
             </div>
           )}
+
+          {/* Followers & Following */}
+          <div className="connections-section" style={{ margin: 0 }}>
+            <div className="connections-tabs">
+              {(["followers", "following"] as const).map((tab) => {
+                const list = tab === "followers" ? followers : following;
+                return (
+                  <button
+                    key={tab}
+                    className={`connections-tab ${connectionsTab === tab ? "active" : ""}`}
+                    onClick={() => setConnectionsTab(tab)}
+                  >
+                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    <span className="connections-tab-count">{list.length}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="connections-list-container">
+              {(connectionsTab === "followers" ? followers : following).length === 0 ? (
+                <div className="connections-empty">
+                  {connectionsTab === "followers" ? "No followers yet." : "Not following anyone."}
+                </div>
+              ) : (
+                <div className="connections-list" role="list">
+                  {(connectionsTab === "followers" ? followers : following).map((u) => (
+                    <ConnectionSummaryView key={u.username} {...u} allowFollow={false} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       );
     }
