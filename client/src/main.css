@@ -186,6 +186,11 @@ hr {
   color: var(--gray-foreground);
 }
 
+.smallAndPrimary {
+  font-size: 0.75rem;
+  color: var(--primary-text);
+}
+
 .flexCenter {
   display: flex;
   justify-content: center;
@@ -232,6 +237,10 @@ select option {
 :root {
   --border-color: oklch(19.724% 0.06531 306.462);
   --background-gradient:
+    radial-gradient(ellipse at 62% 28%, rgba(107, 42, 211, 0.28) 0%, transparent 52%),
+    radial-gradient(ellipse at 30% 72%, rgba(117, 36, 179, 0.2) 0%, transparent 48%),
+    linear-gradient(155deg, #280e4b 0%, #290e3b 55%, #0b041a 100%);
+  --background-gradient-dark:
     radial-gradient(ellipse at 62% 28%, rgba(109, 40, 217, 0.28) 0%, transparent 52%),
     radial-gradient(ellipse at 30% 72%, rgba(88, 28, 135, 0.2) 0%, transparent 48%),
     linear-gradient(155deg, #0f0628 0%, #080118 55%, #030009 100%);

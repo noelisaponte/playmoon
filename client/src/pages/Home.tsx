@@ -13,15 +13,6 @@ export default function Home() {
     <div className="content">
       <div className="spacedSection">
         <h2>Recent games</h2>
-        {"message" in gameList ? (
-          <div>{gameList.message}</div>
-        ) : (
-          <div id="gameList" className="dottedList">
-            {gameList.map((game) => (
-              <GameSummaryView {...game} key={game.gameId.toString()} />
-            ))}
-          </div>
-        )}
         <div>
           <button
             style={{ margin: "0" }}
@@ -31,18 +22,18 @@ export default function Home() {
             Create New Game
           </button>
         </div>
-      </div>
-      <div className="spacedSection">
-        <h2>Recent forum posts</h2>
-        {"message" in threadList ? (
-          <div>{threadList.message}</div>
+        {"message" in gameList ? (
+          <div>{gameList.message}</div>
         ) : (
-          <div id="threadList" role="list" className="dottedList">
-            {threadList.map((thread) => (
-              <ThreadSummaryView {...thread} key={thread.threadId.toString()} />
+          <div id="gameList" className="dottedList">
+            {gameList.map((game) => (
+              <GameSummaryView {...game} key={game.gameId.toString()} />
             ))}
           </div>
         )}
+      </div>
+      <div className="spacedSection">
+        <h2>Recent forum posts</h2>
         <div>
           <button
             style={{ margin: "0" }}
@@ -52,6 +43,15 @@ export default function Home() {
             Create New Post
           </button>
         </div>
+        {"message" in threadList ? (
+          <div>{threadList.message}</div>
+        ) : (
+          <div id="threadList" role="list" className="dottedList">
+            {threadList.map((thread) => (
+              <ThreadSummaryView {...thread} key={thread.threadId.toString()} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

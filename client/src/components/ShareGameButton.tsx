@@ -56,9 +56,9 @@ export default function ShareGameButton({ gameId }: ShareGameButtonProps) {
           Invite sent!
         </div>
       ) : friends === null ? (
-        <span className="smallAndGray">Loading friends…</span>
+        <span className="smallAndPrimary">Loading friends…</span>
       ) : friends.length === 0 ? (
-        <span className="smallAndGray">
+        <span className="smallAndPrimary">
           No friends yet. Follow someone and have them follow you back!
         </span>
       ) : (

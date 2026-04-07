@@ -8,8 +8,9 @@ export default function UnoPlayer({
     cardCount: number;
     isCurrentPlayer: boolean;
     isWinner: boolean;
-  };
+  } | null;
 }) {
+  if (!player) return null;
   return (
     <div className="verticalSection flexCenter unoPlayerItem" style={{ minWidth: "150px" }}>
       <div style={{ textAlign: "center" }}>

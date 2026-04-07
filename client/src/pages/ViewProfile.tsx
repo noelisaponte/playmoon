@@ -18,6 +18,8 @@ import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import useAddToConversation from "../hooks/useAddToConversation";
 import useLoginContext from "../hooks/useLoginContext";
+import Profile from "./Profile";
+import ProfileCard from "../components/ProfileCard";
 
 interface ViewProfileProps {
   username: string;
@@ -42,7 +44,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     action?: "follow" | "unfollow" | "block" | "unblock";
     msg?: string;
   }>({ status: "idle" });
-  const timeSince = useTimeSince();
+
   const auth = useAuth();
   const isOwnProfile = auth.username === username;
   const { user } = useLoginContext();
@@ -176,20 +178,13 @@ export default function ViewProfile({ username }: ViewProfileProps) {
         followers,
         following,
       } = componentState;
-      const initials = (profileData.display ?? profileData.username).charAt(0).toUpperCase();
+
       const isSubmitting = followState.status === "submitting";
 
       return (
         <div className="vp-card">
           {/* Header */}
-          <div className="vp-header">
-            <div className="vp-avatar">{initials}</div>
-            <div className="vp-identity">
-              <span className="vp-display">{profileData.display}</span>
-              <span className="vp-username">@{profileData.username}</span>
-              <span className="vp-since">Joined {timeSince(profileData.createdAt)}</span>
-            </div>
-          </div>
+          <ProfileCard profileData={profileData} />
 
           {/* Actions */}
           {!isOwnProfile && (

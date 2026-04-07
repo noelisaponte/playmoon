@@ -7,6 +7,7 @@ import useAuth from "../hooks/useAuth";
 import { getUserById, updateUser, deleteAccount } from "../services/userService";
 import { type SafeUserInfo } from "@gamenite/shared";
 import "./UpdateProfile.css";
+import ProfileCard from "../components/ProfileCard";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
@@ -42,13 +43,7 @@ export default function UpdateProfile() {
       {" "}
       <form className=" spacedSection" onSubmit={handleSubmit}>
         <h2>Profile</h2>
-        <div>
-          <h3>General information</h3>
-          <ul>
-            <li>Username: {user.username}</li>
-            <li>Account created {timeSince(user.createdAt)}</li>
-          </ul>
-        </div>
+        <ProfileCard profileData={userInfo} />
         <hr />
         <div className="spacedSection">
           <h3>Display name</h3>
