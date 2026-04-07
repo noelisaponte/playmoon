@@ -50,6 +50,7 @@ describe("getFriends", () => {
         display: "julia",
         createdAt: friendInfo.createdAt,
         achievements: [],
+        showAchievements: false,
       },
     ]);
   });

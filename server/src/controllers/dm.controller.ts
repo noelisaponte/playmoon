@@ -133,13 +133,13 @@ export const socketList: SocketAPI = (socket) => async (body) => {
   try {
     const { auth } = withAuth(z.undefined()).parse(body);
     const user = await enforceAuth(auth);
-
     const conversations = await getDMsForUser(user);
     socket.emit("dmListResult", conversations);
   } catch (err) {
     logSocketError(socket, err);
   }
 };
+
 /**
  * Handle a socket request to leave a DM conversation.
  * Removes the user from participants and notifies remaining members.
@@ -166,16 +166,9 @@ export const socketAcceptDM: SocketAPI = (socket, io) => async (body) => {
   try {
     const { auth, payload: conversationId } = withAuth(z.string()).parse(body);
     const user = await enforceAuth(auth);
-
     const conversation = await acceptDM(conversationId, user);
-
-    // Join the room now that they've accepted
     await socket.join(conversationId);
-
-    // Send the full conversation (with messages) back to the user
     socket.emit("dmAccepted", conversation);
-
-    // Notify others that this user accepted
     socket.to(conversationId).emit("dmParticipantAccepted", {
       conversationId,
       username: user.username,
@@ -193,7 +186,6 @@ export const socketDeclineDM: SocketAPI = (socket) => async (body) => {
   try {
     const { auth, payload: conversationId } = withAuth(z.string()).parse(body);
     const user = await enforceAuth(auth);
-
     await declineDM(conversationId, user);
     socket.emit("dmDeclined", { conversationId });
   } catch (err) {
