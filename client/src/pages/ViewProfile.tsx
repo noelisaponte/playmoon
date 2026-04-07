@@ -3,6 +3,7 @@ import "./Connections.css";
 import type { SafeUserInfo } from "@gamenite/shared";
 import type { DMParticipantInfo } from "@gamenite/shared/src/dm.types.ts";
 import ConnectionSummaryView from "../components/ConnectionSummaryView";
+import AchievementGrid from "../components/AchievementGrid";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
 import {
@@ -17,7 +18,6 @@ import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import useAddToConversation from "../hooks/useAddToConversation";
 import useLoginContext from "../hooks/useLoginContext";
-import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
 
 interface ViewProfileProps {
   username: string;
@@ -270,21 +270,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           {hasBlockedYou && <div className="vp-blocked-notice">This user has blocked you.</div>}
 
           {/* Achievements */}
-          {profileUser?.showAchievements && (
-            <div className="vp-achievements">
-              <div className="vp-section-title">Achievements</div>
-              <div className="vp-achievement-grid">
-                {ALL_ACHIEVEMENT_LIST?.filter((a) => earnedNames.has(a.achievementName)).map(
-                  (a) => (
-                    <div className="vp-achievement-pill" key={a.achievementName}>
-                      <div className="achievement-bubble earned" />
-                      {a.achievementName}
-                    </div>
-                  ),
-                )}
-              </div>
-            </div>
-          )}
+          {profileUser?.showAchievements && <AchievementGrid earnedNames={earnedNames} />}
 
           {/* Followers & Following */}
           <div className="connections-section" style={{ margin: 0 }}>

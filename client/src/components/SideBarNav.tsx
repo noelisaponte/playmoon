@@ -47,9 +47,6 @@ export default function SideBarNav() {
       >
         Profile
       </NavLink>
-      <NavLink to={`/profile/${username}/friends`} className={navClass} id="menu_user">
-        Friends
-      </NavLink>
     </div>
   );
 }
