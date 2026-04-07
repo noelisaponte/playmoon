@@ -5,7 +5,6 @@ import type { DMParticipantInfo } from "@gamenite/shared/src/dm.types.ts";
 import ConnectionSummaryView from "../components/ConnectionSummaryView";
 import AchievementGrid from "../components/AchievementGrid";
 import { useEffect, useState } from "react";
-import useTimeSince from "../hooks/useTimeSince";
 import {
   blockFollower,
   followUser,
@@ -18,7 +17,6 @@ import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import useAddToConversation from "../hooks/useAddToConversation";
 import useLoginContext from "../hooks/useLoginContext";
-import Profile from "./Profile";
 import ProfileCard from "../components/ProfileCard";
 
 interface ViewProfileProps {

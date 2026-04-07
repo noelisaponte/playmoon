@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import useLoginContext from "../hooks/useLoginContext";
-import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
-import { getUserById, updateUser, deleteAccount } from "../services/userService";
+import {
+  getUserById,
+  getUserSocialInfoForViewer,
+  updateUser,
+  deleteAccount,
+} from "../services/userService";
 import { type SafeUserInfo } from "@gamenite/shared";
 import "./UpdateProfile.css";
 import ProfileCard from "../components/ProfileCard";
@@ -12,7 +16,6 @@ import ProfileCard from "../components/ProfileCard";
 export default function UpdateProfile() {
   const { user } = useLoginContext();
   const userAuth = useAuth();
-  const timeSince = useTimeSince();
   const navigate = useNavigate();
   const [showPass, setShowPass] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -29,10 +32,22 @@ export default function UpdateProfile() {
     });
   }
   const [userInfo, setUserInfo] = useState<SafeUserInfo | null>(null);
+  const [socialCounts, setSocialCounts] = useState<{
+    followers: number;
+    following: number;
+    friends: number;
+  } | null>(null);
   useEffect(() => {
     getUserById(userAuth, userAuth.username).then((res) => {
+      if (!("error" in res)) setUserInfo(res);
+    });
+    getUserSocialInfoForViewer(userAuth, userAuth.username).then((res) => {
       if (!("error" in res)) {
-        setUserInfo(res);
+        setSocialCounts({
+          followers: res.followers.length,
+          following: res.following.length,
+          friends: res.friends?.length ?? 0,
+        });
       }
     });
   }, [userAuth]);
@@ -44,12 +59,28 @@ export default function UpdateProfile() {
       <form className=" spacedSection" onSubmit={handleSubmit}>
         <h2>Profile</h2>
         <ProfileCard profileData={userInfo} />
+        {socialCounts !== null && (
+          <div className="up-social-counts">
+            <div className="up-social-stat">
+              <span className="up-social-value">{socialCounts.friends}</span>
+              <span className="up-social-label">Friends</span>
+            </div>
+            <div className="up-social-stat">
+              <span className="up-social-value">{socialCounts.followers}</span>
+              <span className="up-social-label">Followers</span>
+            </div>
+            <div className="up-social-stat">
+              <span className="up-social-value">{socialCounts.following}</span>
+              <span className="up-social-label">Following</span>
+            </div>
+          </div>
+        )}
         <hr />
-        <div className="spacedSection">
+        <div className="spacedSection" style={{ gap: "1rem" }}>
           <h3>Display name</h3>
           <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
             <input
-              className="widefill notTooWide"
+              className="widefill evenLessWide"
               value={display}
               onChange={(e) => setDisplay(e.target.value)}
             />
@@ -65,12 +96,12 @@ export default function UpdateProfile() {
           </div>
         </div>
         <hr />
-        <div className="spacedSection">
+        <div className="spacedSection" style={{ gap: "1rem" }}>
           <h3>Reset password</h3>
           <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
             <input
               type={showPass ? "input" : "password"}
-              className="widefill notTooWide"
+              className="widefill evenLessWide"
               placeholder="New password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -99,7 +130,7 @@ export default function UpdateProfile() {
           <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
             <input
               type={showPass ? "input" : "password"}
-              className="widefill notTooWide"
+              className="widefill evenLessWide"
               placeholder="Confirm new password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}

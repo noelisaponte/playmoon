@@ -181,6 +181,10 @@ hr {
   max-width: 600px;
 }
 
+.evenLessWide {
+  max-width: 400px;
+}
+
 .smallAndGray {
   font-size: 0.75rem;
   color: var(--gray-foreground);

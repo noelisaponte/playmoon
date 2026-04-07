@@ -1,3 +1,28 @@
+.up-social-counts {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.75rem 0 0.25rem;
+}
+
+.up-social-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.up-social-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.up-social-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: oklch(91.827% 0.04211 308.586);
+}
+
 .toggle-row {
   display: flex;
   align-items: center;

@@ -42,11 +42,7 @@ export default function AchievementList() {
         )}
       </div>
 
-      {userInfo === null ? (
-        <div>Loading...</div>
-      ) : (
-        <AchievementGrid earnedNames={earnedNames} />
-      )}
+      {userInfo === null ? <div>Loading...</div> : <AchievementGrid earnedNames={earnedNames} />}
     </div>
   );
 }
