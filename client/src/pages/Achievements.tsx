@@ -5,13 +5,16 @@ import useAuth from "../hooks/useAuth.ts";
 import { getUserById } from "../services/userService.ts";
 import type { SafeUserInfo } from "@gamenite/shared";
 import AchievementGrid from "../components/AchievementGrid.tsx";
+import { handleErrorMessage } from "../util/errorMessages.ts";
 
 export default function AchievementList() {
   const auth = useAuth();
   const [userInfo, setUserInfo] = useState<SafeUserInfo | null>(null);
+  const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     getUserById(auth, auth.username).then((res) => {
-      if (!("error" in res)) setUserInfo(res);
+      if ("error" in res) setError(handleErrorMessage(res.error));
+      else setUserInfo(res);
     });
   }, [auth]);
 
@@ -42,7 +45,13 @@ export default function AchievementList() {
         )}
       </div>
 
-      {userInfo === null ? <div>Loading...</div> : <AchievementGrid earnedNames={earnedNames} />}
+      {error ? (
+        <div className="error-message">{error}</div>
+      ) : userInfo === null ? (
+        <div>Loading...</div>
+      ) : (
+        <AchievementGrid earnedNames={earnedNames} />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import ThreadSummaryView from "../components/ThreadSummaryView.tsx";
 import { useNavigate } from "react-router-dom";
 import useGameList from "../hooks/useGameList.ts";
 import GameSummaryView from "../components/GameSummaryView.tsx";
+import { handleErrorMessage } from "../util/errorMessages.ts";
 
 export default function Home() {
   const threadList = useThreadList(4);
@@ -23,7 +24,7 @@ export default function Home() {
           </button>
         </div>
         {"message" in gameList ? (
-          <div>{gameList.message}</div>
+          <div>{handleErrorMessage(gameList.message)}</div>
         ) : (
           <div id="gameList" className="dottedList">
             {gameList.map((game) => (
@@ -44,7 +45,7 @@ export default function Home() {
           </button>
         </div>
         {"message" in threadList ? (
-          <div>{threadList.message}</div>
+          <div>{handleErrorMessage(threadList.message)}</div>
         ) : (
           <div id="threadList" role="list" className="dottedList">
             {threadList.map((thread) => (

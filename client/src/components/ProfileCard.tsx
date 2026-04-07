@@ -3,7 +3,7 @@ import useTimeSince from "../hooks/useTimeSince";
 
 export default function ProfileCard({ profileData }: { profileData: SafeUserInfo | null }) {
   const timeSince = useTimeSince();
-  if (!profileData) return "User doesn't exist";
+  if (!profileData) return "Please log in again, your session has expired.";
   const initials = (profileData.display ?? profileData.username).charAt(0).toUpperCase();
   return (
     <div className="vp-header">

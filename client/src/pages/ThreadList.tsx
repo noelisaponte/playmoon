@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import ThreadSummaryView from "../components/ThreadSummaryView.tsx";
 import useThreadList from "../hooks/useThreadList.ts";
+import { handleErrorMessage } from "../util/errorMessages.ts";
 
 export default function ThreadList() {
   const threadList = useThreadList();
@@ -17,7 +18,7 @@ export default function ThreadList() {
         </div>
         <>
           {"message" in threadList ? (
-            threadList.message
+            handleErrorMessage(threadList.message)
           ) : (
             <div className="dottedList" role="list">
               {threadList.map((thread) => (

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import GameSummaryView from "../components/GameSummaryView.tsx";
 import useGameList from "../hooks/useGameList.ts";
+import { handleErrorMessage } from "../util/errorMessages.ts";
 
 export default function GameList() {
   const gameList = useGameList();
@@ -17,7 +18,7 @@ export default function GameList() {
         </div>
         <>
           {"message" in gameList ? (
-            gameList.message
+            handleErrorMessage(gameList.message)
           ) : (
             <div className="dottedList">
               {gameList.map((game) => (

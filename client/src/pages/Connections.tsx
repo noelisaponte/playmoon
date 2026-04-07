@@ -3,6 +3,7 @@ import useConnectionList from "../hooks/useConnectionList.ts";
 import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
 import useAuth from "../hooks/useAuth.ts";
 import type { SafeUserInfo } from "@gamenite/shared";
+import { handleErrorMessage } from "../util/errorMessages.ts";
 import "./Connections.css";
 
 type Tab = "friends" | "followers" | "following";
@@ -54,7 +55,7 @@ export default function Connections() {
       </div>
       <div className="connections-list-container">
         {"message" in activeList ? (
-          <div className="connections-empty">{activeList.message}</div>
+          <div className="connections-empty">{handleErrorMessage(activeList.message)}</div>
         ) : (
           <div className="connections-list" role="list">
             {activeList.map((u) => (
