@@ -38,22 +38,6 @@ describe("saveFollowingRecord", () => {
 });
 
 describe("getFriends", () => {
-  // it("should return a user's friend list", async () => {
-  //   await followUser("kaelynn", "julia");
-  //   await followUser("julia", "kaelynn");
-  //   const isFriends = await getFriends("kaelynn");
-  //   const friendID = (await getUserByUsername("julia"))!;
-  //   const friendInfo = await populateSafeUserInfo(friendID.userId);
-  //   expect(isFriends).toEqual([
-  //     {
-  //       achievements: [],
-  //       createdAt: friendInfo.createdAt,
-  //       display: "julia",
-  //       showAchievements: false,
-  //       username: friendInfo.username,
-  //     },
-  //   ]);
-  // });
   it("should throw an error for an unknown user", async () => {
     await expect(getFriends("rando")).rejects.toThrow("User not found");
   });
