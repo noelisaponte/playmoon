@@ -132,14 +132,15 @@ export async function getDMById(
 export async function getDMsForUser(user: UserWithId): Promise<DMConversationInfo[]> {
   const allKeys = await DMRepo.getAllKeys();
   const userConversations: DMConversationInfo[] = [];
-
   for (const key of allKeys) {
     const record = await DMRepo.get(key);
-    if (record.participants.some((p) => p.userId === user.userId)) {
-      userConversations.push(await populateDMConversationInfo(key, user.userId));
+    if (!record.participants.some((p) => p.userId === user.userId)) continue;
+    if (record.participants.length <= 1) {
+      await DMRepo.delete(key);
+      continue;
     }
+    userConversations.push(await populateDMConversationInfo(key, user.userId));
   }
-
   return userConversations.sort((a, b) => b.lastMessageAt.getTime() - a.lastMessageAt.getTime());
 }
 

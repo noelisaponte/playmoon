@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import useLoginContext from "./useLoginContext.ts";
 import useAuth from "./useAuth.ts";
 import type { DMConversationInfo } from "@gamenite/shared/src/dm.types.ts";
@@ -14,28 +14,37 @@ export default function useSocketsForDMList() {
   const auth = useAuth();
   const { socket } = useLoginContext();
   const [conversations, setConversations] = useState<DMConversationInfo[] | null>(null);
+  const fetchList = useCallback(() => {
+    socket.emit("dmList", { auth, payload: undefined });
+  }, [socket, auth]);
 
   useEffect(() => {
     const handleDMList = (payload: DMConversationInfo[]) => {
       setConversations(payload);
     };
-
-    const handleDMListUpdated = (payload: DMConversationInfo[]) => {
-      setConversations(payload);
+    const handleRefresh = () => {
+      fetchList();
     };
+    fetchList();
+    const interval = setInterval(fetchList, 3000);
 
-    socket.emit("dmList", {
-      auth,
-      payload: undefined,
-    });
     socket.on("dmListResult", handleDMList);
-    socket.on("dmListUpdated", handleDMListUpdated);
+    socket.on("dmListUpdated", handleDMList);
+    socket.on("dmAccepted", handleRefresh);
+    socket.on("dmDeclined", handleRefresh);
+    socket.on("dmLeft", handleRefresh);
+    socket.on("dmParticipantAdded", handleRefresh);
 
     return () => {
+      clearInterval(interval);
       socket.off("dmListResult", handleDMList);
-      socket.off("dmListUpdated", handleDMListUpdated);
+      socket.off("dmListUpdated", handleDMList);
+      socket.off("dmAccepted", handleRefresh);
+      socket.off("dmDeclined", handleRefresh);
+      socket.off("dmLeft", handleRefresh);
+      socket.off("dmParticipantAdded", handleRefresh);
     };
-  }, [socket, auth]);
+  }, [socket, auth, fetchList]);
 
   return { conversations };
 }
