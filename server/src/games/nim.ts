@@ -5,7 +5,7 @@ import { type GameLogic } from "./gameLogic.ts";
 const START_NIM_OBJECTS = 21;
 
 /** Human-readable token count */
-function tokenWord(n: number): string {
+export function tokenWord(n: number): string {
   if (n === 1) return "one token";
   if (n === 2) return "two tokens";
   if (n === 3) return "three tokens";
