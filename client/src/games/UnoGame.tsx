@@ -159,9 +159,15 @@ export default function UnoGame({
         className="horizontalSection flexCenter scrollableX"
         style={{ gap: "8rem", marginTop: "5%" }}
       >
-        {rotatedPlayers.length > 1 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[0])} />}
-        {rotatedPlayers.length > 0 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[1])} />}
-        {rotatedPlayers.length > 2 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[2])} />}
+        {rotatedPlayers.length > 0 && players[rotatedPlayers[0]] && (
+          <UnoPlayer player={getPlayerInfo(rotatedPlayers[0])} />
+        )}
+        {rotatedPlayers.length > 1 && players[rotatedPlayers[1]] && (
+          <UnoPlayer player={getPlayerInfo(rotatedPlayers[1])} />
+        )}
+        {rotatedPlayers.length > 2 && players[rotatedPlayers[2]] && (
+          <UnoPlayer player={getPlayerInfo(rotatedPlayers[2])} />
+        )}
       </div>
 
       {/* Middle row with board */}
