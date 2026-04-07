@@ -91,8 +91,6 @@ describe("addParticipantToDM", () => {
   it("should throw if the adding user hasn't accepted the conversation", async () => {
     const convo = await createDM(user1);
     await addParticipantToDM(convo.conversationId, user1, user2.userId);
-
-    // user2 is pending — they shouldn't be able to add someone
     await expect(addParticipantToDM(convo.conversationId, user2, user3.userId)).rejects.toThrow(
       "haven't accepted",
     );
@@ -101,7 +99,6 @@ describe("addParticipantToDM", () => {
   it("should throw if the participant is already in the conversation", async () => {
     const convo = await createDM(user1);
     await addParticipantToDM(convo.conversationId, user1, user2.userId);
-
     await expect(addParticipantToDM(convo.conversationId, user1, user2.userId)).rejects.toThrow(
       "already in the conversation",
     );
@@ -112,7 +109,6 @@ describe("getDMById", () => {
   it("should return a conversation for a valid participant", async () => {
     const convo = await createDM(user1);
     const result = await getDMById(convo.conversationId, user1);
-
     expect(result).not.toBeNull();
     expect(result!.conversationId).toBe(convo.conversationId);
   });
@@ -154,7 +150,6 @@ describe("getDMsForUser", () => {
   });
 
   it("should auto-delete conversations where the user is alone", async () => {
-    // createDM makes a solo conversation — getDMsForUser should clean it up
     await createDM(user1);
     const convos = await getDMsForUser(user1);
     expect(convos).toEqual([]);
@@ -166,10 +161,7 @@ describe("getDMsForUser", () => {
 
     const convo2 = await createDM(user1);
     await addParticipantToDM(convo2.conversationId, user1, user3.userId);
-
-    // Send a message in convo1 so it becomes more recent
     await addMessageToDM(convo1.conversationId, user1, "bump");
-
     const convos = await getDMsForUser(user1);
     expect(convos).toHaveLength(2);
     expect(convos[0].conversationId).toBe(convo1.conversationId);
@@ -188,7 +180,6 @@ describe("addMessageToDM", () => {
   it("should add a message and return it", async () => {
     const convo = await createDM(user1);
     const msg = await addMessageToDM(convo.conversationId, user1, "hello");
-
     expect(msg.text).toBe("hello");
     expect(msg.createdBy.username).toBe("alice");
   });
@@ -196,7 +187,6 @@ describe("addMessageToDM", () => {
   it("should persist the message in the conversation", async () => {
     const convo = await createDM(user1);
     await addMessageToDM(convo.conversationId, user1, "stored");
-
     const fetched = await getDMById(convo.conversationId, user1);
     expect(fetched!.messages).toHaveLength(1);
     expect(fetched!.messages[0].text).toBe("stored");
@@ -205,8 +195,6 @@ describe("addMessageToDM", () => {
   it("should update lastMessageAt", async () => {
     const convo = await createDM(user1);
     const before = convo.lastMessageAt;
-
-    // Small delay so timestamps differ
     await new Promise((r) => setTimeout(r, 10));
     await addMessageToDM(convo.conversationId, user1, "new msg");
 
@@ -222,14 +210,12 @@ describe("addMessageToDM", () => {
 
   it("should throw if the user is not a participant", async () => {
     const convo = await createDM(user1);
-
     await expect(addMessageToDM(convo.conversationId, user2, "sneaky")).rejects.toThrow("not in");
   });
 
   it("should throw if the user has not accepted the conversation", async () => {
     const convo = await createDM(user1);
     await addParticipantToDM(convo.conversationId, user1, user2.userId);
-
     await expect(addMessageToDM(convo.conversationId, user2, "pending msg")).rejects.toThrow(
       "haven't accepted",
     );
@@ -237,12 +223,10 @@ describe("addMessageToDM", () => {
 
   it("should not lose messages when two are sent concurrently", async () => {
     const convo = await createDM(user1);
-
     await Promise.all([
       addMessageToDM(convo.conversationId, user1, "message A"),
       addMessageToDM(convo.conversationId, user1, "message B"),
     ]);
-
     const fetched = await getDMById(convo.conversationId, user1);
     expect(fetched!.messages).toHaveLength(2);
     const texts = fetched!.messages.map((m) => m.text);
@@ -255,7 +239,6 @@ describe("leaveDM", () => {
   it("should remove the user from participants", async () => {
     const convo = await createDM(user1);
     await addParticipantToDM(convo.conversationId, user1, user2.userId);
-
     const updated = await leaveDM(convo.conversationId, user1);
     expect(updated).not.toBeNull();
     expect(updated!.participants).toHaveLength(1);
@@ -265,9 +248,7 @@ describe("leaveDM", () => {
   it("should delete the conversation if the last participant leaves", async () => {
     const convo = await createDM(user1);
     const result = await leaveDM(convo.conversationId, user1);
-
     expect(result).toBeNull();
-
     const fetched = await getDMById(convo.conversationId, user1);
     expect(fetched).toBeNull();
   });
@@ -278,7 +259,6 @@ describe("leaveDM", () => {
 
   it("should throw if the user is not a participant", async () => {
     const convo = await createDM(user1);
-
     await expect(leaveDM(convo.conversationId, user2)).rejects.toThrow("not in");
   });
 });
@@ -287,7 +267,6 @@ describe("acceptDM", () => {
   it("should change status from pending to accepted", async () => {
     const convo = await createDM(user1);
     await addParticipantToDM(convo.conversationId, user1, user2.userId);
-
     const accepted = await acceptDM(convo.conversationId, user2);
     const participant = accepted.participants.find((p) => p.user.username === "bob");
     expect(participant).toBeDefined();
@@ -298,11 +277,8 @@ describe("acceptDM", () => {
     const convo = await createDM(user1);
     await addMessageToDM(convo.conversationId, user1, "secret");
     await addParticipantToDM(convo.conversationId, user1, user2.userId);
-
-    // Before accepting — messages hidden
     const pending = await getDMById(convo.conversationId, user2);
     expect(pending).not.toBeNull();
-
     const accepted = await acceptDM(convo.conversationId, user2);
     expect(accepted.messages).toHaveLength(1);
     expect(accepted.messages[0].text).toBe("secret");
@@ -340,9 +316,7 @@ describe("declineDM", () => {
 
   it("should delete the conversation if the declining user is the last participant", async () => {
     const convo = await createDM(user1);
-
     await declineDM(convo.conversationId, user1);
-
     const fetched = await getDMById(convo.conversationId, user1);
     expect(fetched).toBeNull();
   });
@@ -353,7 +327,6 @@ describe("declineDM", () => {
 
   it("should throw if the user is not a participant", async () => {
     const convo = await createDM(user1);
-
     await expect(declineDM(convo.conversationId, user2)).rejects.toThrow("not in");
   });
 });
