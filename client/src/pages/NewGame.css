@@ -28,3 +28,22 @@
   color: var(--highlight-text);
   font-size: 34px;
 }
+
+privateGameToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--highlight-text);
+  font-weight: 600;
+}
+
+.privateGameToggle input {
+  width: 1rem;
+  height: 1rem;
+}
+
+.privateGameHelp {
+  margin-top: 0.5rem;
+  color: var(--primary);
+}

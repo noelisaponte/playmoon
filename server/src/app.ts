@@ -28,6 +28,7 @@ app.use(
         .use(authenticateJWT)
         .post("/create", game.postCreate)
         .get("/list", game.getList)
+        .post("/:id/invite", game.postInvite)
         .get("/:id", game.getById),
     )
     .use(
