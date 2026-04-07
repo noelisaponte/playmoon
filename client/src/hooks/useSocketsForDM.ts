@@ -46,7 +46,7 @@ export default function useSocketsForDM(conversationId: string, onMessage?: () =
         socket.emit("dmClose", { auth, payload: conversationIdRef.current });
       }
     };
-  }, [socket, auth, conversationId, user]);
+  }, [socket, auth, conversationId, user, onMessage]);
 
   function handleMessageCreation(text: string) {
     if (!conversation) return;
