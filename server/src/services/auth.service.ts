@@ -21,6 +21,23 @@ export async function getUserByUsername(username: string): Promise<UserWithId | 
 }
 
 /**
+ * Retrieves a single user by an access token
+ *
+ * @param username - The username of the user to find
+ * @returns the found user object of null
+ */
+export async function getUserByAccessToken(accessToken: string): Promise<UserWithId | null> {
+  const userIds = await UserRepo.getAllKeys();
+  for (const userId of userIds) {
+    const user = await UserRepo.find(userId);
+    if (user?.accessToken === accessToken) {
+      return { userId, username: user.username };
+    }
+  }
+  return null;
+}
+
+/**
  * Hashes a password with a salt using scrypt.
  * @param password the password to hash
  * @param salt the salt to use

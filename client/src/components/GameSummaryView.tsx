@@ -15,6 +15,7 @@ export default function GameSummaryView({
   players,
   createdAt,
   createdBy,
+  isPrivate,
 }: GameInfo) {
   const timeSince = useTimeSince();
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export default function GameSummaryView({
     <div className="gameSummary" role="listitem">
       <NavLink to={`/game/${gameId}`} className="mid">
         {gameNames[type]}
+        {isPrivate ? " (Private)" : ""}
       </NavLink>
       <div className="stats" onClick={() => navigate(`/game/${gameId}`)}>
         {status}

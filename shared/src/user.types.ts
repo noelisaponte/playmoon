@@ -11,11 +11,11 @@ import type { AchievementInfo } from "./achievement.types.ts";
  * - 'showAchievements' : user wants to show achievements (or not)
  */
 export interface SafeUserInfo {
-  username: string;
-  display: string;
-  createdAt: Date;
   achievements: AchievementInfo[];
+  createdAt: Date;
+  display: string;
   showAchievements: boolean;
+  username: string;
 }
 
 /**

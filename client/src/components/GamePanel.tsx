@@ -17,6 +17,8 @@ export default function GamePanel({
   players: initialPlayers,
   createdAt,
   minPlayers,
+  createdBy,
+  isPrivate,
 }: GameInfo) {
   const { user } = useLoginContext();
   const timeSince = useTimeSince();
@@ -34,6 +36,7 @@ export default function GamePanel({
             <h2>{gameNames[type]}</h2>
             <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
             <div className="gameRoster-players" role="list">
+              {isPrivate && <div className="smallAndGray">Private game: invite only</div>}
               {players.map((player, index) => (
                 <div className="gameRoster-player" role="listitem" key={player.username}>
                   <span className="gameRoster-player-index">#{index + 1}</span>
@@ -46,8 +49,7 @@ export default function GamePanel({
               ))}
             </div>
           </div>
-
-          <ShareGameButton gameId={gameId} />
+          {isPrivate && createdBy.username === user.username && <ShareGameButton gameId={gameId} />}
           {
             // If the game hasn't started and user hasn't joined, they can join
             userPlayerIndex < 0 && !view && (

@@ -59,12 +59,8 @@ export default function useAddToConversation() {
    */
   function createAndAdd(username: string): Promise<string> {
     return new Promise((resolve) => {
-      // First, check if a conversation already exists between just these two users
       const handleList = (payload: DMConversationInfo[]) => {
         socket.off("dmListResult", handleList);
-
-        // Look for a conversation with exactly 2 participants:
-        // the current user and the target user
         const existing = payload.find((convo) => {
           if (convo.participants.length !== 2) return false;
           const usernames = convo.participants.map((p) => p.user.username);
@@ -72,12 +68,10 @@ export default function useAddToConversation() {
         });
 
         if (existing) {
-          // Already have a conversation with this person
           resolve(existing.conversationId);
           return;
         }
 
-        // No existing conversation — create one and add them
         const handleCreated = (convo: DMConversationInfo) => {
           socket.off("dmOpened", handleCreated);
 

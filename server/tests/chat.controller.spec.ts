@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameServer, GameServerSocket } from "../src/types.ts";
 import { logSocketError } from "../src/controllers/socket.controller.ts";
-import { socketJoin } from "../src/controllers/chat.controller.ts";
+import { socketJoin, socketLeave } from "../src/controllers/chat.controller.ts";
 import { createChat } from "../src/services/chat.service.ts";
 import { populateSafeUserInfo } from "../src/services/user.service.ts";
 import { getUserByUsername } from "../src/services/auth.service.ts";
@@ -78,5 +78,13 @@ describe("socketJoin", () => {
       chatId: chat.chatId,
       user,
     });
+  });
+});
+
+describe("socketLeave", () => {
+  it("should check auth and reject invalid auth", async () => {
+    const chat = await createChat(new Date());
+    await socketLeave(mockSocket, mockServer)({ auth: badAuth, payload: chat.chatId });
+    expect(logSocketError).toHaveBeenCalledExactlyOnceWith(mockSocket, new Error("Invalid auth"));
   });
 });

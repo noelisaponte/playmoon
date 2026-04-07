@@ -17,11 +17,48 @@ import type { FollowingRecord } from "../../src/models.ts";
 
 beforeEach(async () => {
   await FollowersRepo.clear();
+  await createUser("drake", "drakepassword", new Date(), [], false);
+  await createUser("christi", "rocky", new Date(), [], false);
   await createUser("kaelynn", "pass", new Date(), [], false);
   await createUser("julia", "passs", new Date(), [], false);
   await createUser("grace", "passs", new Date(), [], false);
   await createUser("drake", "drakepassword", new Date(), [], false);
   await createUser("christi", "rocky", new Date(), [], false);
+});
+
+describe("saveFollowingRecord", () => {
+  it("should update a following record with new information", async () => {
+    const newFollower = (await getUserByUsername("kaelynn"))!;
+    const newRecord: FollowingRecord = {
+      blocked: [],
+      followers: [],
+      following: [newFollower.userId],
+    };
+    const save = await saveFollowingRecord("christi", newRecord);
+    expect(save).not.toEqual(null);
+  });
+});
+
+describe("getFriends", () => {
+  it("should return a user's friend list", async () => {
+    await followUser("kaelynn", "julia");
+    await followUser("julia", "kaelynn");
+    const isFriends = await getFriends("kaelynn");
+    const friendID = (await getUserByUsername("julia"))!;
+    const friendInfo = await populateSafeUserInfo(friendID.userId);
+    expect(isFriends).toEqual([
+      {
+        username: friendInfo.username,
+        display: "julia",
+        createdAt: friendInfo.createdAt,
+        achievements: [],
+        showAchievements: false,
+      },
+    ]);
+  });
+  it("should throw an error for an unknown user", async () => {
+    await expect(getFriends("rando")).rejects.toThrow("User not found");
+  });
 });
 
 describe("saveFollowingRecord", () => {
