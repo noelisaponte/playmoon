@@ -101,9 +101,6 @@ export async function createAndLoadGame(
     await expect(
       page1.locator(".gameRoster-player").filter({ hasText: "#1" }).filter({ hasText: "you" }),
     ).toBeVisible();
-    // React's strict mode causes chat to be joined twice
-    // https://react.dev/reference/react/StrictMode
-    // To avoid flakiness, we merely require the entered-chat message to appear >= 1 time
     await expect(page1.getByText("Sénior Dos entered chat").first()).toBeVisible();
   }
 
