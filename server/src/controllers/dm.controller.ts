@@ -13,6 +13,7 @@ import {
 } from "../services/dm.service.ts";
 import { getUserByUsername, enforceAuth } from "../services/auth.service.ts";
 import { logSocketError } from "./socket.controller.ts";
+import { inviteUserToGame } from "../services/game.service.ts";
 
 // Zod schema for the dmSendMessage payload
 const zDMSendMessagePayload = z.object({
@@ -97,6 +98,23 @@ export const socketSendMessage: SocketAPI = (socket, io) => async (body) => {
     const user = await enforceAuth(auth);
 
     const message = await addMessageToDM(conversationId, user, text);
+    const sharedGameIds = [...text.matchAll(/\/game\/([A-Za-z0-9-]+)/g)].map((match) => match[1]);
+    const conversation = await getDMById(conversationId, user);
+
+    if (conversation) {
+      for (const gameId of sharedGameIds) {
+        for (const participant of conversation.participants) {
+          if (participant.user.username === user.username) continue;
+          const invitedUser = await getUserByUsername(participant.user.username);
+          if (!invitedUser) continue;
+          try {
+            await inviteUserToGame(gameId, user, invitedUser);
+          } catch {
+            // Ignore cases where the message wasn't a shareable private game.
+          }
+        }
+      }
+    }
     io.to(conversationId).emit("dmNewMessage", { conversationId, message });
   } catch (err) {
     logSocketError(socket, err);

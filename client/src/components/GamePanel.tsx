@@ -17,6 +17,8 @@ export default function GamePanel({
   players: initialPlayers,
   createdAt,
   minPlayers,
+  createdBy,
+  isPrivate,
 }: GameInfo) {
   const { user } = useLoginContext();
   const timeSince = useTimeSince();
@@ -33,6 +35,7 @@ export default function GamePanel({
           <div>
             <h2>{gameNames[type]}</h2>
             <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
+            {isPrivate && <div className="smallAndGray">Private game: invite only</div>}
             <div
               className="dottedList"
               style={{
@@ -53,8 +56,7 @@ export default function GamePanel({
               ))}
             </div>
           </div>
-
-          <ShareGameButton gameId={gameId} />
+          {isPrivate && createdBy.username === user.username && <ShareGameButton gameId={gameId} />}
           {
             // If the game hasn't started and user hasn't joined, they can join
             userPlayerIndex < 0 && !view && (
