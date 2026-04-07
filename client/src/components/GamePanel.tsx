@@ -33,21 +33,14 @@ export default function GamePanel({
           <div>
             <h2>{gameNames[type]}</h2>
             <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
-            <div
-              className="dottedList"
-              style={{
-                alignItems: "baseline",
-              }}
-              role="list"
-            >
+            <div className="gameRoster-players" role="list">
               {players.map((player, index) => (
-                <div className="dottedListItem" role="listitem" key={player.username}>
+                <div className="gameRoster-player" role="listitem" key={player.username}>
+                  <span className="gameRoster-player-index">#{index + 1}</span>
                   {player.username === user.username ? (
-                    `you are player #${index + 1}`
+                    <span className="gameRoster-player-you">you</span>
                   ) : (
-                    <span>
-                      Player #{index + 1} is <UserLink user={player} />
-                    </span>
+                    <UserLink user={player} />
                   )}
                 </div>
               ))}

@@ -17,8 +17,6 @@ export default function SideBarNav() {
     setShowOptions(!showOptions);
   };
 
-  const hasNewFollowers = useHasNewFollowers();
-
   const navClass = ({ isActive }: NavLinkRenderProps) =>
     `menu_button ${isActive ? "menu_selected" : ""}`;
 
@@ -38,7 +36,6 @@ export default function SideBarNav() {
       </NavLink>
       <NavLink to="/connections" className={navClass}>
         Connections
-        {hasNewFollowers && <span className="new-follower-dot" />}
       </NavLink>
       <NavLink to="/achievements" className={navClass}>
         Achievements

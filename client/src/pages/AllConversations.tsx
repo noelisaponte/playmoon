@@ -114,7 +114,11 @@ export default function AllConversations() {
       {/* Right: DM panel */}
       <div className="dm-split-panel">
         {selectedId ? (
-          <DirectConversation conversationId={selectedId} onLeave={() => setSelectedId(null)} />
+          <DirectConversation
+            conversationId={selectedId}
+            onLeave={() => setSelectedId(null)}
+            onMessage={refresh}
+          />
         ) : (
           <div className="dm-split-placeholder">Select a conversation to see it here</div>
         )}

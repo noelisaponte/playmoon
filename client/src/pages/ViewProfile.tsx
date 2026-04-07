@@ -159,7 +159,7 @@ export default function ViewProfile({ username }: ViewProfileProps) {
   function convoDisplayName(convo: { participants: DMParticipantInfo[] }): string {
     const others = convo.participants.filter((p) => p.user.username !== user.username);
     if (others.length === 0) return "Just you";
-    return others.map((p) => p.user.username).join(", ");
+    return others.map((p) => p.user.display).join(", ");
   }
 
   switch (componentState.type) {

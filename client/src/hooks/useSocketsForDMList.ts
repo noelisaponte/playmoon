@@ -16,12 +16,17 @@ export default function useSocketsForDMList() {
   const [conversations, setConversations] = useState<DMConversationInfo[] | null>(null);
 
   useEffect(() => {
+    const sortByNewest = (list: DMConversationInfo[]) =>
+      [...list].sort(
+        (a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime(),
+      );
+
     const handleDMList = (payload: DMConversationInfo[]) => {
-      setConversations(payload);
+      setConversations(sortByNewest(payload));
     };
 
     const handleDMListUpdated = (payload: DMConversationInfo[]) => {
-      setConversations(payload);
+      setConversations(sortByNewest(payload));
     };
 
     socket.emit("dmList", {

@@ -10,7 +10,7 @@ import type { MessageInfo } from "@gamenite/shared";
  *
  * @param conversationId - The ID of the conversation to open
  */
-export default function useSocketsForDM(conversationId: string) {
+export default function useSocketsForDM(conversationId: string, onMessage?: () => void) {
   const auth = useAuth();
   const { user, socket } = useLoginContext();
   const [conversation, setConversation] = useState<DMConversationInfo | null>(null);
@@ -33,6 +33,7 @@ export default function useSocketsForDM(conversationId: string) {
         if (!prev) return null;
         return [...prev, payload.message];
       });
+      onMessage?.();
     };
 
     socket.emit("dmOpen", { auth, payload: conversationId });
@@ -53,6 +54,7 @@ export default function useSocketsForDM(conversationId: string) {
       auth,
       payload: { conversationId: conversation.conversationId, text },
     });
+    onMessage?.();
   }
 
   return { conversation, messages, handleMessageCreation };

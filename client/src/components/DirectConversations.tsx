@@ -10,13 +10,18 @@ import AddToConversationModal from "./AddToConversationModal.tsx";
 export default function DirectConversation({
   conversationId,
   onLeave,
+  onMessage,
 }: {
   conversationId: string;
   onLeave: () => void;
+  onMessage?: () => void;
 }) {
   const { user } = useLoginContext();
   const { leaveConversation } = useAddToConversation();
-  const { conversation, messages, handleMessageCreation } = useSocketsForDM(conversationId);
+  const { conversation, messages, handleMessageCreation } = useSocketsForDM(
+    conversationId,
+    onMessage,
+  );
   const [input, setInput] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
