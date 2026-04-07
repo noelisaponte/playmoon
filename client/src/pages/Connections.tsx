@@ -3,7 +3,6 @@ import useConnectionList from "../hooks/useConnectionList.ts";
 import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
 import useAuth from "../hooks/useAuth.ts";
 import type { SafeUserInfo } from "@gamenite/shared";
-import { markFollowersSeen } from "../hooks/useNewFollowers.ts";
 import "./Connections.css";
 
 type Tab = "friends" | "followers" | "following";
@@ -28,12 +27,6 @@ export default function Connections() {
 
   function handleTabClick(key: Tab) {
     setActiveTab(key);
-    if (key === "followers" && !("message" in followers)) {
-      markFollowersSeen(
-        user.username,
-        followers.map((f) => f.username),
-      );
-    }
   }
 
   const lists = { friends, followers, following };
