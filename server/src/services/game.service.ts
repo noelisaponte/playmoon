@@ -1,4 +1,9 @@
-import { type GameInfo, type GameKey, type TaggedGameView } from "@gamenite/shared";
+import {
+  type GameInfo,
+  type GameKey,
+  type TaggedGameView,
+  type GameCreatePayload,
+} from "@gamenite/shared";
 import { createChat } from "./chat.service.ts";
 import { botUsers, populateSafeUserInfo } from "./user.service.ts";
 import { type GameServicer } from "../games/gameServiceManager.ts";
@@ -9,6 +14,8 @@ import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo, UserRepo } from "../repository.ts";
 import { type AchievementInfo } from "@gamenite/shared/src/achievement.types.ts";
 import { gameAchievementHandlers } from "../games/achievementManager.ts";
+import type { GameRecord } from "../models.ts";
+
 import { z } from "zod";
 
 /**
@@ -37,30 +44,47 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
     type: game.type,
     status: !game.state ? "waiting" : game.done ? "done" : "active",
     minPlayers: gameServices[game.type].minPlayers,
+    isPrivate: game.isPrivate ?? false,
   };
+}
+
+/**
+ * Checks if a user was invited to or is the host of a private game
+ *
+ * @param game - the record of the game in question
+ * @param user - the user we are checking
+ * @returns true if the user was invited or is the host or false if not
+ */
+function canUserAccessGame(game: GameRecord, user: UserWithId): boolean {
+  if (!(game.isPrivate ?? false)) return true;
+  if (game.createdBy === user.userId) return true;
+  if (game.players.some((userId) => userId === user.userId)) return true;
+  return (game.invitedUsers ?? []).some((userId) => userId === user.userId);
 }
 
 /**
  * Create and store a new game
  *
  * @param user - Initial player in the game's waiting room
- * @param type - Game key
+ * @param type - Game payload
  * @param createdAt - Creation time for this game
  * @returns the new game's info object
  */
 export async function createGame(
   user: UserWithId,
-  type: GameKey,
+  payload: GameCreatePayload,
   createdAt: Date,
 ): Promise<GameInfo> {
   const chat = await createChat(createdAt);
   const gameId = await GameRepo.add({
-    type,
+    type: payload.type,
     done: false,
     chat: chat.chatId,
     createdAt: createdAt.toISOString(),
     createdBy: user.userId,
     players: [user.userId],
+    invitedUsers: [],
+    isPrivate: payload.isPrivate,
   });
   return populateGameInfo(gameId);
 }
@@ -71,9 +95,10 @@ export async function createGame(
  * @param gameId - Ostensible game id
  * @returns the game's info object, or null
  */
-export async function getGameById(gameId: string): Promise<GameInfo | null> {
+export async function getGameById(gameId: string, viewer?: UserWithId): Promise<GameInfo | null> {
   const game = await GameRepo.find(gameId);
   if (!game) return null;
+  if (viewer && !canUserAccessGame(game, viewer)) return null;
   return populateGameInfo(gameId);
 }
 
@@ -84,12 +109,15 @@ export async function getGameById(gameId: string): Promise<GameInfo | null> {
  * @param gameId - Ostensible game id
  * @param user - Authenticated user
  * @returns the game's info object, with the `user` listed among the players
- * @throws if the game id is not valid, if the game has started, or if the game cannot accept more
+ * @throws if the user was not invited, if the game id is not valid, if the game has started, or if the game cannot accept more
  * players
  */
 export async function joinGame(gameId: string, user: UserWithId): Promise<GameInfo> {
   const game = await GameRepo.find(gameId);
   if (!game) throw new Error(`user ${user.username} joining invalid game`);
+  if (!canUserAccessGame(game, user)) {
+    throw new Error(`user ${user.username} joining private game without invite`);
+  }
   if (game.state) {
     throw new Error(`user ${user.username} joining game that started`);
   }
@@ -147,10 +175,19 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
  *
  * @returns a list of game summaries, ordered reverse chronologically
  */
-export async function getGames(): Promise<GameInfo[]> {
+export async function getGames(viewer?: UserWithId): Promise<GameInfo[]> {
   const keys = await GameRepo.getAllKeys();
-  const unsorted = await Promise.all(keys.map(populateGameInfo));
-
+  const visibleKeys = viewer
+    ? (
+        await Promise.all(
+          keys.map(async (gameId) => {
+            const game = await GameRepo.find(gameId);
+            return game && canUserAccessGame(game, viewer) ? gameId : null;
+          }),
+        )
+      ).filter((gameId): gameId is string => gameId !== null)
+    : keys;
+  const unsorted = await Promise.all(visibleKeys.map(populateGameInfo));
   return unsorted.toSorted((game1, game2) => game2.createdAt.getTime() - game1.createdAt.getTime());
 }
 
@@ -253,6 +290,9 @@ export async function updateGame(
 export async function viewGame(gameId: string, user: UserWithId) {
   const game = await GameRepo.find(gameId);
   if (!game) throw new Error(`user ${user.username} viewed an invalid game id`);
+  if (!canUserAccessGame(game, user)) {
+    throw new Error(`user ${user.username} viewed private game without invite`);
+  }
   const playerIndex = game.players.findIndex((userId) => userId === user.userId);
   let view: TaggedGameView | null = null;
   if (game.state) {
@@ -263,4 +303,28 @@ export async function viewGame(gameId: string, user: UserWithId) {
     view,
     players: await Promise.all(game.players.map(populateSafeUserInfo)),
   };
+}
+
+/**
+ * Sends an invite to a user to join a game
+ */
+export async function inviteUserToGame(
+  gameId: string,
+  inviter: UserWithId,
+  invitedUser: UserWithId,
+): Promise<void> {
+  const game = await GameRepo.find(gameId);
+  if (!game) throw new Error(`user ${inviter.username} invited to invalid game`);
+  if (!canUserAccessGame(game, inviter)) {
+    throw new Error(`user ${inviter.username} invited to private game without access`);
+  }
+  if (game.createdBy !== inviter.userId) {
+    throw new Error(`user ${inviter.username} invited to game they do not own`);
+  }
+  if (!(game.isPrivate ?? false)) return;
+  if (game.players.some((userId) => userId === invitedUser.userId)) return;
+  const invitedUsers = new Set(game.invitedUsers ?? []);
+  invitedUsers.add(invitedUser.userId);
+  game.invitedUsers = [...invitedUsers];
+  await GameRepo.set(gameId, game);
 }

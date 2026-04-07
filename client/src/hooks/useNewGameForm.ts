@@ -15,6 +15,7 @@ import { createGame } from "../services/gameService.ts";
  */
 export default function useNewGameForm() {
   const [gameKey, setGameKey] = useState<GameKey | "">("");
+  const [isPrivate, setIsPrivate] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const auth = useAuth();
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export default function useNewGameForm() {
       return;
     }
     setErr(null);
-    const game = await createGame(auth, gameKey);
+    const game = await createGame(auth, { type: gameKey, isPrivate });
     if ("error" in game) {
       setErr(game.error);
       return;
@@ -45,8 +46,10 @@ export default function useNewGameForm() {
 
   return {
     gameKey,
-    err,
+    isPrivate,
     handleInputChange,
+    err,
+    setIsPrivate,
     handleSubmit,
   };
 }

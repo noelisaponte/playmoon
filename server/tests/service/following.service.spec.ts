@@ -17,11 +17,32 @@ import type { FollowingRecord } from "../../src/models.ts";
 
 beforeEach(async () => {
   await FollowersRepo.clear();
+  await createUser("drake", "drakepassword", new Date(), [], false);
+  await createUser("christi", "rocky", new Date(), [], false);
   await createUser("kaelynn", "pass", new Date(), [], false);
   await createUser("julia", "passs", new Date(), [], false);
   await createUser("grace", "passs", new Date(), [], false);
   await createUser("drake", "drakepassword", new Date(), [], false);
   await createUser("christi", "rocky", new Date(), [], false);
+});
+
+describe("saveFollowingRecord", () => {
+  it("should update a following record with new information", async () => {
+    const newFollower = (await getUserByUsername("kaelynn"))!;
+    const newRecord: FollowingRecord = {
+      blocked: [],
+      followers: [],
+      following: [newFollower.userId],
+    };
+    const save = await saveFollowingRecord("christi", newRecord);
+    expect(save).not.toEqual(null);
+  });
+});
+
+describe("getFriends", () => {
+  it("should throw an error for an unknown user", async () => {
+    await expect(getFriends("rando")).rejects.toThrow("User not found");
+  });
 });
 
 describe("saveFollowingRecord", () => {

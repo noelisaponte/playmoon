@@ -21,6 +21,7 @@ export interface GameInfo {
   createdAt: Date;
   createdBy: SafeUserInfo;
   minPlayers: number;
+  isPrivate: boolean;
 }
 
 /**
@@ -62,6 +63,12 @@ export * from "./games/uno.types.ts";
  */
 export type GameKey = z.infer<typeof zGameKey>;
 export const zGameKey = z.union([z.literal("nim"), z.literal("guess"), z.literal("uno")]);
+
+export type GameCreatePayload = z.infer<typeof zGameCreatePayload>;
+export const zGameCreatePayload = z.object({
+  type: zGameKey,
+  isPrivate: z.boolean(),
+});
 
 /**
  * The TaggedGameView type allows the views for different game to be

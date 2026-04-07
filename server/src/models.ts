@@ -80,6 +80,8 @@ export interface GameRecord {
   done: boolean;
   chat: RecordId; // References Chat records
   players: RecordId[]; // References User records
+  invitedUsers?: RecordId[];
+  isPrivate?: boolean;
   createdAt: DateISO;
   createdBy: RecordId; // References User records
 }
