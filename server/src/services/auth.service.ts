@@ -110,6 +110,8 @@ export async function checkAuth({ username, password }: UserAuth): Promise<UserW
 export async function enforceAuth(auth: UserAuth): Promise<UserWithId> {
   const user = await checkAuth(auth);
   if (!user) throw new Error("Invalid auth");
+  const active = await touchActivity(user.userId);
+  if (!active) throw new Error("Session expired due to inactivity");
   return user;
 }
 
