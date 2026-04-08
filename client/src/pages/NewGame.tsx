@@ -188,7 +188,7 @@ export default function NewGame() {
         <span className="privateGameLabel">Create as private game</span>
       </label>
       <p className="privateGameHelp">
-        Private games are not visible to other user unless you invite them
+        Private games are not visible to other users unless you invite them.
       </p>
       {err && <p className="error-message">{err}</p>}
       <div>
