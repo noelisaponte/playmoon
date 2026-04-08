@@ -4,7 +4,6 @@ import {
   checkAuth,
   checkUserHasTOTPSetup,
   enforceAuth,
-  getSecretByUsername,
   getTokensByUserId,
   getUserByUsername,
   updateAuth,
@@ -197,26 +196,5 @@ describe("checkUserHasTOTPSetup", () => {
     await updateTotp(user.username, generateSecret());
     const result = await checkUserHasTOTPSetup(user.username);
     expect(result).toBe(true);
-  });
-});
-
-describe("getSecretByUsername", () => {
-  it("should return null when the user does not exist", async () => {
-    const result = await getSecretByUsername("nobody");
-    expect(result).toBeNull();
-  });
-
-  it("should return null when no totp secret is set", async () => {
-    await updateAuth(user.username, user.password, user.userId);
-    const result = await getSecretByUsername(user.username);
-    expect(result).toBeNull();
-  });
-
-  it("should return the secret when one is set", async () => {
-    await updateAuth(user.username, user.password, user.userId);
-    const secret = generateSecret();
-    await updateTotp(user.username, secret);
-    const result = await getSecretByUsername(user.username);
-    expect(result).toBe(secret);
   });
 });

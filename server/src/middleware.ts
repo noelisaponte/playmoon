@@ -1,7 +1,7 @@
 import { jwtVerify } from "jose";
 import type { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
-import { getTokensByUserId } from "./services/auth.service.ts";
+import { getTokensByUserId, touchActivity } from "./services/auth.service.ts";
 import { type UserWithId } from "./types.ts";
 dotenv.config();
 
@@ -26,7 +26,13 @@ export const authenticateJWT = async (req: Request, res: Response, next: NextFun
     if (tokens.accessToken !== token) {
       return res.status(403).json({ error: "Invalid token" });
     }
-    // user objects are part of the payload, so we don't need to attach them
+
+    // enforce 2-hour inactivity logout (touchActivity returns false if expired)
+    const active = await touchActivity(payload.user.userId);
+    if (!active) {
+      return res.status(403).json({ error: "Session expired due to inactivity" });
+    }
+
     return next(); // Proceed to the next middleware or route handler
   } catch (err) {
     return res.status(403).json({ error: "Invalid token" });
