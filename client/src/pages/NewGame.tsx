@@ -6,7 +6,8 @@ import useNewGameForm from "../hooks/useNewGameForm.ts";
 import "./NewGame.css";
 
 export default function NewGame() {
-  const { gameKey, handleInputChange, err, handleSubmit } = useNewGameForm();
+  const { gameKey, isPrivate, handleInputChange, err, setIsPrivate, handleSubmit } =
+    useNewGameForm();
 
   const unoHand: (UnoCardType | null)[] = [
     null,
@@ -173,6 +174,22 @@ export default function NewGame() {
           </div>
         </div>
       </div>
+      <label className="toggle-row" htmlFor="privateGameToggle">
+        <input
+          id="privateGameToggle"
+          type="checkbox"
+          checked={isPrivate}
+          onChange={(event) => setIsPrivate(event.target.checked)}
+          style={{ display: "none" }}
+        />
+        <span className={`toggle-track ${isPrivate ? "on" : ""}`}>
+          <span className="toggle-thumb" />
+        </span>
+        <span className="privateGameLabel">Create as private game</span>
+      </label>
+      <p className="privateGameHelp">
+        Private games are not visible to other user unless you invite them
+      </p>
       {err && <p className="error-message">{err}</p>}
       <div>
         <button className="primary narrow">Create New Game</button>

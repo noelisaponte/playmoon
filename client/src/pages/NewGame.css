@@ -28,3 +28,15 @@
   color: var(--highlight-text);
   font-size: 34px;
 }
+
+.privateGameLabel {
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.privateGameHelp {
+  margin-top: 0.25rem;
+  margin-left: 0.25rem;
+  font-size: 0.8rem;
+  color: oklch(70% 0.04 309);
+}

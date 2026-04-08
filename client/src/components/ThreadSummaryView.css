@@ -7,7 +7,7 @@
   padding: 1rem;
   border-radius: 1rem;
   align-items: center;
-  background: var(--background-gradient);
+  background: var(--background-gradient-dark);
   flex-grow: 1;
   gap: 0.5rem;
 }

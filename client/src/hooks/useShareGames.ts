@@ -44,19 +44,9 @@ export default function useShareGames() {
       const gameLink = `/game/${gameId}`;
       const messageText = `Come join my game! ${gameLink}`;
 
-      await new Promise<void>((resolve) => {
-        const handleMessage = (payload: { conversationId: string }) => {
-          if (payload.conversationId === conversationId) {
-            socket.off("dmNewMessage", handleMessage);
-            resolve();
-          }
-        };
-
-        socket.on("dmNewMessage", handleMessage);
-        socket.emit("dmSendMessage", {
-          auth,
-          payload: { conversationId, text: messageText },
-        });
+      socket.emit("dmSendMessage", {
+        auth,
+        payload: { conversationId, text: messageText },
       });
 
       return conversationId;

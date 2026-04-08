@@ -1,8 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import supertest, { type Response } from "supertest";
 import { app } from "../src/app.ts";
 import { getAuthTokens } from "./testUtil.ts";
+import { generateSecret, generate } from "otplib";
+import { updateTotp, getUserByUsername } from "../src/services/auth.service.ts";
+import { followUser } from "../src/services/following.service.ts";
+import { GameRepo } from "../src/repository.ts";
+import { postFirstTimeTotpWithVerifiedSecret } from "../src/controllers/user.controller.ts";
 import "./setup.ts";
 
 let response: Response;
@@ -90,6 +95,24 @@ describe("POST /api/user/login", () => {
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
     });
+  });
+
+  it("should return invalid TOTP when a wrong code is provided", async () => {
+    const secret = generateSecret();
+    await updateTotp("user1", secret);
+    response = await supertest(app)
+      .post("/api/user/login")
+      .send({ ...auth1, totpCode: "000000" });
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({ error: "Invalid TOTP" });
+  });
+
+  it("needs code when TOTP is enabled but no code is provided", async () => {
+    const secret = generateSecret();
+    await updateTotp("user1", secret);
+    response = await supertest(app).post("/api/user/login").send(auth1);
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({ error: "needs code" });
   });
 
   it("should say that there are too many login attempts after 5 failed logins", async () => {
@@ -301,7 +324,6 @@ describe("POST/api/user/:username", () => {
 
 describe("POST /api/user/signup", () => {
   const password = "pwd";
-
   it("should create a user given valid arguments", async () => {
     const username = randomUUID().toString();
     response = await supertest(app).post("/api/user/signup").send({ username, password });
@@ -396,5 +418,265 @@ describe("POST /api/user/list", () => {
       { ...user2, createdAt: expect.anything() },
       { ...user1, createdAt: expect.anything() },
     ]);
+  });
+});
+
+describe("GET /api/user/:username/friends", () => {
+  it("returns mutual friends", async () => {
+    await followUser("user1", "user2");
+    await followUser("user2", "user1");
+    response = await supertest(app).get("/api/user/user1/friends");
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual([
+      {
+        username: "user2",
+        display: "Sénior Dos",
+        createdAt: expect.anything(),
+        achievements: [],
+        showAchievements: false,
+      },
+    ]);
+  });
+});
+
+describe("POST /api/user/:username/following", () => {
+  it("returns following info for the authenticated viewer", async () => {
+    await followUser("user1", "user2");
+    await followUser("user2", "user1");
+    response = await supertest(app)
+      .post("/api/user/user2/following")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      user: { username: "user2", display: "Sénior Dos" },
+      relationship: {
+        isSelf: false,
+        isFollowing: true,
+        followsYou: true,
+        isBlocked: false,
+        hasBlockedYou: false,
+      },
+    });
+  });
+});
+
+describe("POST /api/user/:username/following errors", () => {
+  it("rejects bad auth, bad creds, and missing users", async () => {
+    response = await supertest(app)
+      .post("/api/user/user2/following")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ bogus: true });
+    expect(response.status).toBe(400);
+    expect(response.body).toStrictEqual({ error: "Poorly-formed request" });
+    response = await supertest(app)
+      .post("/api/user/user2/following")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ ...auth1, password: "klsjdkjd" });
+    expect(response.status).toBe(403);
+    expect(response.body).toStrictEqual({ error: "Invalid credentials" });
+    response = await supertest(app)
+      .post("/api/user/rando/following")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(404);
+    expect(response.body).toStrictEqual({ error: "User not found" });
+  });
+});
+
+describe("POST /api/user/:username/follow", () => {
+  it("returns 404 and 400 for handled follow errors", async () => {
+    response = await supertest(app)
+      .post("/api/user/rando/follow")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(404);
+    expect(response.body).toStrictEqual({ error: "User not found" });
+    response = await supertest(app)
+      .post("/api/user/user1/follow")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/follow/i);
+  });
+});
+
+describe("POST /api/user/:username/unfollow", () => {
+  it("unfollow returns 400 for invalid unfollow attempts", async () => {
+    response = await supertest(app)
+      .post("/api/user/user2/unfollow")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/unfollow/i);
+  });
+});
+
+describe("POST /api/user/:username/followers/:followerUsername/block", () => {
+  it("should properly block a follower", async () => {
+    await followUser("user2", "user1");
+    response = await supertest(app)
+      .post("/api/user/user1/followers/user2/block")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      relationship: {
+        isSelf: false,
+      },
+      followers: [],
+      following: [],
+    });
+  });
+  it("should return errors for unknown users", async () => {
+    response = await supertest(app)
+      .get("/api/user/rando/following")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
+    expect(response.status).toBeGreaterThanOrEqual(500);
+    response = await supertest(app).get("/api/user/missing-user/friends");
+    expect(response.status).toBeGreaterThanOrEqual(500);
+  });
+  it("rejects bad auth, wrong auth, and handles errors", async () => {
+    response = await supertest(app)
+      .post("/api/user/user1/followers/user2/remove")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ nope: true });
+    expect(response.status).toBe(400);
+    expect(response.body).toStrictEqual({ error: "Poorly-formed request" });
+    response = await supertest(app)
+      .post("/api/user/user1/followers/user2/remove")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth2);
+    expect(response.status).toBe(403);
+    expect(response.body).toStrictEqual({ error: "Invalid credentials" });
+    response = await supertest(app)
+      .post("/api/user/user1/followers/missing-user/remove")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(404);
+    expect(response.body).toStrictEqual({ error: "User not found" });
+    response = await supertest(app)
+      .post("/api/user/user1/followers/user2/unblock")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/unblock/i);
+  });
+});
+
+describe("POST /api/user/:username/followers/:followerUsername/unblock", () => {
+  it("should properly unblock a follower", async () => {
+    await followUser("user2", "user1");
+    await supertest(app)
+      .post("/api/user/user1/followers/user2/block")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    response = await supertest(app)
+      .post("/api/user/user1/followers/user2/unblock")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+  });
+});
+
+describe("POST /api/user/addtotp", () => {
+  it("properly returns a TOTP and secret for a valid user", async () => {
+    response = await supertest(app)
+      .post("/api/user/addtotp")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      uri: expect.stringContaining("otpauth://"),
+      secret: expect.any(String),
+    });
+  });
+  it("rejects bad payloads", async () => {
+    response = await supertest(app)
+      .post("/api/user/addtotp")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ nope: true });
+    expect(response.status).toBe(400);
+    expect(response.body).toStrictEqual({ error: "Poorly-formed request" });
+  });
+});
+
+describe("POST /api/user/verifytotp", () => {
+  it("should succeeds with a valid code and reject invalid input", async () => {
+    const secret = generateSecret();
+    const totpCode = await generate({ secret });
+    response = await supertest(app)
+      .post("/api/user/verifytotp")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ username: auth1.username, password: auth1.password, secret, totpCode });
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({ success: true });
+    response = await supertest(app)
+      .post("/api/user/verifytotp")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ bad: true });
+    expect(response.status).toBe(400);
+    expect(response.body).toStrictEqual({ error: "Poorly-formed request" });
+  });
+  it("sets 401 when the user does not exist", async () => {
+    const req = {
+      body: {
+        username: "missing-user",
+        password: "pwd1111",
+        secret: "ondjfoh",
+        totpCode: "123456",
+      },
+    };
+    const res = { status: vi.fn(), send: vi.fn() };
+    res.status.mockReturnValue(res);
+    await postFirstTimeTotpWithVerifiedSecret(req as never, res as never);
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/user/verifytotp-login", () => {
+  it("rejects missing secret, bad payload, and bad TOTP", async () => {
+    response = await supertest(app).post("/api/user/verifytotp-login").send({ bad: true });
+    expect(response.status).toBe(401);
+    expect(response.body).toStrictEqual({ error: "No token provided" });
+  });
+});
+
+describe("POST /api/user/delete-account", () => {
+  it("deletes the account and removes owned games", async () => {
+    const user1 = await getUserByUsername("user1");
+    if (!user1) throw new Error("Missing user1 in test setup");
+    const ownedGameId = await GameRepo.add({
+      type: "nim",
+      done: false,
+      chat: "nkjhkjh",
+      players: [user1.userId],
+      createdAt: new Date().toISOString(),
+      createdBy: user1.userId,
+    });
+    response = await supertest(app)
+      .post("/api/user/delete-account")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send(auth1);
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({ success: true });
+    expect(await getUserByUsername("user1")).toBeNull();
+    expect(await GameRepo.find(ownedGameId)).toBeNull();
+  });
+
+  it("rejects invalid credentials", async () => {
+    response = await supertest(app)
+      .post("/api/user/delete-account")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ nope: true });
+    expect(response.status).toBe(400);
+    expect(response.body).toStrictEqual({ error: "Poorly-formed request" });
+    response = await supertest(app)
+      .post("/api/user/delete-account")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken)
+      .send({ ...auth1, password: "jbjgf" });
+    expect(response.status).toBe(403);
+    expect(response.body).toStrictEqual({ error: "Invalid credentials" });
   });
 });

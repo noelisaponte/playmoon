@@ -18,7 +18,7 @@ function makeCredentials(prefix: string): Credentials {
 }
 
 /**
- * helper function is sign up a user with a new account
+ * helper function to sign up a user with a new account
  */
 async function signUpUser(page: Page, user: { username: string; password: string }) {
   await page.goto("/login");
@@ -57,6 +57,14 @@ async function navigateInApp(page: Page, path: string) {
   await page.waitForURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
 }
 
+/**
+ * Navigate to a user's profile and wait for it to load
+ */
+async function navigateToProfile(page: Page, username: string) {
+  await navigateInApp(page, `/profile/${username}`);
+  await expect(page.locator(".vp-card")).toBeVisible({ timeout: 10000 });
+}
+
 test.describe("Connections", () => {
   test("shows a follow button when visiting another player's profile", async ({ page }) => {
     const profileOwner = makeCredentials("owner");
@@ -64,59 +72,47 @@ test.describe("Connections", () => {
     await signUpUser(page, profileOwner);
     await logOutUser(page);
     await signUpUser(page, viewer);
-    await navigateInApp(page, `/profile/${profileOwner.username}`);
-    await expect(
-      page.getByRole("heading", { name: `Profile for ${profileOwner.username}` }),
-    ).toBeVisible();
-    await expect(page.getByText(`Username: ${profileOwner.username}`)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Follow" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Friends" })).not.toBeVisible();
+    await navigateToProfile(page, profileOwner.username);
+    await expect(page.locator(".vp-username")).toContainText(`@${profileOwner.username}`);
+    await expect(page.getByRole("button", { name: "Follow", exact: true })).toBeVisible();
   });
 
-  test("shows connection controls on your own profile", async ({ page }) => {
+  test("shows own profile page when navigating to your own profile", async ({ page }) => {
     const user = makeCredentials("user");
     await signUpUser(page, user);
-    await page.getByRole("button", { name: "View Profile" }).click();
+    await page.getByRole("link", { name: "Profile" }).click();
     await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Connections" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Friends" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Followers" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
+    // Own profile shows UpdateProfile — no Follow button on yourself
     await expect(page.getByRole("button", { name: /^Follow$/ })).toHaveCount(0);
   });
 
-  test("navigates to friends, followers, and following pages from your profile", async ({
-    page,
-  }) => {
-    const user = makeCredentials("user");
-    await signUpUser(page, user);
-    await page.getByRole("button", { name: "View Profile" }).click();
-    await page.getByRole("button", { name: "Friends" }).click();
-    await page.waitForURL(`/profile/${user.username}/friends`);
-    await expect(page.getByRole("heading", { name: "Your friends" })).toBeVisible();
-    await page.goBack();
-    await page.waitForURL(`/profile/${user.username}`);
-    await page.getByRole("button", { name: "Followers" }).click();
-    await page.waitForURL(`/profile/${user.username}/followers`);
-    await expect(page.getByRole("heading", { name: "Your followers" })).toBeVisible();
-    await page.goBack();
-    await page.waitForURL(`/profile/${user.username}`);
-    await page.getByRole("button", { name: "Following" }).click();
-    await page.waitForURL(`/profile/${user.username}/following`);
-    await expect(page.getByRole("heading", { name: "People you follow" })).toBeVisible();
+  test("shows followers and following tabs on another user's profile", async ({ page }) => {
+    const profileOwner = makeCredentials("owner");
+    const viewer = makeCredentials("viewer");
+    await signUpUser(page, profileOwner);
+    await logOutUser(page);
+    await signUpUser(page, viewer);
+    await navigateToProfile(page, profileOwner.username);
+    await expect(page.getByRole("button", { name: /Followers/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Following/ })).toBeVisible();
   });
 
-  test("adds a followed user to the owner's following page", async ({ page }) => {
+  test("adds a followed user to the viewer's following tab", async ({ page }) => {
     const profileOwner = makeCredentials("owner");
     const target = makeCredentials("target");
     await signUpUser(page, target);
     await logOutUser(page);
     await signUpUser(page, profileOwner);
-    await navigateInApp(page, `/profile/${target.username}`);
-    await page.getByRole("button", { name: "Follow" }).click();
-    await expect(page.getByRole("button", { name: "Unfollow" })).toBeVisible();
-    await navigateInApp(page, `/profile/${profileOwner.username}/following`);
-    await expect(page.getByRole("link", { name: target.username })).toBeVisible();
+    await navigateToProfile(page, target.username);
+    await page.getByRole("button", { name: "Follow", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Unfollow", exact: true })).toBeVisible();
+
+    // Navigate to Connections page and check the Following tab
+    await navigateInApp(page, "/connections");
+    await page.getByRole("button", { name: "Following" }).click();
+    await expect(
+      page.locator(".connection-username", { hasText: `@${target.username}` }),
+    ).toBeVisible({ timeout: 5000 });
   });
 
   test("toggles from follow to unfollow and removes the user after unfollowing", async ({
@@ -127,13 +123,18 @@ test.describe("Connections", () => {
     await signUpUser(page, target);
     await logOutUser(page);
     await signUpUser(page, profileOwner);
-    await navigateInApp(page, `/profile/${target.username}`);
-    await page.getByRole("button", { name: "Follow" }).click();
-    await expect(page.getByRole("button", { name: "Unfollow" })).toBeVisible();
-    await page.getByRole("button", { name: "Unfollow" }).click();
-    await expect(page.getByRole("button", { name: "Follow" })).toBeVisible();
-    await navigateInApp(page, `/profile/${profileOwner.username}/following`);
-    await expect(page.getByRole("link", { name: target.username })).toHaveCount(0);
+    await navigateToProfile(page, target.username);
+    await page.getByRole("button", { name: "Follow", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Unfollow", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Unfollow", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Follow", exact: true })).toBeVisible();
+
+    // Navigate to Connections page and check Following tab is empty
+    await navigateInApp(page, "/connections");
+    await page.getByRole("button", { name: "Following" }).click();
+    await expect(
+      page.locator(".connection-username", { hasText: `@${target.username}` }),
+    ).toHaveCount(0);
   });
 
   test("blocks another user from their profile", async ({ page }) => {
@@ -142,12 +143,10 @@ test.describe("Connections", () => {
     await signUpUser(page, target);
     await logOutUser(page);
     await signUpUser(page, blocker);
-    await navigateInApp(page, `/profile/${target.username}`);
-    await page.getByRole("button", { name: "Block" }).click();
-    await expect(page.getByRole("button", { name: "Unblock" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Follow" })).toBeDisabled();
-    await navigateInApp(page, `/profile/${blocker.username}/following`);
-    await expect(page.getByRole("link", { name: target.username })).toHaveCount(0);
+    await navigateToProfile(page, target.username);
+    await page.getByRole("button", { name: "Block", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Unblock", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Follow", exact: true })).toBeDisabled();
   });
 
   test("toggles from block to unblock on another user's profile", async ({ page }) => {
@@ -156,11 +155,11 @@ test.describe("Connections", () => {
     await signUpUser(page, target);
     await logOutUser(page);
     await signUpUser(page, blocker);
-    await navigateInApp(page, `/profile/${target.username}`);
-    await page.getByRole("button", { name: "Block" }).click();
-    await expect(page.getByRole("button", { name: "Unblock" })).toBeVisible();
-    await page.getByRole("button", { name: "Unblock" }).click();
-    await expect(page.getByRole("button", { name: "Block" })).toBeVisible();
+    await navigateToProfile(page, target.username);
+    await page.getByRole("button", { name: "Block", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Unblock", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Unblock", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Block", exact: true })).toBeVisible();
   });
 
   test("disables follow when the profile owner has blocked you", async ({ page }) => {
@@ -169,14 +168,12 @@ test.describe("Connections", () => {
     await signUpUser(page, blockedUser);
     await logOutUser(page);
     await signUpUser(page, blocker);
-    await navigateInApp(page, `/profile/${blockedUser.username}`);
-    await page.getByRole("button", { name: "Block" }).click();
+    await navigateToProfile(page, blockedUser.username);
+    await page.getByRole("button", { name: "Block", exact: true }).click();
     await logOutUser(page);
     await logInUser(page, blockedUser);
-    await navigateInApp(page, `/profile/${blocker.username}`);
-    await expect(page.getByRole("button", { name: "Follow" })).toBeDisabled();
-    await expect(
-      page.getByText("this user has blocked you, so you cannot follow them."),
-    ).toBeVisible();
+    await navigateToProfile(page, blocker.username);
+    await expect(page.getByRole("button", { name: "Follow", exact: true })).toBeDisabled();
+    await expect(page.getByText("This user has blocked you.")).toBeVisible();
   });
 });

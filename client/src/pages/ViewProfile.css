@@ -1,0 +1,211 @@
+/* ── Profile header card ─────────────────────────────────────────────────── */
+
+.vp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.vp-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.vp-avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: rgba(109, 40, 217, 0.35);
+  border: 2px solid rgba(192, 132, 252, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #e9d5ff;
+  flex-shrink: 0;
+}
+
+.vp-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.vp-display {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f3e8ff;
+}
+
+.vp-username {
+  font-size: 0.8rem;
+  color: rgba(168, 85, 247, 0.8);
+}
+
+.vp-since {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* ── Action row ──────────────────────────────────────────────────────────── */
+
+.vp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+  margin: 0;
+  min-height: unset;
+}
+
+.vp-btn-follow {
+  background: rgba(109, 40, 217, 0.25);
+  border-color: rgba(192, 132, 252, 0.4);
+  color: #e9d5ff;
+}
+
+.vp-btn-follow:hover:not(:disabled) {
+  background: rgba(109, 40, 217, 0.45);
+}
+
+.vp-btn-unfollow {
+  background: rgba(109, 40, 217, 0.15);
+  border-color: rgba(168, 85, 247, 0.3);
+  color: #c084fc;
+}
+
+.vp-btn-unfollow:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.2);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #f87171;
+}
+
+.vp-btn-block {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(248, 113, 113, 0.25);
+  color: #fca5a5;
+}
+
+.vp-btn-block:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.28);
+}
+
+.vp-btn-dm {
+  background: rgba(20, 8, 48, 0.5);
+  border-color: rgba(168, 85, 247, 0.25);
+  color: #a78bfa;
+}
+
+.vp-btn-dm:hover {
+  background: rgba(109, 40, 217, 0.2);
+}
+
+.vp-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── DM dropdown ─────────────────────────────────────────────────────────── */
+
+.vp-dm-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.vp-dm-row select {
+  background: rgba(20, 8, 48, 0.8);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 0.6rem;
+  padding: 0.35rem 2rem 0.35rem 0.75rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23c084fc' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  transition: border-color 0.15s;
+}
+
+.vp-dm-row select:focus {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+
+.vp-dm-row select option {
+  background: #130a2e;
+  color: #e9d5ff;
+}
+
+/* ── Blocked notice ──────────────────────────────────────────────────────── */
+
+.vp-blocked-notice {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.85rem;
+}
+
+/* ── Achievements section ────────────────────────────────────────────────── */
+
+.vp-achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vp-section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(168, 85, 247, 0.7);
+}
+
+.vp-achievement-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.vp-achievement-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(20, 8, 48, 0.6);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  color: #e9d5ff;
+}
+
+.vp-achievement-pill .achievement-bubble {
+  width: 8px;
+  height: 8px;
+}

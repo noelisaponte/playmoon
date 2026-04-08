@@ -37,7 +37,7 @@ async function getUserPair(username: string, targetUser: string) {
  * @param userId the user's ID being used to locate their record
  * @returns a FollowingRecord
  */
-async function getFollowingRecord(userId: string): Promise<FollowingRecord> {
+export async function getFollowingRecord(userId: string): Promise<FollowingRecord> {
   const record = await FollowersRepo.find(userId);
   if (record) {
     return {

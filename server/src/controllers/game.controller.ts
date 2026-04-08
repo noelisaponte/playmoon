@@ -1,4 +1,9 @@
-import { type GameInfo, withAuth, zGameKey, zGameMakeMovePayload } from "@gamenite/shared";
+import {
+  type GameInfo,
+  withAuth,
+  zGameCreatePayload,
+  zGameMakeMovePayload,
+} from "@gamenite/shared";
 import { type RestAPI, type GameViewUpdates, type SocketAPI, type GameServer } from "../types.ts";
 import {
   createGame,
@@ -7,20 +12,32 @@ import {
   getGames,
   joinGame,
   startGame,
+  inviteUserToGame,
   updateGame,
   viewGame,
 } from "../services/game.service.ts";
 import { addMoveLogToChat } from "../services/chat.service.ts";
 import { z } from "zod";
 import { logSocketError } from "./socket.controller.ts";
-import { checkAuth, enforceAuth } from "../services/auth.service.ts";
+import {
+  checkAuth,
+  enforceAuth,
+  getUserByAccessToken,
+  getUserByUsername,
+} from "../services/auth.service.ts";
+
+async function getRequestUserFromToken(authHeader?: string) {
+  const token = authHeader?.split(" ")[1];
+  if (!token) return null;
+  return getUserByAccessToken(token);
+}
 
 /**
  * Handle POST requests to `/api/game/create` by creating a game. The game
  * starts with one player, the user who made the POST request.
  */
 export const postCreate: RestAPI<GameInfo> = async (req, res) => {
-  const body = withAuth(zGameKey).safeParse(req.body);
+  const body = withAuth(zGameCreatePayload).safeParse(req.body);
   if (body.error) {
     res.status(400).send({ error: "Poorly-formed request" });
     return;
@@ -41,12 +58,16 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
  * object.
  */
 export const getById: RestAPI<GameInfo, { id: string }> = async (req, res) => {
-  const game = await getGameById(req.params.id);
+  const user = await getRequestUserFromToken(req.headers.authorization);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+  const game = await getGameById(req.params.id, user);
   if (!game) {
     res.status(404).send({ error: "Game not found" });
     return;
   }
-
   res.send(game);
 };
 
@@ -55,7 +76,39 @@ export const getById: RestAPI<GameInfo, { id: string }> = async (req, res) => {
  * games, sorted in reverse chronological order by creation.
  */
 export const getList: RestAPI<GameInfo[]> = async (req, res) => {
-  res.send(await getGames());
+  const user = await getRequestUserFromToken(req.headers.authorization);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+  res.send(await getGames(user));
+};
+
+export const postInvite: RestAPI<{ success: true }, { id: string }> = async (req, res) => {
+  const body = withAuth(z.object({ username: z.string() })).safeParse(req.body);
+  if (body.error) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const inviter = await checkAuth(body.data.auth);
+  if (!inviter) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+
+  const invitedUser = await getUserByUsername(body.data.payload.username);
+  if (!invitedUser) {
+    res.status(404).send({ error: "User not found" });
+    return;
+  }
+
+  try {
+    await inviteUserToGame(req.params.id, inviter, invitedUser);
+    res.send({ success: true });
+  } catch (error) {
+    res.status(403).send({ error: error instanceof Error ? error.message : "Invite failed" });
+  }
 };
 
 /**

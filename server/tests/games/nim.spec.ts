@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { nimLogic } from "../../src/games/nim.ts";
+import { nimLogic, tokenWord } from "../../src/games/nim.ts";
+
+describe(`Nim's tokenWord() logic`, () => {
+  it("Should return the correct token word", () => {
+    expect(tokenWord(3)).toBe("three tokens");
+    expect(tokenWord(4)).toBe("4 tokens");
+  });
+});
 
 describe(`Nim's start() logic`, () => {
   it("Should always start a 2 player game with player 0, and should set START_NIM_OBJECTS to 21", () => {
@@ -49,6 +56,7 @@ describe(`Nim's isDone() logic`, () => {
   it("Should say that only a game with no objects left is done", () => {
     expect(nimLogic.isDone({ remaining: 0, nextPlayer: 0 })).toBe(true);
     expect(nimLogic.isDone({ remaining: 15, nextPlayer: 0 })).toBe(false);
+    expect(nimLogic.isDone({ remaining: 15, nextPlayer: 4 })).toBe(false);
   });
 });
 
@@ -66,6 +74,24 @@ describe(`Nim's viewAs() logic`, () => {
       remaining: 3,
       nextPlayer: 0,
     });
+  });
+});
+
+describe(`Nim's describeMove() logic`, () => {
+  it("Should describe a loss", () => {
+    expect(
+      nimLogic.describeMove({ remaining: 3, nextPlayer: 0 }, { remaining: 0, nextPlayer: 1 }, 3, 0),
+    ).toStrictEqual(` took three tokens and lost the game`);
+  });
+  it("Should describe a normal move", () => {
+    expect(
+      nimLogic.describeMove(
+        { remaining: 15, nextPlayer: 1 },
+        { remaining: 13, nextPlayer: 0 },
+        2,
+        1,
+      ),
+    ).toStrictEqual(` took two tokens, leaving 13`);
   });
 });
 

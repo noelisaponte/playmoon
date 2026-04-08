@@ -1,7 +1,10 @@
+import "./ViewProfile.css";
+import "./Connections.css";
 import type { SafeUserInfo } from "@gamenite/shared";
 import type { DMParticipantInfo } from "@gamenite/shared/src/dm.types.ts";
+import ConnectionSummaryView from "../components/ConnectionSummaryView";
+import AchievementGrid from "../components/AchievementGrid";
 import { useEffect, useState } from "react";
-import useTimeSince from "../hooks/useTimeSince";
 import {
   blockFollower,
   followUser,
@@ -14,7 +17,7 @@ import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import useAddToConversation from "../hooks/useAddToConversation";
 import useLoginContext from "../hooks/useLoginContext";
-import { ALL_ACHIEVEMENT_LIST } from "@gamenite/shared/src/achievement.types.ts";
+import ProfileCard from "../components/ProfileCard";
 
 interface ViewProfileProps {
   username: string;
@@ -30,6 +33,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
         isFollowing: boolean;
         isBlocked: boolean;
         hasBlockedYou: boolean;
+        followers: SafeUserInfo[];
+        following: SafeUserInfo[];
       }
   >({ type: "waiting" });
   const [followState, setFollowState] = useState<{
@@ -37,13 +42,14 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     action?: "follow" | "unfollow" | "block" | "unblock";
     msg?: string;
   }>({ status: "idle" });
-  const timeSince = useTimeSince();
+
   const auth = useAuth();
   const isOwnProfile = auth.username === username;
   const { user } = useLoginContext();
   const navigate = useNavigate();
   const { conversations, fetchConversations, addToExisting, createAndAdd } = useAddToConversation();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [connectionsTab, setConnectionsTab] = useState<"followers" | "following">("followers");
   const [selectedConvoId, setSelectedConvoId] = useState<string>("new");
   const profileUser = componentState.type === "profile" ? componentState.user : null;
   const earnedNames = new Set(profileUser?.achievements?.map((a) => a.achievementName) ?? []);
@@ -67,6 +73,8 @@ export default function ViewProfile({ username }: ViewProfileProps) {
           isFollowing: socialResponse.relationship.isFollowing,
           isBlocked: socialResponse.relationship.isBlocked,
           hasBlockedYou: socialResponse.relationship.hasBlockedYou,
+          followers: socialResponse.followers,
+          following: socialResponse.following,
         });
       })
       .catch((err) => {
@@ -90,16 +98,20 @@ export default function ViewProfile({ username }: ViewProfileProps) {
       return;
     }
 
-    setComponentState((current) =>
-      current.type === "profile"
-        ? {
-            ...current,
-            isFollowing: response.relationship.isFollowing,
-            isBlocked: response.relationship.isBlocked,
-            hasBlockedYou: response.relationship.hasBlockedYou,
-          }
-        : current,
-    );
+    setComponentState((current) => {
+      if (current.type !== "profile") return current;
+      const nowFollowing = response.relationship.isFollowing;
+      const updatedFollowers = nowFollowing
+        ? [...current.followers, user]
+        : current.followers.filter((f) => f.username !== user.username);
+      return {
+        ...current,
+        isFollowing: response.relationship.isFollowing,
+        isBlocked: response.relationship.isBlocked,
+        hasBlockedYou: response.relationship.hasBlockedYou,
+        followers: updatedFollowers,
+      };
+    });
     setFollowState({ status: "idle" });
   }
 
@@ -147,97 +159,95 @@ export default function ViewProfile({ username }: ViewProfileProps) {
   function convoDisplayName(convo: { participants: DMParticipantInfo[] }): string {
     const others = convo.participants.filter((p) => p.user.username !== user.username);
     if (others.length === 0) return "Just you";
-    return others.map((p) => p.user.username).join(", ");
+    return others.map((p) => p.user.display).join(", ");
   }
 
   switch (componentState.type) {
     case "error":
-      return <div style={{ color: "#f00" }}>{componentState.msg}</div>;
+      return <div className="error-message">{componentState.msg}</div>;
     case "waiting":
-      return <div>Loading...</div>;
-    case "profile":
+      return <div className="smallAndGray">Loading...</div>;
+    case "profile": {
+      const {
+        user: profileData,
+        isFollowing,
+        isBlocked,
+        hasBlockedYou,
+        followers,
+        following,
+      } = componentState;
+
+      const isSubmitting = followState.status === "submitting";
+
       return (
-        <>
-          <h2>Profile for {componentState.user.display}</h2>
-          <div>
-            <ul>
-              <li>Username: {componentState.user.username}</li>
-              <li>Account created {timeSince(componentState.user.createdAt)}</li>
-            </ul>
-          </div>
+        <div className="vp-card">
+          {/* Header */}
+          <ProfileCard profileData={profileData} />
+
+          {/* Actions */}
           {!isOwnProfile && (
-            <div className="horizontalSection">
+            <div className="vp-actions">
               <button
                 className="secondary narrow"
-                disabled={
-                  followState.status === "submitting" ||
-                  componentState.isBlocked ||
-                  componentState.hasBlockedYou
-                }
+                disabled={isSubmitting || isBlocked || hasBlockedYou}
                 onClick={(e) => {
                   e.preventDefault();
                   void handleFollowToggle();
                 }}
               >
-                {followState.status === "submitting" && followState.action === "follow"
-                  ? "Following..."
-                  : followState.status === "submitting" && followState.action === "unfollow"
-                    ? "Unfollowing..."
-                    : componentState.isFollowing
-                      ? "Unfollow"
-                      : "Follow"}
+                {isSubmitting &&
+                (followState.action === "follow" || followState.action === "unfollow")
+                  ? followState.action === "follow"
+                    ? "Following..."
+                    : "Unfollowing..."
+                  : isFollowing
+                    ? "Unfollow"
+                    : "Follow"}
               </button>
+
               <button
                 className="danger narrow"
-                disabled={followState.status === "submitting"}
+                disabled={isSubmitting}
                 onClick={(e) => {
                   e.preventDefault();
                   void handleBlockToggle();
                 }}
               >
-                {followState.status === "submitting" && followState.action === "block"
-                  ? "Blocking..."
-                  : followState.status === "submitting" && followState.action === "unblock"
-                    ? "Unblocking..."
-                    : componentState.isBlocked
-                      ? "Unblock"
-                      : "Block"}
+                {isSubmitting &&
+                (followState.action === "block" || followState.action === "unblock")
+                  ? followState.action === "block"
+                    ? "Blocking..."
+                    : "Unblocking..."
+                  : isBlocked
+                    ? "Unblock"
+                    : "Block"}
               </button>
-            </div>
-          )}
-          {followState.status === "error" && followState.msg && (
-            <p className="error-message">{followState.msg}</p>
-          )}
-          {componentState.hasBlockedYou && (
-            <p className="smallAndGray">This user has blocked you, so you cannot follow them.</p>
-          )}
-          {username !== user.username && (
-            <div>
+
               {!showDropdown ? (
                 <button className="primary narrow" onClick={handleShowDropdown}>
-                  Add to Conversation
+                  Message
                 </button>
               ) : (
-                <div>
+                <div className="vp-dm-row">
                   {conversations === null ? (
-                    <span>Loading...</span>
+                    <span className="smallAndGray">Loading...</span>
                   ) : (
                     <>
                       <select
                         value={selectedConvoId}
                         onChange={(e) => setSelectedConvoId(e.target.value)}
                       >
-                        <option value="new">Create new conversation</option>
+                        <option value="new">New conversation</option>
                         {conversations.map((convo) => (
                           <option key={convo.conversationId} value={convo.conversationId}>
                             {convoDisplayName(convo)}
                           </option>
                         ))}
                       </select>
-                      <button style={{ marginLeft: 8 }} onClick={handleAdd}>
+                      <button className="primary narrow" onClick={handleAdd}>
                         Add
                       </button>
-                      <button style={{ marginLeft: 4 }} onClick={() => setShowDropdown(false)}>
+                      <button className="secondary narrow" onClick={() => setShowDropdown(false)}>
                         Cancel
                       </button>
                     </>
@@ -246,41 +256,48 @@ export default function ViewProfile({ username }: ViewProfileProps) {
               )}
             </div>
           )}
-          {profileUser?.showAchievements ? (
-            <div className="content">
-              <div className="spacedSection">
-                <h3>Achievements</h3>
-                {profileUser === null ? (
-                  <div>Loading...</div>
-                ) : (
-                  <div className="achievement-list" role="list">
-                    {/* {ALL_ACHIEVEMENT_LIST?.map((achievement) => {
-                      const earned = earnedNames.has(achievement.achievementName);
-                      return (
-                        <div className="achievement-row" key={achievement.achievementName}>
-                          <div
-                            className={`achievement-bubble ${earned ? "earned" : "not-earned"}`}
-                          />
-                          <span className={`achievement-name ${earned ? "" : "dimmed"}`}>
-                            {achievement.achievementName}
-                          </span>
-                        </div>
-                      );
-                    })} */}
-                    {ALL_ACHIEVEMENT_LIST?.filter((achievement) =>
-                      earnedNames.has(achievement.achievementName),
-                    ).map((achievement) => (
-                      <div className="achievement-row" key={achievement.achievementName}>
-                        <div className="achievement-bubble earned" />
-                        <span className="achievement-name">{achievement.achievementName}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+
+          {followState.status === "error" && followState.msg && (
+            <p className="error-message">{followState.msg}</p>
+          )}
+          {hasBlockedYou && <div className="vp-blocked-notice">This user has blocked you.</div>}
+
+          {/* Achievements */}
+          {profileUser?.showAchievements && <AchievementGrid earnedNames={earnedNames} />}
+
+          {/* Followers & Following */}
+          <div className="connections-section" style={{ margin: 0 }}>
+            <div className="connections-tabs">
+              {(["followers", "following"] as const).map((tab) => {
+                const list = tab === "followers" ? followers : following;
+                return (
+                  <button
+                    key={tab}
+                    className={`connections-tab ${connectionsTab === tab ? "active" : ""}`}
+                    onClick={() => setConnectionsTab(tab)}
+                  >
+                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                    <span className="connections-tab-count">{list.length}</span>
+                  </button>
+                );
+              })}
             </div>
-          ) : null}
-        </>
+            <div className="connections-list-container">
+              {(connectionsTab === "followers" ? followers : following).length === 0 ? (
+                <div className="connections-empty">
+                  {connectionsTab === "followers" ? "No followers yet." : "Not following anyone."}
+                </div>
+              ) : (
+                <div className="connections-list" role="list">
+                  {(connectionsTab === "followers" ? followers : following).map((u) => (
+                    <ConnectionSummaryView key={u.username} {...u} allowFollow={false} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       );
+    }
   }
 }

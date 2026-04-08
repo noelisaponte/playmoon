@@ -10,6 +10,7 @@ import useAuth from "../hooks/useAuth.ts";
 export default function Game() {
   const { gameId } = useParams();
   const [game, setGame] = useState<GameInfo | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const auth = useAuth();
 
   useEffect(() => {
@@ -18,7 +19,11 @@ export default function Game() {
       // non-nullish assertion is ok here given that Game is only called in a
       // route with `:gameId`
       const game = await getGameById(auth, gameId!);
-      if (ignore || "error" in game) return;
+      if (ignore) return;
+      if ("error" in game) {
+        setErr(game.error);
+        return;
+      }
       setGame(game);
     })();
     return () => {
@@ -26,7 +31,11 @@ export default function Game() {
     };
   }, [auth, gameId]);
 
-  return (
+  return err ? (
+    <div className="content">
+      <p className="error-message">{err}</p>
+    </div>
+  ) : (
     game && (
       <>
         <div className="gameContainer">

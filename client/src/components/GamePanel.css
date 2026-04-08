@@ -9,6 +9,37 @@
   position: relative;
 }
 
+.gameRoster-players {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.gameRoster-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(109, 40, 217, 0.18);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  color: #e9d5ff;
+}
+
+.gameRoster-player-index {
+  font-size: 0.7rem;
+  color: rgba(168, 85, 247, 0.7);
+  font-weight: 700;
+}
+
+.gameRoster-player-you {
+  font-style: italic;
+  color: #c084fc;
+}
+
 .gameFrame {
   border-radius: 0.5rem;
   margin-top: 0.5rem;

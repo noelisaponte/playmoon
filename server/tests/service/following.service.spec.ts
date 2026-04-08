@@ -9,15 +9,59 @@ import {
   unblockFollower,
   unFollowUser,
   getUserFollowingInfo,
+  saveFollowingRecord,
 } from "../../src/services/following.service.ts";
 import { createUser } from "../../src/services/user.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
+import type { FollowingRecord } from "../../src/models.ts";
 
 beforeEach(async () => {
   await FollowersRepo.clear();
+  await createUser("drake", "drakepassword", new Date(), [], false);
+  await createUser("christi", "rocky", new Date(), [], false);
   await createUser("kaelynn", "pass", new Date(), [], false);
   await createUser("julia", "passs", new Date(), [], false);
   await createUser("grace", "passs", new Date(), [], false);
+  await createUser("drake", "drakepassword", new Date(), [], false);
+  await createUser("christi", "rocky", new Date(), [], false);
+});
+
+describe("saveFollowingRecord", () => {
+  it("should update a following record with new information", async () => {
+    const newFollower = (await getUserByUsername("kaelynn"))!;
+    const newRecord: FollowingRecord = {
+      blocked: [],
+      followers: [],
+      following: [newFollower.userId],
+    };
+    const save = await saveFollowingRecord("christi", newRecord);
+    expect(save).not.toEqual(null);
+  });
+});
+
+describe("getFriends", () => {
+  it("should throw an error for an unknown user", async () => {
+    await expect(getFriends("rando")).rejects.toThrow("User not found");
+  });
+});
+
+describe("saveFollowingRecord", () => {
+  it("should update a following record with new information", async () => {
+    const newFollower = (await getUserByUsername("kaelynn"))!;
+    const newRecord: FollowingRecord = {
+      blocked: [],
+      followers: [],
+      following: [newFollower.userId],
+    };
+    const save = await saveFollowingRecord("christi", newRecord);
+    expect(save).not.toEqual(null);
+  });
+});
+
+describe("getFriends", () => {
+  it("should throw an error for an unknown user", async () => {
+    await expect(getFriends("rando")).rejects.toThrow("User not found");
+  });
 });
 
 describe("followUser", () => {
@@ -78,12 +122,17 @@ describe("getFriends", () => {
     await followUser("kaelynn", "julia");
     await followUser("julia", "kaelynn");
     await followUser("kaelynn", "grace");
+    await blockFollower("grace", "kaelynn");
     const friends = await getFriends("kaelynn");
+    const gracesFriends = await getFriends("grace");
     expect(friends).toContainEqual(
       expect.objectContaining({ username: "julia", display: "julia" }),
     );
     expect(friends).not.toContainEqual(
       expect.objectContaining({ username: "grace", display: "grace" }),
+    );
+    expect(gracesFriends).not.toContainEqual(
+      expect.objectContaining({ username: "kaelynn", display: "kaelynn" }),
     );
   });
 });
@@ -120,6 +169,18 @@ describe("unblockFollower", () => {
     const ownerRecord = await FollowersRepo.get(owner.userId);
     expect(ownerRecord.blocked).toStrictEqual([]);
   });
+
+  it("should remove user from only owner's blocked list if both users block each other", async () => {
+    await blockFollower("kaelynn", "grace");
+    const result1 = await blockFollower("grace", "kaelynn");
+    expect(result1.relationship.isBlocked).toBe(true);
+    const result = await unblockFollower("kaelynn", "grace");
+    expect(result.relationship.isBlocked).toBe(false);
+    const owner = (await getUserByUsername("grace"))!;
+    const stillBlocked = (await getUserByUsername("kaelynn"))!;
+    const ownerRecord = await FollowersRepo.get(owner.userId);
+    expect(ownerRecord.blocked).toStrictEqual([stillBlocked.userId]);
+  });
 });
 
 describe("getUserSocialInfo", () => {
@@ -137,12 +198,28 @@ describe("getUserSocialInfo", () => {
     expect(otherFollowing.relationship.followsYou).toBe(true);
     expect(otherFollowing.relationship.hasBlockedYou).toBe(false);
   });
+
   it("should throw for unknown users", async () => {
     await expect(getUserFollowingInfo("kaelynn", "rando")).rejects.toThrow("User not found");
   });
+
   it("should show when the target user has blocked the viewer", async () => {
     await blockFollower("julia", "kaelynn");
     const socialInfo = await getUserFollowingInfo("kaelynn", "julia");
     expect(socialInfo.relationship.hasBlockedYou).toBe(true);
+  });
+});
+
+describe("isFriend", () => {
+  it("should return true if two people follow each other", async () => {
+    await followUser("kaelynn", "drake");
+    await followUser("drake", "kaelynn");
+    const friendsWithDrake = await isFriend("kaelynn", "drake");
+    const friendsWithKaelynn = await isFriend("drake", "kaelynn");
+    expect(friendsWithDrake).toBe(true);
+    expect(friendsWithKaelynn).toBe(true);
+    await unFollowUser("kaelynn", "drake");
+    const stillFriendsWithDrake = await isFriend("kaelynn", "drake");
+    expect(stillFriendsWithDrake).toBe(false);
   });
 });

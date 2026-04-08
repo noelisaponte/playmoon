@@ -1,0 +1,82 @@
+/* ── Connections tabs ────────────────────────────────────────────────────── */
+
+.connections-section {
+  margin: 2%;
+  display: flex;
+  flex-direction: column;
+}
+
+.connections-tabs {
+  display: flex;
+  margin-left: 1%;
+  margin-bottom: -2px;
+}
+
+.connections-tab {
+  border: 2px solid rgba(173, 86, 255, 0.25);
+  border-bottom: none;
+  background: rgba(20, 8, 48, 1);
+  color: var(--text-secondary, #a78bfa);
+  border-radius: 10px 10px 0px 0px;
+  padding: 0.3rem 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+  margin: 0;
+  min-height: unset;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.connections-tab:hover {
+  background: rgba(109, 40, 217, 1);
+  color: var(--purple-light, #c084fc);
+}
+
+.connections-tab.active {
+  background: rgb(88, 34, 175);
+  border-color: rgba(192, 132, 252, 0.5);
+  color: #e9d5ff;
+}
+
+.connections-tab-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.4rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding-inline: 0.3rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(168, 85, 247, 0.25);
+  color: #e9d5ff;
+}
+
+.connections-empty {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  padding: 0.5rem 0.25rem;
+}
+
+.connections-list-container {
+  border: 2px solid rgba(168, 85, 247, 0.25);
+  margin-top: 0;
+  padding: 0.75rem;
+  padding-left: 1rem;
+  border-radius: 20px;
+}
+
+.connections-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

@@ -73,32 +73,4 @@ describe("Header component", () => {
     expect(mockedReset).toHaveBeenCalledOnce();
     expect(mockedUseNavigate).toHaveBeenCalledExactlyOnceWith("/login");
   });
-
-  it("pressing View Profile navigates to the current user profile", () => {
-    render(
-      <LoginContext
-        value={{
-          user: {
-            username: "username123",
-            display: "displayname",
-            createdAt: new Date("01-02-2025"),
-            accessToken: "",
-            refreshToken: "",
-            achievements: [],
-            showAchievements: false,
-          },
-          pass: "pwd",
-          socket: {} as GameSocket,
-          accessToken: "",
-          refreshToken: "",
-          reset: mockedReset,
-        }}
-      >
-        <Header />
-      </LoginContext>,
-    );
-
-    fireEvent.click(screen.getByText(/View Profile/i));
-    expect(mockedUseNavigate).toHaveBeenCalledExactlyOnceWith("/profile/username123");
-  });
 });

@@ -1,115 +1,158 @@
-.conversations-page {
-  max-width: 480px;
-  margin: 0 auto;
-  height: 100vh;
+/* ── Split layout ─────────────────────────────────────────────────── */
+
+.dm-split {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* Left panel */
+.dm-split-list {
+  width: 25%;
+  min-width: 180px;
+  max-width: 280px;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  border-right: 1px solid var(--border-color);
+  overflow: hidden;
+  background: oklch(14% 0.04 305 / 0.6);
 }
 
-.conversations-header {
-  padding: 20px 16px 12px;
-  border-bottom: 1px solid #e5e7eb;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.conversations-new-btn {
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-size: 14px;
+.dm-split-list-header {
+  padding: 1rem 1rem 0.75rem;
   font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--primary-text);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+/* Right panel */
+.dm-split-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+}
+
+.dm-split-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: oklch(70% 0.04 309);
+  font-size: 0.9rem;
+}
+
+/* ── Pending section ──────────────────────────────────────────────── */
+
+.dm-pending-section {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dm-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: oklch(70% 0.04 309);
+  padding: 0 0.85rem 0.3rem;
+}
+
+.dm-pending-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0 0.85rem 0.5rem;
+}
+
+.dm-pending-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.dm-accept-btn {
+  background: oklch(36% 0.12 305);
+  color: var(--primary-text);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
   cursor: pointer;
   transition: background 0.15s;
 }
 
-.conversations-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: #fff;
+.dm-accept-btn:hover {
+  background: oklch(44% 0.14 305);
 }
 
-.conversations-list {
+.dm-decline-btn {
+  background: transparent;
+  color: oklch(70% 0.04 309);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dm-decline-btn:hover {
+  background: oklch(20% 0.05 305 / 0.5);
+}
+
+.dm-list-empty {
+  padding: 1.5rem 1rem;
+  font-size: 0.85rem;
+  color: oklch(70% 0.04 309);
+  text-align: center;
+}
+
+/* ── Left panel content + footer ─────────────────────────────────── */
+
+.dm-split-list-content {
   flex: 1;
   overflow-y: auto;
 }
 
-.conversations-item {
+.dm-split-list-footer {
+  flex-shrink: 0;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.dm-new-convo-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  background: rgba(109, 40, 217, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 0.5rem;
+  color: var(--highlight-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.45rem 0.75rem;
   cursor: pointer;
-  border-bottom: 1px solid #f3f4f6;
-  transition: background 0.15s;
+  margin: 0;
+  min-height: unset;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
-.conversations-empty {
-  padding: 40px 16px;
-  text-align: center;
-  color: #9ca3af;
-  font-size: 14px;
+.dm-new-convo-btn:hover {
+  background: rgba(109, 40, 217, 0.38);
+  border-color: rgba(192, 132, 252, 0.55);
+  color: #e9d5ff;
 }
 
-.dm-list-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dm-list-actions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.dm-accept-btn {
-  background: var(--background-gradient);
-  color: #fff;
-  border: 1px solid #fff;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.dm-accept-btn:hover {
-  background: var(--primary);
-}
-
-.dm-decline-btn {
-  background: rgba(227, 197, 255, 0.515);
-  color: #fff;
-  border: 1px solid #fff;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.dm-decline-btn:hover {
-  background: rgba(153, 124, 200, 0.3);
-}
-
-.dm-delete-btn {
-  background: #111;
-  color: #fff;
-  border: 1px solid #fff;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.dm-delete-btn:hover {
-  background: #111;
-}
+/* ── Spacer (keep for other usages) ──────────────────────────────── */
 
 .spacer {
   border: none;
