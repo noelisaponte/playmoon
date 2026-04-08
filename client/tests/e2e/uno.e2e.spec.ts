@@ -41,8 +41,12 @@ test.describe("The game of Uno", () => {
   });
 
   test("should display player numbers to both players", async () => {
-    await expect(page1.getByText("you are player #1")).toBeVisible();
-    await expect(page2.getByText("you are player #2")).toBeVisible();
+    await expect(
+      page1.locator(".gameRoster-player").filter({ hasText: "#1" }).filter({ hasText: "you" }),
+    ).toBeVisible();
+    await expect(
+      page2.locator(".gameRoster-player").filter({ hasText: "#2" }).filter({ hasText: "you" }),
+    ).toBeVisible();
   });
 
   test("should give the first turn to player 1 with a valid color", async () => {

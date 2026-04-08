@@ -48,9 +48,9 @@ app.use(
       Router()
         .post("/login", user.postLogin)
         .post("/signup", user.postSignup)
-        .get("/:username/friends", user.getUserFriends)
         .use(authenticateJWT) // login and signup don't require auth, but everything else does
         .post("/addtotp", user.postFirstTimeTotp)
+        .get("/:username/friends", user.getUserFriends)
         .post("/verifytotp", user.postFirstTimeTotpWithVerifiedSecret)
         .get("/:username/following", user.getUserSocial)
         .post("/:username/follow", user.postFollowByUsername)
