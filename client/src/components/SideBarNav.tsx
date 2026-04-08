@@ -33,6 +33,9 @@ export default function SideBarNav() {
       <NavLink to="/dm" className={navClass}>
         Direct Messages
       </NavLink>
+      <NavLink to="/connections" className={navClass}>
+        Connections
+      </NavLink>
       <NavLink to="/achievements" className={navClass}>
         Achievements
       </NavLink>
@@ -43,9 +46,6 @@ export default function SideBarNav() {
         onClick={toggleOptions}
       >
         Profile
-      </NavLink>
-      <NavLink to={`/profile/${username}/friends`} className={navClass} id="menu_user">
-        Friends
       </NavLink>
     </div>
   );

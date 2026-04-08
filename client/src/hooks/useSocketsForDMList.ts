@@ -19,9 +19,15 @@ export default function useSocketsForDMList() {
   }, [socket, auth]);
 
   useEffect(() => {
+    const sortByNewest = (list: DMConversationInfo[]) =>
+      [...list].sort(
+        (a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime(),
+      );
+
     const handleDMList = (payload: DMConversationInfo[]) => {
-      setConversations(payload);
+      setConversations(sortByNewest(payload));
     };
+
     const handleRefresh = () => {
       fetchList();
     };
@@ -46,5 +52,9 @@ export default function useSocketsForDMList() {
     };
   }, [socket, auth, fetchList]);
 
-  return { conversations };
+  function refresh() {
+    socket.emit("dmList", { auth, payload: undefined });
+  }
+
+  return { conversations, refresh };
 }

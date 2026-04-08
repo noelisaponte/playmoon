@@ -1,0 +1,44 @@
+.share-game-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.share-game-picker-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.share-game-select {
+  flex: 1;
+  background: rgba(20, 8, 48, 0.8);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 0.6rem;
+  padding: 0.35rem 2rem 0.35rem 0.75rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 0.15s;
+}
+
+.share-game-select:focus {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+}
+
+.share-game-select option {
+  background: #130a2e;
+  color: #e9d5ff;
+}
+
+.share-game-sent {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: #86efac;
+  padding: 0.2rem 0;
+}

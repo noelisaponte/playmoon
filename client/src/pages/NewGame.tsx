@@ -174,13 +174,18 @@ export default function NewGame() {
           </div>
         </div>
       </div>
-      <label className="privateGameToggle">
+      <label className="toggle-row" htmlFor="privateGameToggle">
         <input
+          id="privateGameToggle"
           type="checkbox"
           checked={isPrivate}
           onChange={(event) => setIsPrivate(event.target.checked)}
+          style={{ display: "none" }}
         />
-        <span>Create as private game</span>
+        <span className={`toggle-track ${isPrivate ? "on" : ""}`}>
+          <span className="toggle-thumb" />
+        </span>
+        <span className="privateGameLabel">Create as private game</span>
       </label>
       <p className="privateGameHelp">
         Private games are not visible to other user unless you invite them

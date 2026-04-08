@@ -31,46 +31,47 @@ export default function GamePanel({
   return hasWatched ? (
     <div className="gamePanel">
       <div className="gameRoster">
-        <div style={{ display: "flex", gap: "1rem" }}>
+        <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
           <div>
             <h2>{gameNames[type]}</h2>
-            <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
-            {isPrivate && <div className="smallAndGray">Private game: invite only</div>}
-            <div
-              className="dottedList"
-              style={{
-                alignItems: "baseline",
-              }}
-              role="list"
-            >
+            <div className="smallAndPrimary">Game room created {timeSince(createdAt)}</div>
+            <div className="gameRoster-players" role="list">
+              {isPrivate && <div className="smallAndPrimary">Private game: invite only</div>}
               {players.map((player, index) => (
-                <div className="dottedListItem" role="listitem" key={player.username}>
+                <div className="gameRoster-player" role="listitem" key={player.username}>
+                  <span className="gameRoster-player-index">#{index + 1}</span>
                   {player.username === user.username ? (
-                    `you are player #${index + 1}`
+                    <span className="gameRoster-player-you">you</span>
                   ) : (
-                    <span>
-                      Player #{index + 1} is <UserLink user={player} />
-                    </span>
+                    <UserLink user={player} />
                   )}
                 </div>
               ))}
             </div>
           </div>
-          {isPrivate && createdBy.username === user.username && <ShareGameButton gameId={gameId} />}
+          {((isPrivate && createdBy.username === user.username) || !isPrivate) && (
+            <div>
+              <ShareGameButton gameId={gameId} />
+            </div>
+          )}
           {
             // If the game hasn't started and user hasn't joined, they can join
             userPlayerIndex < 0 && !view && (
-              <button className="primary narrow" onClick={joinGame}>
-                Join Game
-              </button>
+              <div>
+                <button className="primary narrow" onClick={joinGame}>
+                  Join Game
+                </button>
+              </div>
             )
           }
           {
             // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
             userPlayerIndex >= 0 && !view && (players.length >= minPlayers || type === "uno") && (
-              <button className="primary narrow" onClick={startGame}>
-                Start Game
-              </button>
+              <div>
+                <button className="primary narrow" onClick={startGame}>
+                  Start Game
+                </button>
+              </div>
             )
           }
         </div>

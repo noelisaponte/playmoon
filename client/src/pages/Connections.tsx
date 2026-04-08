@@ -1,0 +1,69 @@
+import { useState } from "react";
+import useConnectionList from "../hooks/useConnectionList.ts";
+import ConnectionSummaryView from "../components/ConnectionSummaryView.tsx";
+import useAuth from "../hooks/useAuth.ts";
+import type { SafeUserInfo } from "@gamenite/shared";
+import { handleErrorMessage } from "../util/errorMessages.ts";
+import "./Connections.css";
+
+type Tab = "friends" | "followers" | "following";
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "friends", label: "Friends" },
+  { key: "followers", label: "Followers" },
+  { key: "following", label: "Following" },
+];
+
+function count(list: { message: string } | SafeUserInfo[]): number | null {
+  return "message" in list ? null : list.length;
+}
+
+export default function Connections() {
+  const [activeTab, setActiveTab] = useState<Tab>("friends");
+  const user = useAuth();
+
+  const friends = useConnectionList(user.username, "friends");
+  const followers = useConnectionList(user.username, "followers");
+  const following = useConnectionList(user.username, "following");
+
+  function handleTabClick(key: Tab) {
+    setActiveTab(key);
+  }
+
+  const lists = { friends, followers, following };
+  const counts = {
+    friends: count(friends),
+    followers: count(followers),
+    following: count(following),
+  };
+
+  const activeList = lists[activeTab];
+
+  return (
+    <div className="connections-section">
+      <div className="connections-tabs">
+        {TABS.map(({ key, label }) => (
+          <button
+            key={key}
+            className={`connections-tab ${activeTab === key ? "active" : ""}`}
+            onClick={() => handleTabClick(key)}
+          >
+            {label}
+            {counts[key] !== null && <span className="connections-tab-count">{counts[key]}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="connections-list-container">
+        {"message" in activeList ? (
+          <div className="connections-empty">{handleErrorMessage(activeList.message)}</div>
+        ) : (
+          <div className="connections-list" role="list">
+            {activeList.map((u) => (
+              <ConnectionSummaryView key={u.username} {...u} allowFollow={true} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

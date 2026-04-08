@@ -16,7 +16,6 @@
 /** Buttons **/
 button {
   cursor: pointer;
-  margin: 2%;
 }
 
 button.widefill {
@@ -182,9 +181,18 @@ hr {
   max-width: 600px;
 }
 
+.evenLessWide {
+  max-width: 400px;
+}
+
 .smallAndGray {
   font-size: 0.75rem;
   color: var(--gray-foreground);
+}
+
+.smallAndPrimary {
+  font-size: 0.75rem;
+  color: var(--primary-text);
 }
 
 .flexCenter {
@@ -202,9 +210,41 @@ body {
   color: var(--primary-text);
 }
 
+select {
+  background: rgba(20, 8, 48, 0.8);
+  color: var(--primary-text);
+  border: 1px solid var(--border-color);
+  border-radius: 0.6rem;
+  padding: 0.4rem 2.25rem 0.4rem 0.75rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23c084fc' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+select:focus {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+}
+
+select option {
+  background: #130a2e;
+  color: var(--primary-text);
+}
+
 :root {
   --border-color: oklch(19.724% 0.06531 306.462);
   --background-gradient:
+    radial-gradient(ellipse at 62% 28%, rgba(107, 42, 211, 0.28) 0%, transparent 52%),
+    radial-gradient(ellipse at 30% 72%, rgba(117, 36, 179, 0.2) 0%, transparent 48%),
+    linear-gradient(155deg, #280e4b 0%, #290e3b 55%, #0b041a 100%);
+  --background-gradient-dark:
     radial-gradient(ellipse at 62% 28%, rgba(109, 40, 217, 0.28) 0%, transparent 52%),
     radial-gradient(ellipse at 30% 72%, rgba(88, 28, 135, 0.2) 0%, transparent 48%),
     linear-gradient(155deg, #0f0628 0%, #080118 55%, #030009 100%);
@@ -212,6 +252,7 @@ body {
   --input-bg: rgba(42, 20, 62, 0.9);
   --primary-text: oklch(0.9 0 0);
   --highlight-text: rgba(243, 255, 72, 0.8);
+  --purple-light: #c084fc;
 }
 @keyframes bounce-rotate {
   25% {

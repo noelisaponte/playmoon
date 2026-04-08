@@ -39,3 +39,13 @@ export interface GameProps<View, Move> {
   view: View;
   makeMove: (move: Move) => void;
 }
+
+export type ConvoSummary = {
+  conversationId: string;
+  participants: Array<{ user: { username: string; display: string }; status: string }>;
+  messages: Array<{
+    messageId: string;
+    text: string;
+    createdBy: { username: string; display: string };
+  }>;
+};

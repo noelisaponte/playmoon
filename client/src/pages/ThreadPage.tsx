@@ -4,6 +4,7 @@ import useThreadInfo from "../hooks/useThreadInfo.ts";
 import NewForumComment from "../components/NewForumComment.tsx";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "../components/UserLink.tsx";
+import { handleErrorMessage } from "../util/errorMessages.ts";
 
 export default function ThreadPage() {
   const formatTimeSince = useTimeSince();
@@ -16,7 +17,7 @@ export default function ThreadPage() {
   return (
     <div className="content">
       {"message" in threadInfo ? (
-        threadInfo.message
+        handleErrorMessage(threadInfo.message)
       ) : (
         <div className="spacedSection">
           <h2>{threadInfo.title}</h2>

@@ -1,0 +1,122 @@
+.ncm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.ncm-modal {
+  background: oklch(14% 0.04 305);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 1rem;
+  width: min(480px, 92vw);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ncm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+  flex-shrink: 0;
+}
+
+.ncm-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e9d5ff;
+}
+
+.ncm-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: rgba(168, 85, 247, 0.7);
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 50%;
+  margin: 0;
+  min-height: unset;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.ncm-close-btn:hover {
+  color: #e9d5ff;
+  background: rgba(109, 40, 217, 0.3);
+}
+
+/* Override connections-tabs margin inside modal */
+.ncm-modal .connections-tabs {
+  margin-left: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.ncm-list {
+  flex: 1;
+  overflow-y: auto;
+  border-radius: 0 0.75rem 0 0;
+  margin: 0 1.25rem;
+}
+
+.ncm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem 1.25rem;
+  border-top: 1px solid rgba(168, 85, 247, 0.15);
+  flex-shrink: 0;
+}
+
+.ncm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(109, 40, 217, 0.3);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: 999px;
+  padding: 0.2rem 0.4rem 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  color: #e9d5ff;
+}
+
+.ncm-chip-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: rgba(192, 132, 252, 0.7);
+  cursor: pointer;
+  padding: 0.15rem;
+  border-radius: 50%;
+  margin: 0;
+  min-height: unset;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.ncm-chip-remove:hover {
+  color: #f87171;
+  background: rgba(220, 38, 38, 0.2);
+}
+
+.ncm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid rgba(168, 85, 247, 0.2);
+  flex-shrink: 0;
+}

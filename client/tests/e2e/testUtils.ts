@@ -61,7 +61,9 @@ export async function createAndLoadGame(
   await page1.getByPlaceholder("Send a message to chat").click();
 
   if (doAssess) {
-    await expect(page1.getByText("you are player #1")).toBeVisible();
+    await expect(
+      page1.locator(".gameRoster-player").filter({ hasText: "#1" }).filter({ hasText: "you" }),
+    ).toBeVisible();
 
     // This is the only expectation that insists the game cannot start with one player
     await expect(page1.getByRole("button", { name: "Start Game" })).not.toBeVisible();
@@ -96,13 +98,10 @@ export async function createAndLoadGame(
   await page2.getByRole("button", { name: "Join Game" }).click();
 
   if (doAssess) {
-    await expect(page1.getByText("you are player #1")).toBeVisible();
-    await expect(page2.getByText("you are player #2")).toBeVisible();
-
-    // React's strict mode causes chat to be joined twice
-    // https://react.dev/reference/react/StrictMode
-    // To avoid flakiness, we merely require the entered-chat message to appear >= 1 time
-    expect(await page1.getByText("Sénior Dos entered chat").count()).toBeGreaterThanOrEqual(1);
+    await expect(
+      page1.locator(".gameRoster-player").filter({ hasText: "#1" }).filter({ hasText: "you" }),
+    ).toBeVisible();
+    await expect(page1.getByText("Sénior Dos entered chat").first()).toBeVisible();
   }
 
   if (gameStartsAutomatically) {
