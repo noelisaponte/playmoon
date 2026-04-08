@@ -68,6 +68,21 @@ describe("DM socket events", () => {
       expect(convo.participants[0].user.username).toBe(auth1.username);
       expect(convo.participants[0].status).toBe("accepted");
     });
+
+    it("should not emit dmOpened when auth credentials are invalid", async () => {
+      let received = false;
+      client1.once("dmOpened", () => {
+        received = true;
+      });
+
+      client1.emit("dmCreate", {
+        auth: { username: "user0", password: "wrongpassword" },
+        payload: undefined,
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(received).toBe(false);
+    });
   });
 
   describe("dmOpen", () => {
@@ -143,6 +158,21 @@ describe("DM socket events", () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
       expect(received).toBe(false);
     });
+
+    it("should not emit dmParticipantAdded for an invalid conversation ID", async () => {
+      let received = false;
+      client1.once("dmParticipantAdded", () => {
+        received = true;
+      });
+
+      client1.emit("dmAddParticipant", {
+        auth: auth1,
+        payload: { conversationId: "nonexistent-id", username: auth2.username },
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(received).toBe(false);
+    });
   });
 
   describe("dmAcceptDM", () => {
@@ -176,6 +206,69 @@ describe("DM socket events", () => {
       );
       expect(user2Participant).toBeDefined();
       expect(user2Participant!.status).toBe("accepted");
+    });
+
+    it("should emit dmListUpdated to the accepting user", async () => {
+      const created = await emitAndWait<ConvoPayload>(
+        client1,
+        "dmCreate",
+        { auth: auth1, payload: undefined },
+        "dmOpened",
+      );
+
+      await emitAndWait(
+        client1,
+        "dmAddParticipant",
+        {
+          auth: auth1,
+          payload: { conversationId: created.conversationId, username: auth2.username },
+        },
+        "dmParticipantAdded",
+      );
+
+      const listUpdatedPromise = new Promise<ConvoPayload[]>((resolve) => {
+        client2.once("dmListUpdated", (data: ConvoPayload[]) => resolve(data));
+      });
+
+      client2.emit("dmAcceptDM", { auth: auth2, payload: created.conversationId });
+
+      const updatedList = await listUpdatedPromise;
+      expect(Array.isArray(updatedList)).toBe(true);
+      const found = updatedList.find((c) => c.conversationId === created.conversationId);
+      expect(found).toBeDefined();
+    });
+
+    it("should notify other room participants via dmParticipantAccepted", async () => {
+      const created = await emitAndWait<ConvoPayload>(
+        client1,
+        "dmCreate",
+        { auth: auth1, payload: undefined },
+        "dmOpened",
+      );
+
+      await emitAndWait(
+        client1,
+        "dmAddParticipant",
+        {
+          auth: auth1,
+          payload: { conversationId: created.conversationId, username: auth2.username },
+        },
+        "dmParticipantAdded",
+      );
+      const participantAcceptedPromise = new Promise<{ conversationId: string; username: string }>(
+        (resolve) => {
+          client1.once(
+            "dmParticipantAccepted",
+            (data: { conversationId: string; username: string }) => resolve(data),
+          );
+        },
+      );
+
+      client2.emit("dmAcceptDM", { auth: auth2, payload: created.conversationId });
+
+      const notification = await participantAcceptedPromise;
+      expect(notification.conversationId).toBe(created.conversationId);
+      expect(notification.username).toBe(auth2.username);
     });
   });
 
@@ -213,6 +306,36 @@ describe("DM socket events", () => {
         "dmListResult",
       );
       const found = conversations.find((c) => c.conversationId === created.conversationId);
+      expect(found).toBeUndefined();
+    });
+
+    it("should emit dmListUpdated to the declining user", async () => {
+      const created = await emitAndWait<ConvoPayload>(
+        client1,
+        "dmCreate",
+        { auth: auth1, payload: undefined },
+        "dmOpened",
+      );
+
+      await emitAndWait(
+        client1,
+        "dmAddParticipant",
+        {
+          auth: auth1,
+          payload: { conversationId: created.conversationId, username: auth2.username },
+        },
+        "dmParticipantAdded",
+      );
+
+      const listUpdatedPromise = new Promise<ConvoPayload[]>((resolve) => {
+        client2.once("dmListUpdated", (data: ConvoPayload[]) => resolve(data));
+      });
+
+      client2.emit("dmDeclineDM", { auth: auth2, payload: created.conversationId });
+
+      const updatedList = await listUpdatedPromise;
+      expect(Array.isArray(updatedList)).toBe(true);
+      const found = updatedList.find((c) => c.conversationId === created.conversationId);
       expect(found).toBeUndefined();
     });
   });
@@ -267,6 +390,60 @@ describe("DM socket events", () => {
       const received = await messagePromise;
       expect(received.conversationId).toBe(created.conversationId);
       expect(received.message.text).toBe("hello!");
+    });
+
+    it("should send a message with a game link and attempt game invites silently", async () => {
+      const created = await emitAndWait<ConvoPayload>(
+        client1,
+        "dmCreate",
+        { auth: auth1, payload: undefined },
+        "dmOpened",
+      );
+
+      await emitAndWait(
+        client1,
+        "dmAddParticipant",
+        {
+          auth: auth1,
+          payload: { conversationId: created.conversationId, username: auth2.username },
+        },
+        "dmParticipantAdded",
+      );
+
+      await emitAndWait(
+        client2,
+        "dmAcceptDM",
+        { auth: auth2, payload: created.conversationId },
+        "dmAccepted",
+      );
+
+      await emitAndWait(
+        client2,
+        "dmOpen",
+        { auth: auth2, payload: created.conversationId },
+        "dmOpened",
+      );
+
+      const messagePromise = new Promise<{ conversationId: string; message: { text: string } }>(
+        (resolve) => {
+          client2.once(
+            "dmNewMessage",
+            (data: { conversationId: string; message: { text: string } }) => resolve(data),
+          );
+        },
+      );
+
+      client1.emit("dmSendMessage", {
+        auth: auth1,
+        payload: {
+          conversationId: created.conversationId,
+          text: "Join my game: /game/nonexistent-game-id",
+        },
+      });
+
+      const received = await messagePromise;
+      expect(received.conversationId).toBe(created.conversationId);
+      expect(received.message.text).toContain("/game/nonexistent-game-id");
     });
 
     it("should not broadcast when sending to a nonexistent conversation", async () => {
@@ -420,6 +597,26 @@ describe("DM socket events", () => {
       );
 
       const found = conversations.find((c) => c.conversationId === created.conversationId);
+      expect(found).toBeUndefined();
+    });
+
+    it("should emit dmListUpdated after leaving", async () => {
+      const created = await emitAndWait<ConvoPayload>(
+        client1,
+        "dmCreate",
+        { auth: auth1, payload: undefined },
+        "dmOpened",
+      );
+
+      const listUpdatedPromise = new Promise<ConvoPayload[]>((resolve) => {
+        client1.once("dmListUpdated", (data: ConvoPayload[]) => resolve(data));
+      });
+
+      client1.emit("dmLeaveDM", { auth: auth1, payload: created.conversationId });
+
+      const updatedList = await listUpdatedPromise;
+      expect(Array.isArray(updatedList)).toBe(true);
+      const found = updatedList.find((c) => c.conversationId === created.conversationId);
       expect(found).toBeUndefined();
     });
   });
