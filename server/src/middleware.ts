@@ -7,7 +7,8 @@ dotenv.config();
 
 export const authenticateJWT = async (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
-  const token = (authHeader && authHeader.split(" ")[1]) ?? req.cookies?.accessToken as string | undefined;
+  const token =
+    (authHeader && authHeader.split(" ")[1]) ?? (req.cookies?.accessToken as string | undefined);
 
   if (!token) {
     return res.status(401).json({ error: "No token provided" });
