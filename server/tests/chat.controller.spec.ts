@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameServer, GameServerSocket } from "../src/types.ts";
 import { logSocketError } from "../src/controllers/socket.controller.ts";
-import { socketJoin, socketLeave } from "../src/controllers/chat.controller.ts";
+import { socketJoin, socketLeave, socketSendMessage } from "../src/controllers/chat.controller.ts";
 import { createChat } from "../src/services/chat.service.ts";
 import { populateSafeUserInfo } from "../src/services/user.service.ts";
 import { getUserByUsername } from "../src/services/auth.service.ts";
@@ -29,6 +29,7 @@ const MockGameServer = vi.fn(
 const MockGameServerSocket = vi.fn(
   class {
     id = "mockGameServerSocket";
+    rooms = new Set<string>([this.id]);
     join = vi.fn();
     leave = vi.fn();
     emit = vi.fn();
@@ -86,5 +87,57 @@ describe("socketLeave", () => {
     const chat = await createChat(new Date());
     await socketLeave(mockSocket, mockServer)({ auth: badAuth, payload: chat.chatId });
     expect(logSocketError).toHaveBeenCalledExactlyOnceWith(mockSocket, new Error("Invalid auth"));
+  });
+
+  it("logs the correct error when a user leaves a chat they were not in", async () => {
+    const chat = await createChat(new Date());
+    mockSocket.rooms.clear();
+    mockSocket.rooms.add(mockSocket.id);
+    await socketLeave(mockSocket, mockServer)({ auth, payload: chat.chatId });
+    expect(logSocketError).toHaveBeenCalledExactlyOnceWith(
+      mockSocket,
+      new Error("user user1 left chat they weren't in"),
+    );
+    expect(mockSocket.leave).not.toHaveBeenCalled();
+  });
+
+  it("should leave the chat and notify the room when the user is in it", async () => {
+    const chat = await createChat(new Date());
+    mockSocket.rooms.clear();
+    mockSocket.rooms.add(mockSocket.id);
+    mockSocket.rooms.add(chat.chatId);
+    await socketLeave(mockSocket, mockServer)({ auth, payload: chat.chatId });
+    expect(logSocketError).not.toHaveBeenCalled();
+    expect(mockSocket.leave).toHaveBeenCalledExactlyOnceWith(chat.chatId);
+    expect(mockSocket.to).toHaveBeenCalledExactlyOnceWith(chat.chatId);
+  });
+
+  it("should leave the chat and emit chatUserLeft", async () => {
+    const chat = await createChat(new Date());
+    const record = await getUserByUsername(auth.username);
+    const user = await populateSafeUserInfo(record!.userId);
+    mockSocket.rooms.clear();
+    mockSocket.rooms.add(mockSocket.id);
+    mockSocket.rooms.add(chat.chatId);
+    await socketLeave(mockSocket, mockServer)({ auth, payload: chat.chatId });
+    expect(logSocketError).not.toHaveBeenCalled();
+    expect(mockSocket.leave).toHaveBeenCalledExactlyOnceWith(chat.chatId);
+    expect(mockSocket.to).toHaveBeenCalledExactlyOnceWith(chat.chatId);
+    expect(mockSocket.emit).toHaveBeenCalledWith("chatUserLeft", { chatId: chat.chatId, user });
+  });
+});
+
+describe("socketSendMessage", () => {
+  it("should check auth and reject invalid auth", async () => {
+    const chat = await createChat(new Date());
+    await socketSendMessage(
+      mockSocket,
+      mockServer,
+    )({ auth: badAuth, payload: { chatId: chat.chatId, text: "yo" } });
+    expect(logSocketError).toHaveBeenCalledExactlyOnceWith(mockSocket, new Error("Invalid auth"));
+  });
+  it("should reject invalid payloads", async () => {
+    await socketSendMessage(mockSocket, mockServer)({ auth, payload: { nope: true } });
+    expect(logSocketError).toHaveBeenCalledTimes(1);
   });
 });
