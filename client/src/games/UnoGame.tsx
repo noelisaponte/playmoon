@@ -152,9 +152,6 @@ export default function UnoGame({
             ? "Your turn! Current color: " + view.color
             : `${players[view.nextPlayer]?.display}'s turn`}
         </strong>
-        <div style={{ fontSize: "0.8rem", marginTop: "0.2rem" }}>
-          you are player #{userPlayerIndex + 1}
-        </div>
       </div>
 
       {/* Players */}
