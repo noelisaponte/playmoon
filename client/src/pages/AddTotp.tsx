@@ -38,7 +38,7 @@ export default function AddTotp() {
         type="text"
         value={totpCode}
         onChange={(event) => setTotpCode(event.target.value)}
-        placeholder="TOTP"
+        placeholder="Code"
         className="widefill"
       />
       <div
@@ -73,23 +73,23 @@ export default function AddTotp() {
             const result = await verifyFirstTimeTOTP(userAuth, tokenAuth);
 
             if ("error" in result) {
-              setErr(result.error);
+              setErr("Invalid code");
             } else if (!result.success) {
-              setErr("invalid code");
+              setErr("Invalid code");
             } else {
               navigate("/");
             }
           }}
         >
-          Verify code
+          Verify Code
         </button>
 
         <button
           className="narrowcenter primary"
           style={{ marginInline: 0 }}
-          onClick={() => navigate("/login")}
+          onClick={() => navigate("/")}
         >
-          Back to login
+          Skip
         </button>
       </div>
     </div>

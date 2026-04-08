@@ -141,7 +141,7 @@ export default function UpdateProfile() {
         <div>
           <button className="primary narrow">Submit</button>
         </div>
-        <div className="smallAndGray">After updating your profile, you will be logged out</div>
+        <div className="smallAndWhite">After updating your profile, you will be logged out.</div>
       </form>
       <hr />
       {/* achievements */}

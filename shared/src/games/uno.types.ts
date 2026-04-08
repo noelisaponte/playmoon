@@ -3,7 +3,8 @@ import { z } from "zod";
 /**
  * Video on Uno rules: https://youtu.be/sfeBBVuPLgw?si=rSFqX00JYW5jMI8j
  *
- * The GameNite version of UNO is based on the original 108-deck.
+ * The PlayMoon version of UNO is based on the original 108-deck and rules within
+ * the original UNO game but not necessarily with the same rules.
  */
 
 /**
@@ -29,9 +30,10 @@ export interface UnoCard {
  * of cards with only their own cards visible to them.
  *
  * Player 0 is the dealer, and the player left of the dealer goes first (player 1).
- * Every player gets dealt 7 cards from the deck at the start of the game. The remaining deck of cards
- * is placed face down as the discard pile, and the first non-action card from this pile is placed face
- * up to start a new, discard pile. Therefore, a game with 4 players starts out looking like this:
+ * Every player gets dealt 7 cards from the deck at the start of the game. The remaining deck of
+ * cards is placed face down as the discard pile, and the first non-action card from this pile is
+ * placed face up to start a new, discard pile. Therefore, a game with 4 players starts out looking
+ * like this:
  *
  *     {
  *       drawPile: [UnoCard, UnoCard, ...],
@@ -47,11 +49,11 @@ export interface UnoCard {
  *     }
  *
  * During the game, the player take turns in a circle until some player has no cards left. When the
- * draw pile runs out of cards, the discard pile (except for its top card) gets shuffled and becomes
- * the new draw pile.
- * Note: Gameplay direction starts out clockwise but can be changed with reverse cards. Also, the current
- * color by default is based on the top discard pile card but can be changed by a player playing a wild
- * or wild +4 card.
+ * draw pile runs out of cards, the discard pile (except for its top card) gets shuffled and
+ * becomes the new draw pile.
+ * Note: Gameplay direction starts out clockwise but can be changed with reverse cards. Also, the
+ * current color by default is based on the top discard pile card but can be changed by a player
+ * playing a wild or wild +4 card.
  */
 export type PlayerHands = { [key: number]: UnoCard[] };
 export type UnoColor = "blue" | "red" | "green" | "yellow";
@@ -67,44 +69,45 @@ export interface UnoState {
 }
 
 /**
- * Uno shows each player their own hand but not the other player's hands. They will only see the number
- * of cards each other player has.
+ * Uno shows each player their own hand but not the other player's hands. They will only see the
+ * number of cards each other player has.
  *
  * Someone wins when they have no cards left in their hand. When it is seen that a player's hand is
- * empty (there are 0 cards), all players' hands will be revealed along with the winning player.
+ * empty (there are 0 cards), the winning player is revealed.
  */
 export interface UnoView extends UnoState {
   winner: null | number;
 }
 
 /**
- * A move in Uno is a number representing the index of the played card in a player's hand (left to right).
- *
- * Every turn, a player is allowed to play 1 card from their hand, and if they choose not to play,
- * they must draw one card and are allowed to play it if it matches the color, number, or symbol of
+ * A move in Uno is a number representing the index of the played card in a player's hand (left to
+ * right). Every turn, a player is allowed to play 1 card from their hand, and if they choose not
+ * to play, they must draw one card and are allowed to play it if it matches the color or number of
  * the card at the top of the discard pile.
  *
- * When a player goes from having 2 cards in hand to 1, said player must declare "Uno!" (that they
- * have 1 card left) before anyone else declares it (must be done before the next player's play). If
- * the player with 1 card left does not succeed, said player must draw 2 cards as a penalty.
+ * EXTENSION: When a player goes from having 2 cards in hand to 1, said player must declare "Uno!"
+ *            (that they have 1 card left) before anyone else declares it (must be done before the
+ *            next player's play). If the player with 1 card left does not succeed, said player
+ *            must draw 2 cards as a penalty.
+ * - This is an extension since an Uno button is impractical for speed of gameplay.
  *
  * Action cards (CANNOT BE STACKED):
- *   - +2: The player whose turn comes after the current player must draw 2 cards from the deck and
- *         skips their turn.
- *   - Wild +4: Matches any card in the discard pile and allows the current player to change the color
- *              required starting on the next player's turn.
- * EXTENSION: Only allowed to play this card if no other
- *              card in hand matches the current color. The player whose turn comes after the current
- *              player must draw 4 cards from the deck and skip their turn, or they can challenge the
- *              play by playing a card. If the player of the +4 card truly doesn't have a card that
- *              matched the previous color after revealing their hand, then the challenger must draw 6
- *              cards and lose their turn. If they do have a matching card, then they must draw 4 cards,
- *              and it becomes the challenger's turn. Regardless of the challenge outcome, the player of
- *              the +4 chooses the next required color.
+ *   - +2: The player whose turn comes after the current player must draw 2 cards from the deck
+ *         and skips their turn.
+ *   - Wild +4: Matches any card in the discard pile and allows the current player to change the
+ *              color required starting on the next player's turn.
  *   - Skip: The player whose turn comes after the current player skips their turn.
  *   - Reverse: Gameplay order reverses (from CW - CCW or vice versa).
  *   - Wild: Matches any card in the discard pile and allows the current player to change the color
  *           required starting on the next player's turn.
+ * EXTENSION: Only allowed to play a Wild +4 card if no other card in hand matches the current
+ *            color. The player whose turn comes after the current player must draw 4 cards from
+ *            the deck and skip their turn, or they can challenge the play by playing a card. If
+ *            the player of the +4 card truly doesn't have a card that matched the previous color
+ *            after revealing their hand, then the challenger must draw 6 cards and lose their
+ *            turn. If they do have a matching card, then they must draw 4 cards, and it becomes
+ *            the challenger's turn. Regardless of the challenge outcome, the player of the +4
+ *            chooses the next required color.
  */
 export type UnoMove = z.infer<typeof zUnoMove>;
 const handCardNum = z.int().gte(-1);
