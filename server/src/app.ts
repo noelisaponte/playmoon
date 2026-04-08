@@ -4,6 +4,7 @@ import express, { Router } from "express";
 import { Server } from "socket.io";
 import { z } from "zod";
 import * as http from "node:http";
+import cookieParser from "cookie-parser";
 import * as chat from "./controllers/chat.controller.ts";
 import * as game from "./controllers/game.controller.ts";
 import * as user from "./controllers/user.controller.ts";
@@ -17,6 +18,7 @@ export const httpServer = http.createServer(app);
 const io: GameServer = new Server(httpServer);
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.use(
   "/api",
@@ -50,7 +52,6 @@ app.use(
         .post("/addtotp", user.postFirstTimeTotp)
         .get("/:username/friends", user.getUserFriends)
         .post("/verifytotp", user.postFirstTimeTotpWithVerifiedSecret)
-        .post("/verifytotp-login", user.postTotpLogin)
         .get("/:username/following", user.getUserSocial)
         .post("/:username/follow", user.postFollowByUsername)
         .post("/:username/unfollow", user.postUnFollowByUsername)
