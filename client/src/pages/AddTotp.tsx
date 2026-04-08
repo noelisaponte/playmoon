@@ -39,13 +39,14 @@ export default function AddTotp() {
         value={totpCode}
         onChange={(event) => setTotpCode(event.target.value)}
         placeholder="Code"
-        className="widefill"
+        className="notTooWide"
       />
       <div
         style={{
           display: "flex",
           justifyContent: "center",
           gap: "0.5rem",
+          padding: "10px",
         }}
       >
         <button
