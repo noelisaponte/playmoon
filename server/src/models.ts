@@ -131,6 +131,7 @@ export interface UserRecord {
   accessToken?: string;
   refreshToken?: string;
   loginRequestTimestamps: DateISO[];
+  lastActivityAt?: DateISO;
 }
 /**
  * Represents the database record of DMs

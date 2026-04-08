@@ -151,7 +151,7 @@ export const createAndStoreSession = async (user: UserWithId): Promise<TokenPair
   const accessToken = await new SignJWT({ user })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("120m")
+    .setExpirationTime("1d")
     .sign(jwtSecret);
   const refreshToken = await new SignJWT({ user })
     .setProtectedHeader({ alg: "HS256" })
@@ -163,6 +163,7 @@ export const createAndStoreSession = async (user: UserWithId): Promise<TokenPair
     ...(await UserRepo.get(user.userId)),
     accessToken: accessToken,
     refreshToken: refreshToken,
+    lastActivityAt: new Date().toISOString(),
   });
 
   return { accessToken, refreshToken };

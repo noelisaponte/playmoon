@@ -425,7 +425,9 @@ describe("GET /api/user/:username/friends", () => {
   it("returns mutual friends", async () => {
     await followUser("user1", "user2");
     await followUser("user2", "user1");
-    response = await supertest(app).get("/api/user/user1/friends");
+    response = await supertest(app)
+      .get("/api/user/user1/friends")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual([
       {
@@ -533,7 +535,9 @@ describe("POST /api/user/:username/followers/:followerUsername/block", () => {
       .get("/api/user/rando/following")
       .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBeGreaterThanOrEqual(500);
-    response = await supertest(app).get("/api/user/missing-user/friends");
+    response = await supertest(app)
+      .get("/api/user/missing-user/friends")
+      .set("Authorization", "Bearer " + auth1Tokens.accessToken);
     expect(response.status).toBeGreaterThanOrEqual(500);
   });
   it("rejects bad auth, wrong auth, and handles errors", async () => {

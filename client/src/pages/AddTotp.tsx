@@ -34,18 +34,22 @@ export default function AddTotp() {
       )}
       <h2 style={{ margin: "0.5rem", marginTop: "1rem" }}>Enter authentication code</h2>
       {err && <p className="error-message centered">{err}</p>}
-      <input
-        type="text"
-        value={totpCode}
-        onChange={(event) => setTotpCode(event.target.value)}
-        placeholder="Code"
-        className="widefill"
-      />
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <input
+          type="text"
+          value={totpCode}
+          onChange={(event) => setTotpCode(event.target.value)}
+          placeholder="Code"
+          className="widefill"
+          style={{ maxWidth: "12rem" }}
+        />
+      </div>
       <div
         style={{
           display: "flex",
           justifyContent: "center",
           gap: "0.5rem",
+          padding: "10px",
         }}
       >
         <button

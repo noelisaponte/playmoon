@@ -4,14 +4,13 @@ import {
   checkAuth,
   checkUserHasTOTPSetup,
   enforceAuth,
-  getSecretByUsername,
   getTokensByUserId,
   getUserByUsername,
   updateAuth,
   updateTotp,
   verifyTOTP,
 } from "../../src/services/auth.service.ts";
-import { AuthRepo } from "../../src/repository.ts";
+import { AuthRepo, UserRepo } from "../../src/repository.ts";
 
 const user = { username: "rahh", password: "rahh", userId: "rahh" };
 const user2 = { username: "notRahhh", password: "rahh", userId: "notRahhh" }; // same password, but should be different hash because of different salt
@@ -107,6 +106,15 @@ describe("getTokensByUserId", () => {
 
 describe("enforceAuth", () => {
   it("should return the user when credentials are correct", async () => {
+    await UserRepo.set(user.userId, {
+      display: user.username,
+      username: user.username,
+      achievements: [],
+      createdAt: new Date().toDateString(),
+      loginRequestTimestamps: [],
+      lastActivityAt: new Date().toISOString(),
+      showAchievements: true,
+    });
     await updateAuth(user.username, user.password, user.userId);
     const result = await enforceAuth({ username: user.username, password: user.password });
     expect(result).toEqual({ username: user.username, userId: user.userId });
@@ -197,26 +205,5 @@ describe("checkUserHasTOTPSetup", () => {
     await updateTotp(user.username, generateSecret());
     const result = await checkUserHasTOTPSetup(user.username);
     expect(result).toBe(true);
-  });
-});
-
-describe("getSecretByUsername", () => {
-  it("should return null when the user does not exist", async () => {
-    const result = await getSecretByUsername("nobody");
-    expect(result).toBeNull();
-  });
-
-  it("should return null when no totp secret is set", async () => {
-    await updateAuth(user.username, user.password, user.userId);
-    const result = await getSecretByUsername(user.username);
-    expect(result).toBeNull();
-  });
-
-  it("should return the secret when one is set", async () => {
-    await updateAuth(user.username, user.password, user.userId);
-    const secret = generateSecret();
-    await updateTotp(user.username, secret);
-    const result = await getSecretByUsername(user.username);
-    expect(result).toBe(secret);
   });
 });

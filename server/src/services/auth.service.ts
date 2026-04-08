@@ -110,6 +110,8 @@ export async function checkAuth({ username, password }: UserAuth): Promise<UserW
 export async function enforceAuth(auth: UserAuth): Promise<UserWithId> {
   const user = await checkAuth(auth);
   if (!user) throw new Error("Invalid auth");
+  const active = await touchActivity(user.userId);
+  if (!active) throw new Error("Session expired due to inactivity");
   return user;
 }
 
@@ -132,9 +134,20 @@ export async function checkUserHasTOTPSetup(username: string): Promise<boolean> 
   return !(!authObj || !authObj.totpSecret); //they haven't set up totp or don't exist
 }
 
-export async function getSecretByUsername(username: string): Promise<string | null> {
-  const authObj = await AuthRepo.find(username);
-  if (!authObj || !authObj.totpSecret) return null;
+const INACTIVITY_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours
 
-  return authObj.totpSecret;
+/**
+ * Checks inactivity and updates lastActivityAt. Returns false if the session
+ * has been inactive for more than 2 hours (caller should reject the request).
+ * @param userId the user id to check and touch
+ */
+export async function touchActivity(userId: string): Promise<boolean> {
+  const user = await UserRepo.find(userId);
+  if (!user) return false;
+  const lastActivity = user.lastActivityAt ? new Date(user.lastActivityAt).getTime() : null;
+  if (lastActivity !== null && Date.now() - lastActivity > INACTIVITY_TIMEOUT_MS) {
+    return false;
+  }
+  await UserRepo.set(userId, { ...user, lastActivityAt: new Date().toISOString() });
+  return true;
 }

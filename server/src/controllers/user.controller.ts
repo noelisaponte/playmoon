@@ -35,7 +35,6 @@ import {
   getUserByUsername,
   updateTotp,
   checkUserHasTOTPSetup,
-  getSecretByUsername,
   verifyTOTP,
 } from "../services/auth.service.ts";
 import { generateURI, generateSecret, verify } from "otplib";
@@ -145,7 +144,13 @@ export const postSignup: RestAPI<SafeUserAuth> = async (req, res) => {
     return;
   }
 
-  const newUser = await createUser(userAuth.data.username, userAuth.data.password, new Date(), [], false);
+  const newUser = await createUser(
+    userAuth.data.username,
+    userAuth.data.password,
+    new Date(),
+    [],
+    false,
+  );
   if (!("error" in newUser)) {
     const cookieOptions = { httpOnly: true, sameSite: "strict" as const };
     res.cookie("accessToken", newUser.accessToken, cookieOptions);
