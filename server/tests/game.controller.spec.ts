@@ -82,7 +82,7 @@ describe("POST /api/game/create", () => {
     const res = await supertest(app)
       .post("/api/game/create")
       .set("Authorization", `Bearer ${auth1Tokens.accessToken}`)
-      .send({ auth: auth1, payload: "notAValidGameType" });
+      .send({ auth: auth1, payload: { type: "notAValidGameType", isPrivate: false } });
     expect(res.status).toBe(400);
   });
 
@@ -91,7 +91,7 @@ describe("POST /api/game/create", () => {
     const res = await supertest(app)
       .post("/api/game/create")
       .set("Authorization", `Bearer ${auth1Tokens.accessToken}`)
-      .send({ auth: { username: "user1", password: "wrong-password" }, payload: "nim" });
+      .send({ auth: { username: "user1", password: "wrong-password" }, payload: { type: "nim", isPrivate: false } });
     expect(res.status).toBe(403);
   });
 
@@ -99,7 +99,7 @@ describe("POST /api/game/create", () => {
     const res = await supertest(app)
       .post("/api/game/create")
       .set("Authorization", `Bearer ${auth1Tokens.accessToken}`)
-      .send({ auth: auth1, payload: "nim" });
+      .send({ auth: auth1, payload: { type: "nim", isPrivate: false } });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ type: "nim", status: "waiting" });
   });

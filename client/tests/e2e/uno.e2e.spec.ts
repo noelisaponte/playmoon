@@ -70,9 +70,9 @@ test.describe("The game of Uno", () => {
     await expect(page1.getByText(/Your turn! Current color:/)).not.toBeVisible();
   });
 
-  test("should return the turn to player 1 after a full rotation", async () => {
+  test("should return the turn to a human player after the AI players complete their turns", async () => {
     // Player 1 draws → player 2 draws → AI players (indices 2 and 3) play automatically
-    // → turn cycles back to player 1
+    // → turn cycles back to a human player (player 1 or 2, depending on action cards)
     await expect(page1.getByText(/Your turn! Current color:/)).toBeVisible({ timeout: 5000 });
 
     await page1.locator(".unoFont").click();
@@ -81,8 +81,12 @@ test.describe("The game of Uno", () => {
 
     await page2.locator(".unoFont").click();
 
-    // AI players act immediately; allow extra time for both AI turns to complete
-    await expect(page1.getByText(/Your turn! Current color:/)).toBeVisible({ timeout: 10000 });
+    // AI players act immediately; allow extra time for both AI turns to complete.
+    // The turn may return to player 1 or player 2 depending on action cards played by the bots.
+    await Promise.any([
+      page1.getByText(/Your turn! Current color:/).waitFor({ timeout: 10000 }),
+      page2.getByText(/Your turn! Current color:/).waitFor({ timeout: 10000 }),
+    ]);
   });
 
   test("should show a color selector when a wild card is played", async () => {
