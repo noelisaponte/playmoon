@@ -23,7 +23,7 @@ describe("createGame", () => {
   it("should create a nim game with the correct fields", async () => {
     const user = await getUser("user0");
     const now = new Date();
-    const game = await createGame(user, "nim", now);
+    const game = await createGame(user, { type: "nim", isPrivate: false }, now);
     expect(game.type).toBe("nim");
     expect(game.status).toBe("waiting");
     expect(game.players).toHaveLength(1);
@@ -34,7 +34,7 @@ describe("createGame", () => {
 
   it("should create a guess game", async () => {
     const user = await getUser("user1");
-    const game = await createGame(user, "guess", new Date());
+    const game = await createGame(user, { type: "guess", isPrivate: false }, new Date());
     expect(game.type).toBe("guess");
     expect(game.status).toBe("waiting");
   });
@@ -48,7 +48,7 @@ describe("getGameById", () => {
 
   it("should return game info for a valid game id", async () => {
     const user = await getUser("user0");
-    const created = await createGame(user, "nim", new Date());
+    const created = await createGame(user, { type: "nim", isPrivate: false }, new Date());
     const found = await getGameById(created.gameId);
     expect(found).not.toBeNull();
     expect(found!.gameId).toBe(created.gameId);
@@ -87,7 +87,7 @@ describe("joinGame", () => {
 
   it("should throw if the user is already in the game", async () => {
     const user = await getUser("user0");
-    const game = await createGame(user, "nim", new Date());
+    const game = await createGame(user, { type: "nim", isPrivate: false }, new Date());
     await expect(joinGame(game.gameId, user)).rejects.toThrow("joining game they are in already");
   });
 
@@ -95,7 +95,7 @@ describe("joinGame", () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await createGame(user0, "nim", new Date()); // nim maxPlayers = 2
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date()); // nim maxPlayers = 2
     await joinGame(game.gameId, user1);
     await expect(joinGame(game.gameId, user2)).rejects.toThrow("joining full");
   });
@@ -103,7 +103,7 @@ describe("joinGame", () => {
   it("should add a user to a waiting game", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     const updated = await joinGame(game.gameId, user1);
     expect(updated.players).toHaveLength(2);
     expect(updated.players.map((p) => p.username)).toContain("user1");
@@ -125,7 +125,7 @@ describe("startGame", () => {
 
   it("should throw if there are not enough players", async () => {
     const user0 = await getUser("user0");
-    const game = await createGame(user0, "nim", new Date()); // nim needs 2
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date()); // nim needs 2
     await expect(startGame(game.gameId, user0)).rejects.toThrow("starting underpopulated game");
   });
 
@@ -133,7 +133,7 @@ describe("startGame", () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1); // fill the game so it's not underpopulated
     await expect(startGame(game.gameId, user2)).rejects.toThrow("starting game they're not in");
   });
@@ -141,7 +141,7 @@ describe("startGame", () => {
   it("should start a fully-populated game and return views", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     const views = await startGame(game.gameId, user0);
     expect(views.players).toHaveLength(2);
@@ -158,7 +158,7 @@ describe("updateGame", () => {
 
   it("should throw if the game has not started", async () => {
     const user0 = await getUser("user0");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await expect(updateGame(game.gameId, user0, 1)).rejects.toThrow("hadn't started");
   });
 
@@ -166,7 +166,7 @@ describe("updateGame", () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     await expect(updateGame(game.gameId, user2, 1)).rejects.toThrow("weren't playing");
@@ -175,7 +175,7 @@ describe("updateGame", () => {
   it("should throw for an invalid move", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     // nim move must be 1-3; 99 is out of range
@@ -185,7 +185,7 @@ describe("updateGame", () => {
   it("should return views, moveDescription, and chatId on a valid move", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     const result = await updateGame(game.gameId, user0, 1);
@@ -197,7 +197,7 @@ describe("updateGame", () => {
   it("should update the game state after a valid move", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     await updateGame(game.gameId, user0, 3);
@@ -209,7 +209,7 @@ describe("updateGame", () => {
 describe("startGame (uno bot fill)", () => {
   it("should add bots when starting a uno game with fewer than 4 players", async () => {
     const user0 = await getUser("user0");
-    const game = await createGame(user0, "uno", new Date());
+    const game = await createGame(user0, { type: "uno", isPrivate: false }, new Date());
     const views = await startGame(game.gameId, user0);
     // uno minPlayers=4; 3 bots added to supplement 1 human
     expect(views.players).toHaveLength(4);
@@ -223,7 +223,7 @@ describe("updateGame (branch coverage)", () => {
     // guess state has no nextPlayer field → nextPlayerIndexValidate.success = false
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "guess", new Date());
+    const game = await createGame(user0, { type: "guess", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     const result = await updateGame(game.gameId, user0, 50);
@@ -234,7 +234,7 @@ describe("updateGame (branch coverage)", () => {
     // Covers toAdd.length > 0 → false: user0 re-earns nimPlay they already have
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     await updateGame(game.gameId, user0, 1); // user0 earns nimPlay
@@ -246,7 +246,7 @@ describe("updateGame (branch coverage)", () => {
     // Covers the ?? [] fallback on the achievements field (line 205)
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     const record = await UserRepo.get(user0.userId);
@@ -260,7 +260,7 @@ describe("updateGame (branch coverage)", () => {
     vi.useFakeTimers();
     try {
       const user0 = await getUser("user0");
-      const game = await createGame(user0, "uno", new Date());
+      const game = await createGame(user0, { type: "uno", isPrivate: false }, new Date());
       await startGame(game.gameId, user0); // adds 3 bots
       await updateGame(game.gameId, user0, [-1]); // no callback → onBotMove?.() falsy branch
       await vi.advanceTimersByTimeAsync(1100); // fire bot1's timer; lines 229-235 execute
@@ -274,7 +274,7 @@ describe("updateGame (branch coverage)", () => {
     vi.useFakeTimers();
     try {
       const user0 = await getUser("user0");
-      const game = await createGame(user0, "uno", new Date());
+      const game = await createGame(user0, { type: "uno", isPrivate: false }, new Date());
       await startGame(game.gameId, user0);
       const onBotMove = vi.fn();
       await updateGame(game.gameId, user0, [-1], onBotMove);
@@ -294,7 +294,7 @@ describe("viewGame", () => {
 
   it("should return isPlayer=true for a player in the game", async () => {
     const user0 = await getUser("user0");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     const result = await viewGame(game.gameId, user0);
     expect(result.isPlayer).toBe(true);
   });
@@ -302,14 +302,14 @@ describe("viewGame", () => {
   it("should return isPlayer=false for a non-player", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     const result = await viewGame(game.gameId, user1);
     expect(result.isPlayer).toBe(false);
   });
 
   it("should return a null view if the game has not started", async () => {
     const user0 = await getUser("user0");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     const result = await viewGame(game.gameId, user0);
     expect(result.view).toBeNull();
   });
@@ -317,7 +317,7 @@ describe("viewGame", () => {
   it("should return a view once the game has started", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     await startGame(game.gameId, user0);
     const result = await viewGame(game.gameId, user0);
@@ -328,7 +328,7 @@ describe("viewGame", () => {
   it("should return the full list of players", async () => {
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
-    const game = await createGame(user0, "nim", new Date());
+    const game = await createGame(user0, { type: "nim", isPrivate: false }, new Date());
     await joinGame(game.gameId, user1);
     const result = await viewGame(game.gameId, user0);
     const usernames = result.players.map((p) => p.username);

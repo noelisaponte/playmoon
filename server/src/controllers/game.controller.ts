@@ -32,7 +32,7 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
     return;
   }
 
-  const game = await createGame(user, body.data.payload, new Date());
+  const game = await createGame(user, { type: body.data.payload, isPrivate: false }, new Date());
   res.send(game);
 };
 

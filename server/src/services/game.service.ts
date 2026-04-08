@@ -50,7 +50,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
  */
 export async function createGame(
   user: UserWithId,
-  type: GameKey,
+  { type, isPrivate: _isPrivate }: { type: GameKey; isPrivate: boolean },
   createdAt: Date,
 ): Promise<GameInfo> {
   const chat = await createChat(createdAt);

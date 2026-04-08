@@ -117,7 +117,7 @@ describe("GET /api/game/:id", () => {
 
   it("should return 200 and game info for a valid game", async () => {
     const user1 = await getUser("user1");
-    const game = await gameService.createGame(user1, "nim", new Date());
+    const game = await gameService.createGame(user1, { type: "nim", isPrivate: false }, new Date());
     const res = await supertest(app)
       .get(`/api/game/${game.gameId}`)
       .set("Authorization", `Bearer ${auth1Tokens.accessToken}`);
@@ -185,7 +185,11 @@ describe("socketJoinAsPlayer", () => {
     // guess has maxPlayers=null, so joining never auto-starts the game
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await gameService.createGame(user1, "guess", new Date());
+    const game = await gameService.createGame(
+      user1,
+      { type: "guess", isPrivate: false },
+      new Date(),
+    );
     await socketJoinAsPlayer(socket, io)({ auth: auth2, payload: game.gameId });
     expect(socket.join).toHaveBeenCalledWith(`${game.gameId}-${user2.userId}`);
   });
@@ -193,7 +197,11 @@ describe("socketJoinAsPlayer", () => {
   it("should NOT re-join the user room when already in it", async () => {
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await gameService.createGame(user1, "guess", new Date());
+    const game = await gameService.createGame(
+      user1,
+      { type: "guess", isPrivate: false },
+      new Date(),
+    );
     // Pre-add the user room to simulate already being in it
     rooms.add(`${game.gameId}-${user2.userId}`);
     await socketJoinAsPlayer(socket, io)({ auth: auth2, payload: game.gameId });
@@ -203,7 +211,11 @@ describe("socketJoinAsPlayer", () => {
   it("should NOT auto-start for a game that is not yet full", async () => {
     // guess maxPlayers=null: the full-game check is always false
     const user1 = await getUser("user1");
-    const game = await gameService.createGame(user1, "guess", new Date());
+    const game = await gameService.createGame(
+      user1,
+      { type: "guess", isPrivate: false },
+      new Date(),
+    );
     await socketJoinAsPlayer(socket, io)({ auth: auth2, payload: game.gameId });
     expect(ioEmitEvents()).not.toContain("gameStateUpdated");
   });
@@ -241,7 +253,7 @@ describe("socketStart", () => {
   it("should start the game and emit gamePlayersUpdated", async () => {
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await gameService.createGame(user1, "nim", new Date());
+    const game = await gameService.createGame(user1, { type: "nim", isPrivate: false }, new Date());
     await gameService.joinGame(game.gameId, user2);
     await socketStart(socket, io)({ auth: auth1, payload: game.gameId });
     expect(logSocketError).not.toHaveBeenCalled();
@@ -251,7 +263,7 @@ describe("socketStart", () => {
   it("should not emit gamePlayersUpdated when getGameById returns null after start", async () => {
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await gameService.createGame(user1, "nim", new Date());
+    const game = await gameService.createGame(user1, { type: "nim", isPrivate: false }, new Date());
     await gameService.joinGame(game.gameId, user2);
     vi.spyOn(gameService, "getGameById").mockResolvedValueOnce(null);
     await socketStart(socket, io)({ auth: auth1, payload: game.gameId });
@@ -276,7 +288,7 @@ describe("socketMakeMove", () => {
   it("should process a nim move and emit chatMoveLog", async () => {
     const user1 = await getUser("user1");
     const user2 = await getUser("user2");
-    const game = await gameService.createGame(user1, "nim", new Date());
+    const game = await gameService.createGame(user1, { type: "nim", isPrivate: false }, new Date());
     await gameService.joinGame(game.gameId, user2);
     await gameService.startGame(game.gameId, user1);
     await socketMakeMove(
@@ -295,7 +307,11 @@ describe("socketMakeMove", () => {
     vi.useFakeTimers();
     try {
       const user1 = await getUser("user1");
-      const game = await gameService.createGame(user1, "uno", new Date());
+      const game = await gameService.createGame(
+        user1,
+        { type: "uno", isPrivate: false },
+        new Date(),
+      );
       await gameService.startGame(game.gameId, user1); // adds 3 bots; player 0 goes first
       await socketMakeMove(
         socket,
