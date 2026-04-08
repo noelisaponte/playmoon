@@ -81,6 +81,9 @@ export const postLogin: RestAPI<SafeUserAuth> = async (req, res) => {
   }
 
   const tokens = await createAndStoreSession(user);
+  const cookieOptions = { httpOnly: true, sameSite: "strict" as const };
+  res.cookie("accessToken", tokens.accessToken, cookieOptions);
+  res.cookie("refreshToken", tokens.refreshToken, cookieOptions);
   res.send({ ...(await populateSafeUserInfo(user.userId)), ...tokens });
 };
 
@@ -103,6 +106,8 @@ export const postLogout: RestAPI<{ success: boolean }> = async (req, res) => {
   }
 
   await invalidateSession(user.userId);
+  res.clearCookie("accessToken");
+  res.clearCookie("refreshToken");
   res.send({ success: true });
 };
 
@@ -140,7 +145,13 @@ export const postSignup: RestAPI<SafeUserAuth> = async (req, res) => {
     return;
   }
 
-  res.send(await createUser(userAuth.data.username, userAuth.data.password, new Date(), [], false));
+  const newUser = await createUser(userAuth.data.username, userAuth.data.password, new Date(), [], false);
+  if (!("error" in newUser)) {
+    const cookieOptions = { httpOnly: true, sameSite: "strict" as const };
+    res.cookie("accessToken", newUser.accessToken, cookieOptions);
+    res.cookie("refreshToken", newUser.refreshToken, cookieOptions);
+  }
+  res.send(newUser);
 };
 
 /**
@@ -220,36 +231,6 @@ export const postFirstTimeTotpWithVerifiedSecret: RestAPI<
   }
 };
 
-export const postTotpLogin: RestAPI<{ success: boolean } | { error: string }> = async (
-  req,
-  res,
-) => {
-  const totpAuth = zTotpAuth.safeParse(req.body);
-  if (!totpAuth.success) {
-    res.status(400).send({ error: "Poorly-formed request" });
-    return;
-  }
-  const user = await getUserByUsername(totpAuth.data.username);
-  if (!user || !totpAuth.data.totpCode) {
-    res.status(401);
-    return;
-  }
-
-  const secret = await getSecretByUsername(totpAuth.data.username);
-
-  if (!secret) {
-    res.status(401);
-    return;
-  }
-
-  const verifyObj = await verify({ secret: secret, token: totpAuth.data.totpCode });
-
-  if (verifyObj.valid) {
-    res.send({ success: true });
-  } else {
-    res.status(401).send({ error: "bad totp" });
-  }
-};
 /**
  * Follows or unfollows a user.
  */
