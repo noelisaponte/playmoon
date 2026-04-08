@@ -11,7 +11,7 @@ import {
   getUserFollowingInfo,
   saveFollowingRecord,
 } from "../../src/services/following.service.ts";
-import { createUser, populateSafeUserInfo } from "../../src/services/user.service.ts";
+import { createUser } from "../../src/services/user.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
 import type { FollowingRecord } from "../../src/models.ts";
 
