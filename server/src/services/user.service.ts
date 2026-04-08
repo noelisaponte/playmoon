@@ -183,7 +183,6 @@ export const invalidateSession = async (userId: string): Promise<void> => {
   });
 };
 
-
 /**
  * Updates the login request timestamps for a user to the current time.
  * @param username the user to update the timestamps for
