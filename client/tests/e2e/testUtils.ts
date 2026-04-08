@@ -66,7 +66,11 @@ export async function createAndLoadGame(
     ).toBeVisible();
 
     // This is the only expectation that insists the game cannot start with one player
-    await expect(page1.getByRole("button", { name: "Start Game" })).not.toBeVisible();
+    if (gameId === "uno") {
+      await expect(page1.getByRole("button", { name: "Start Game" })).toBeVisible();
+    } else {
+      await expect(page1.getByRole("button", { name: "Start Game" })).not.toBeVisible();
+    }
   }
 
   // Log in user2

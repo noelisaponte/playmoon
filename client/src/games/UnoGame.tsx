@@ -152,6 +152,9 @@ export default function UnoGame({
             ? "Your turn! Current color: " + view.color
             : `${players[view.nextPlayer]?.display}'s turn`}
         </strong>
+        <div style={{ fontSize: "0.8rem", marginTop: "0.2rem" }}>
+          you are player #{userPlayerIndex + 1}
+        </div>
       </div>
 
       {/* Players */}
@@ -159,9 +162,15 @@ export default function UnoGame({
         className="horizontalSection flexCenter scrollableX"
         style={{ gap: "8rem", marginTop: "5%" }}
       >
-        {rotatedPlayers.length > 1 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[0])} />}
-        {rotatedPlayers.length > 0 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[1])} />}
-        {rotatedPlayers.length > 2 && <UnoPlayer player={getPlayerInfo(rotatedPlayers[2])} />}
+        {rotatedPlayers.length > 0 && players[rotatedPlayers[0]] && (
+          <UnoPlayer player={getPlayerInfo(rotatedPlayers[0])} />
+        )}
+        {rotatedPlayers.length > 1 && players[rotatedPlayers[1]] && (
+          <UnoPlayer player={getPlayerInfo(rotatedPlayers[1])} />
+        )}
+        {rotatedPlayers.length > 2 && players[rotatedPlayers[2]] && (
+          <UnoPlayer player={getPlayerInfo(rotatedPlayers[2])} />
+        )}
       </div>
 
       {/* Middle row with board */}
