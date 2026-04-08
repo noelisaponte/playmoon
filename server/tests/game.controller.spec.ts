@@ -91,7 +91,10 @@ describe("POST /api/game/create", () => {
     const res = await supertest(app)
       .post("/api/game/create")
       .set("Authorization", `Bearer ${auth1Tokens.accessToken}`)
-      .send({ auth: { username: "user1", password: "wrong-password" }, payload: { type: "nim", isPrivate: false } });
+      .send({
+        auth: { username: "user1", password: "wrong-password" },
+        payload: { type: "nim", isPrivate: false },
+      });
     expect(res.status).toBe(403);
   });
 
