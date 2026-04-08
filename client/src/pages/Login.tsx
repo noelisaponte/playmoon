@@ -84,11 +84,6 @@ export default function Login({ setAuth }: LoginProps) {
             {mode === "signup" ? "Use Existing Account" : "Create New Account"}
           </button>
         </form>
-
-        <div className="login-warning">
-          PlayMoon stores passwords in cleartext — please don&apos;t reuse passwords from other
-          sites.
-        </div>
       </div>
     </div>
   );
