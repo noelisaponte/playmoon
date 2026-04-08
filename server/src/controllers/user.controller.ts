@@ -35,7 +35,6 @@ import {
   getUserByUsername,
   updateTotp,
   checkUserHasTOTPSetup,
-  getSecretByUsername,
   verifyTOTP,
 } from "../services/auth.service.ts";
 import { generateURI, generateSecret, verify } from "otplib";
