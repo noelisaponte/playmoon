@@ -1,20 +1,19 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/LS0tMb4M)
-The individual and team project for this class are designed to mirror the
-experiences of a software engineer joining a new development team: you will be
-“onboarded” to our codebase, make several individual contributions, and then
-form a team to propose, develop and implement new features. The codebase that
-we'll be developing is GameNite, a website that answers the question "what if
-Twitch, but for correspondence chess?"
-
-You will get an opportunity to work with the starter code which provides basic
-skeleton for the app and then additional features will be proposed and
-implemented by you! All implementation will take place in the TypeScript
-programming language, using React for the user interface.
-
 ## Getting Started
 
 Run `npm install` in the root directory to install all dependencies for the
 `client`, `server`, and `shared` folders.
+
+### Environment Variables
+
+The server requires a `.env` file at `server/.env`. Create it with the
+following variables:
+
+```
+JWT_SERVER_SECRET=<your-secret-here>
+```
+
+`JWT_SERVER_SECRET` is used to sign and verify JWT access and refresh tokens.
+It should be a long, random string, make sure to never commit the real value to Git. 
 
 ### Working on the application
 
@@ -69,35 +68,51 @@ mode by running `npm start -w=server` and accessed by going to
 ## API Routes
 
 The server provides the following REST endpoints: requests are routed to these
-endpoints in `server/src/app.ts`.
+endpoints in `server/src/app.ts`. All endpoints except `/api/user/login`,
+`/api/user/signup`, and `GET /api/user/:username` require a valid JWT session
+(sent as an Authorization Header, or sent as an `httpOnly` cookie).
 
-#### `/api/game`
+#### `/api/game`*
 
-| Endpoint  | Method | Description                           |
-| --------- | ------ | ------------------------------------- |
-| `/create` | POST   | Create new game                       |
-| `/list`   | GET    | List all games                        |
-| `/:id`    | GET    | Get information about a specific game |
+| Endpoint      | Method | Description                           |
+| ------------- | ------ | ------------------------------------- |
+| `/create`     | POST   | Create new game                       |
+| `/list`       | GET    | List all games                        |
+| `/:id`        | GET    | Get information about a specific game |
+| `/:id/invite` | POST   | Invite a user to a private game       |
 
-#### `/api/thread`
+#### `/api/thread`*
 
-| Endpoint       | Method | Description                       |
-| -------------- | ------ | --------------------------------- |
-| `/create`      | POST   | Create new forum post             |
-| `/list`        | GET    | List all forum posts              |
-| `/:id`         | GET    | Get information about a form post |
-| `/:id/comment` | POST   | Add a comment to a forum post     |
+| Endpoint       | Method | Description                        |
+| -------------- | ------ | ---------------------------------- |
+| `/create`      | POST   | Create new forum post              |
+| `/list`        | GET    | List all forum posts               |
+| `/:id`         | GET    | Get information about a forum post |
+| `/:id/comment` | POST   | Add a comment to a forum post      |
 
 #### `/api/user`
 
-| Endpoint     | Method | Description                           |
-| ------------ | ------ | ------------------------------------- |
-| `/list`      | POST   | Get details of a list of users        |
-| `/login`     | POST   | Validate username/password entry      |
-| `/signup`    | POST   | Create a new user                     |
-| `/:username` | POST   | Update user's displayname or password |
-| `/:username` | GET    | Get information about a user          |
+| Endpoint                                    | Method | Description                              |
+| ------------------------------------------- | ------ | ---------------------------------------- |
+| `/login`                                    | POST   | Validate username/password (supports TOTP) |
+| `/signup`                                   | POST   | Create a new user                        |
+| `/logout` *                                  | POST   | Invalidate the current session           |
+| `/list`*                                     | POST   | Get details for a list of usernames      |
+| `/addtotp`*                                  | POST   | Generate a TOTP setup URI                |
+| `/verifytotp`*                               | POST   | Verify and activate a TOTP secret        |
+| `/delete-account`*                           | POST   | Delete the authenticated user's account  |
+| `/:username`*                                | GET    | Get information about a user             |
+| `/:username`*                                | POST   | Update display name or password          |
+| `/:username/following`*                      | GET    | Get follower/following info for a user in relation to themselves  |
+| `/:username/following`*                      | POST   | Get follower/following info in relation to another user, uses auth as the subject and body.username as the target user  |
+| `/:username/follow`*                         | POST   | Follow a user                            |
+| `/:username/unfollow`*                       | POST   | Unfollow a user                          |
+| `/:username/friends`*                        | GET    | Get mutual friends list                  |
+| `/:username/followers/:followerUsername/block`*   | POST   | Block a follower                    |
+| `/:username/followers/:followerUsername/unblock`* | POST   | Unblock a follower                  |
+| `/:username/followers/:followerUsername/remove`*  | POST   | Remove a follower                   |
 
+\* JWT required either with Authorization Header or HttpOnly cookie
 ### Websockets
 
 The Socket.io API for event-driven communication between clients and the
@@ -105,8 +120,8 @@ server is detailed in `shared/src/socket.types.ts`.
 
 ## Data Architecture
 
-This web application stores information about users, forum posts, and games.
-The structure of the data can be described by this diagram:
+This web application stores information about users, forum posts, games, and
+direct messages. The structure of the data can be described by this diagram:
 
 ```mermaid
 erDiagram
@@ -114,6 +129,7 @@ erDiagram
         string username "unique key"
         userId userId "unique"
         string password ""
+        string totpSecret "can be null"
     }
 
     User {
@@ -121,9 +137,17 @@ erDiagram
         username username "unique"
         string display ""
         Date createdAt ""
+        Achievement[] achievements ""
+        boolean showAchievements ""
     }
     User ||--|| Auth: "User.username"
     Auth ||--|| User: "Auth.userId"
+
+    Achievement {
+        string achievementName ""
+        boolean completed ""
+    }
+    User ||--o{ Achievement: "User.achievements"
 
     Thread {
         threadId threadId "generated key"
@@ -150,6 +174,7 @@ erDiagram
         GameKey type ""
         unknown state ""
         boolean done ""
+        boolean isPrivate ""
         chatId chat ""
         userId[] players ""
         Date createdAt ""
@@ -162,6 +187,7 @@ erDiagram
     Chat {
         chatId chatId "generated key"
         messageId[] messages ""
+        MoveLogEntry[] moveLog ""
         Date createdAt ""
     }
     Chat ||--o{ Message: "Chat.messages"
@@ -170,8 +196,25 @@ erDiagram
         messageId messageId "generated key"
         string text ""
         Date createdAt ""
+        userId createdBy ""
     }
     Message ||--|| User: "Message.createdBy"
+
+    DMConversation {
+        conversationId conversationId "generated key"
+        messageId[] messages ""
+        DMParticipant[] participants ""
+        Date createdAt ""
+        Date lastMessageAt ""
+    }
+    DMConversation ||--o{ Message: "DMConversation.messages"
+    DMConversation ||--o{ DMParticipant: "DMConversation.participants"
+
+    DMParticipant {
+        userId user ""
+        string status "pending | accepted"
+    }
+    DMParticipant ||--|| User: "DMParticipant.user"
 ```
 
 ## Games
