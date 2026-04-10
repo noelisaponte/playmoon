@@ -13,7 +13,8 @@ JWT_SERVER_SECRET=<your-secret-here>
 ```
 
 `JWT_SERVER_SECRET` is used to sign and verify JWT access and refresh tokens.
-It should be a long, random string, make sure to never commit the real value to Git. 
+It should be a long, random string, make sure to never commit the real value
+to Git.
 
 ### Working on the application
 
@@ -72,7 +73,7 @@ endpoints in `server/src/app.ts`. All endpoints except `/api/user/login`,
 `/api/user/signup`, and `GET /api/user/:username` require a valid JWT session
 (sent as an Authorization Header, or sent as an `httpOnly` cookie).
 
-#### `/api/game`*
+#### `/api/game`\*
 
 | Endpoint      | Method | Description                           |
 | ------------- | ------ | ------------------------------------- |
@@ -81,7 +82,7 @@ endpoints in `server/src/app.ts`. All endpoints except `/api/user/login`,
 | `/:id`        | GET    | Get information about a specific game |
 | `/:id/invite` | POST   | Invite a user to a private game       |
 
-#### `/api/thread`*
+#### `/api/thread`\*
 
 | Endpoint       | Method | Description                        |
 | -------------- | ------ | ---------------------------------- |
@@ -92,27 +93,28 @@ endpoints in `server/src/app.ts`. All endpoints except `/api/user/login`,
 
 #### `/api/user`
 
-| Endpoint                                    | Method | Description                              |
-| ------------------------------------------- | ------ | ---------------------------------------- |
-| `/login`                                    | POST   | Validate username/password (supports TOTP) |
-| `/signup`                                   | POST   | Create a new user                        |
-| `/logout` *                                  | POST   | Invalidate the current session           |
-| `/list`*                                     | POST   | Get details for a list of usernames      |
-| `/addtotp`*                                  | POST   | Generate a TOTP setup URI                |
-| `/verifytotp`*                               | POST   | Verify and activate a TOTP secret        |
-| `/delete-account`*                           | POST   | Delete the authenticated user's account  |
-| `/:username`*                                | GET    | Get information about a user             |
-| `/:username`*                                | POST   | Update display name or password          |
-| `/:username/following`*                      | GET    | Get follower/following info for a user in relation to themselves  |
-| `/:username/following`*                      | POST   | Get follower/following info in relation to another user, uses auth as the subject and body.username as the target user  |
-| `/:username/follow`*                         | POST   | Follow a user                            |
-| `/:username/unfollow`*                       | POST   | Unfollow a user                          |
-| `/:username/friends`*                        | GET    | Get mutual friends list                  |
-| `/:username/followers/:followerUsername/block`*   | POST   | Block a follower                    |
-| `/:username/followers/:followerUsername/unblock`* | POST   | Unblock a follower                  |
-| `/:username/followers/:followerUsername/remove`*  | POST   | Remove a follower                   |
+| Endpoint                                           | Method | Description                                                                                                            |
+| -------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `/login`                                           | POST   | Validate username/password (supports TOTP)                                                                             |
+| `/signup`                                          | POST   | Create a new user                                                                                                      |
+| `/logout` \*                                       | POST   | Invalidate the current session                                                                                         |
+| `/list`\*                                          | POST   | Get details for a list of usernames                                                                                    |
+| `/addtotp`\*                                       | POST   | Generate a TOTP setup URI                                                                                              |
+| `/verifytotp`\*                                    | POST   | Verify and activate a TOTP secret                                                                                      |
+| `/delete-account`\*                                | POST   | Delete the authenticated user's account                                                                                |
+| `/:username`\*                                     | GET    | Get information about a user                                                                                           |
+| `/:username`\*                                     | POST   | Update display name or password                                                                                        |
+| `/:username/following`\*                           | GET    | Get follower/following info for a user in relation to themselves                                                       |
+| `/:username/following`\*                           | POST   | Get follower/following info in relation to another user, uses auth as the subject and body.username as the target user |
+| `/:username/follow`\*                              | POST   | Follow a user                                                                                                          |
+| `/:username/unfollow`\*                            | POST   | Unfollow a user                                                                                                        |
+| `/:username/friends`\*                             | GET    | Get mutual friends list                                                                                                |
+| `/:username/followers/:followerUsername/block`\*   | POST   | Block a follower                                                                                                       |
+| `/:username/followers/:followerUsername/unblock`\* | POST   | Unblock a follower                                                                                                     |
+| `/:username/followers/:followerUsername/remove`\*  | POST   | Remove a follower                                                                                                      |
 
 \* JWT required either with Authorization Header or HttpOnly cookie
+
 ### Websockets
 
 The Socket.io API for event-driven communication between clients and the
